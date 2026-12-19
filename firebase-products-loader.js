@@ -388,6 +388,19 @@ function normalizeProducts(products) {
     return sorted;
 }
 
+// Match only the complete original URL, after the existing offer mapping.
+// Never rewrite product data, resolve by product name, or substitute another clip.
+const losslessImageSources = new Map([
+    ['https://i.pinimg.com/originals/67/9d/aa/679daac8c726277e809c6413a650c547.gif', '/animation-lossless/679daac8c726277e809c6413a650c547.webp'],
+    ['https://i.pinimg.com/originals/98/59/12/98591272861e66a02eecf5dae0450c73.gif', '/animation-lossless/98591272861e66a02eecf5dae0450c73.webp'],
+    ['https://i.imgur.com/QzlT4Ch.gif', '/animation-lossless/QzlT4Ch.webp'],
+    ['https://i.imgur.com/hEiJhso.gif', '/animation-lossless/hEiJhso.webp'],
+    ['https://i.imgur.com/my0lNcf.gif', '/animation-lossless/my0lNcf.webp'],
+]);
+function losslessImageSource(url) {
+    return losslessImageSources.get(url) || url;
+}
+
 function preloadCriticalProductMedia(products, count = 6) {
     const criticalMedia = normalizeProducts(products)
         .slice(0, count)
@@ -406,7 +419,7 @@ function preloadCriticalProductMedia(products, count = 6) {
                 window.clearTimeout(timeoutId);
                 resolve();
             };
-            image.src = url;
+            image.src = losslessImageSource(url);
         }))
     );
 }
@@ -692,7 +705,7 @@ function createProductCardHTML(product, lang = 'ar') {
             </div>`;
     } else {
         mediaElement = `
-            <div class="product-image" style="background-image: url('${mediaUrl}');" role="img" aria-label="${name}"></div>`;
+            <div class="product-image" style="background-image: url('${losslessImageSource(mediaUrl)}');" role="img" aria-label="${name}"></div>`;
     }
 
     // إنشاء أزرار الدفع
@@ -877,7 +890,7 @@ function renderMobileProducts(products, lang = 'ar') {
             </div>` : '';
         const media = mediaType === 'video'
             ? `<video autoplay loop muted playsinline aria-label="${name}"><source src="${mediaUrl}" type="video/mp4"></video>`
-            : `<img src="${mediaUrl}" alt="${name}">`;
+            : `<img src="${losslessImageSource(mediaUrl)}" alt="${name}">`;
         const statusLabel = effectiveAvailability === 'coming_soon' ? getUiText('comingSoon', lang) : getUiText('unavailable', lang);
 
         return `
