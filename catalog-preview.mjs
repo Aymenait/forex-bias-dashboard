@@ -128,6 +128,19 @@ function appendCatalogImage(doc, card, offer, image, fallbackImage) {
     card.append(media);
 }
 
+export function catalogDescription(offer) {
+    const copy = typeof offer.website_description === 'string'
+        ? offer.website_description.replace(/\s+/g, ' ').trim()
+        : '';
+    // Only display the dedicated, editor-approved website copy.
+    const summary = copy.length <= 220 && !/[<>*`]|https?:\/\/|www\./i.test(copy) ? copy : '';
+    const duration = Number.isSafeInteger(offer.duration_days) && offer.duration_days > 0
+        ? `Durée : ${offer.duration_days} jours.` : '';
+    const warranty = Number.isSafeInteger(offer.warranty_days) && offer.warranty_days > 0
+        ? `Garantie : ${offer.warranty_days} jours.` : '';
+    return [summary, duration, warranty].filter(Boolean).join(' ');
+}
+
 export function digitalOffers(offers, metadata = {}) {
     return [...offers.values()]
         .filter(offer => offer.active !== false && offer.deleted !== true && offer.paused !== true)
@@ -187,7 +200,7 @@ export function mountDigitalCatalog({ client, root, metadata, currency, onOrder,
             ? (unavailableText[language] || unavailableText.en) : '';
         const fragment = doc.createDocumentFragment();
         let requestedCard;
-        for (const { offer, image, fallbackImage, duration } of digitalOffers(offers, metadata)) {
+        for (const { offer, image, fallbackImage } of digitalOffers(offers, metadata)) {
             const card = doc.createElement('article');
             card.className = 'product-card';
             card.dataset.category = categoryFilters.get(
@@ -201,8 +214,14 @@ export function mountDigitalCatalog({ client, root, metadata, currency, onOrder,
             appendCatalogImage(doc, card, offer, image, fallbackImage);
             const title = doc.createElement('h3');
             title.textContent = offer.name;
-            const description = doc.createElement('p');
-            description.textContent = [offer.description, duration].filter(Boolean).join(' · ');
+            card.append(title);
+            const summary = catalogDescription(offer);
+            if (summary) {
+                const description = doc.createElement('p');
+                description.className = 'description';
+                description.textContent = summary;
+                card.append(description);
+            }
             const price = priceFor(offer, unit);
             const priceLabel = doc.createElement('span');
             priceLabel.className = 'price-tag';
@@ -213,7 +232,7 @@ export function mountDigitalCatalog({ client, root, metadata, currency, onOrder,
             button.disabled = price === null;
             button.textContent = (labels[language] || labels.en)[price === null ? 1 : 0];
             button.addEventListener('click', () => onOrder(offer, unit, price));
-            card.append(title, description, priceLabel, button);
+            card.append(priceLabel, button);
             fragment.append(card);
         }
         preview.replaceChildren(fragment);

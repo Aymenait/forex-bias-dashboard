@@ -129,3 +129,19 @@ test('image URLs accept named HTTPS hosts and reject invalid or local input', as
     assert.equal(entry.image, image);
     assert.equal(entry.fallbackImage, '/verified.webp');
 });
+
+test('catalog copy uses dedicated French copy and verified structured facts', async () => {
+    const { catalogDescription } = await import('./catalog-preview.mjs');
+    const raw = '**Instructions** https://supplier.example.com/login\nAsk your bot for the code';
+    const offer = {
+        id: 'new-product', description: raw,
+        website_description: 'Accès partagé en qualité 4K.',
+        duration_days: 30, warranty_days: 25
+    };
+    assert.equal(catalogDescription(offer),
+        'Accès partagé en qualité 4K. Durée : 30 jours. Garantie : 25 jours.');
+    assert.equal(catalogDescription({ description: raw, warranty_days: 0 }), '');
+    assert.equal(catalogDescription({ website_description: raw }), '');
+    assert.equal(catalogDescription({ website_description: 'x'.repeat(221) }), '');
+    assert.equal(catalogDescription({ duration: '1 mois', warranty_days: 30 }), 'Garantie : 30 jours.');
+});
