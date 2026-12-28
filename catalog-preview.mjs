@@ -197,34 +197,28 @@ export function displayedDuration(offer, language = 'fr') {
     return n + (language === 'en' ? (n === 1 ? ' month' : ' months') : ' mois');
 }
 
-// Group by explicit, recognizable product family. Unknown names remain separate
-// (never group incompatible offers by price, category, or a fuzzy ID).
-const families = [
-    ['prime-video','Amazon Prime Video', /\b(?:amazon\s*prime(?:\s*video)?|prime\s*video)\b/i],
-    ['netflix','Netflix', /\bnetflix\b/i],
-    ['claude-api','Claude API', /\bclaude\s*api\b/i],
-    ['muse-ai','Muse AI', /\bmuse\s*ai\b/i],
-    ['avira-vpn','Avira VPN Prime', /\bavira\s*vpn\s*prime\b/i],
-    ['proton-vpn','Proton VPN', /\bproton\s*vpn\b/i],
-    ['the-real-world','The Real World', /\bthe\s*real\s*world\b/i],
-    ['chatgpt','ChatGPT', /\bchatgpt\b/i],
-    ['gemini','Google Gemini', /\b(?:google\s*)?gemini\b/i],
-    ['canva','Canva', /\bcanva\b/i],
-    ['capcut','CapCut', /\bcapcut\b/i],
-    ['adobe-creative-cloud','Adobe Creative Cloud', /\badobe\s+creative\s+cloud\b/i],
-    ['perplexity','Perplexity', /\bperplexity\b/i],
-    ['duolingo','Duolingo', /\bduolingo\b/i]
-];
+// The bot admin defines families. Never infer a group from user-visible names.
 export function groupCatalogOffers(offers, metadata = {}) {
     const groups = new Map();
     for (const entry of digitalOffers(offers, metadata)) {
         const {offer} = entry;
-        const explicit = families.find(([, , match]) => match.test(String(offer.name || '')));
-        const key = explicit ? 'family:' + explicit[0] : 'offer:' + offer.id;
-        if (!groups.has(key)) groups.set(key, {key, title: explicit ? explicit[1] : offer.name, entries: []});
+        const family = offer.site_family;
+        const id = typeof family?.id === 'string' && /^[a-z0-9][a-z0-9_-]{0,63}$/.test(family.id) ? family.id : '';
+        const title = typeof family?.title === 'string' && family.title.trim().length <= 100 && !/[<>]/.test(family.title) ? family.title.trim() : '';
+        const key = id && title ? 'family:' + id : 'offer:' + offer.id;
+        if (!groups.has(key)) groups.set(key, {key, title: id && title ? title : offer.name, entries: []});
         groups.get(key).entries.push(entry);
     }
     return [...groups.values()];
+}
+
+export function catalogDetails(offer, language = 'fr') {
+    const locale = Object.hasOwn(descriptionLabels, language) ? language : 'fr';
+    const details = offer.website_details?.[locale];
+    if (typeof details !== 'string') return '';
+    const clean = details.trim();
+    // Dedicated, safe public instructions only. Never show raw bot description.
+    return [...clean].length <= 2000 && !/[<>*`]|https?:\/\/|www\./i.test(clean) ? clean : '';
 }
 function variantLabel(offer, language, unit) {
     const label = descriptionLabels[language] || descriptionLabels.en;
@@ -236,10 +230,33 @@ function variantLabel(offer, language, unit) {
 }
 
 const cardLabels = {
-    fr: {duration:'Durée de l’offre', details:'Découvrir plus', less:'Voir moins', order:'Commander', unavailable:'Indisponible', loading:'Chargement des offres actuelles…', error:'Catalogue momentanément indisponible. Réessayer.', empty:'Aucune offre disponible.'},
-    en: {duration:'Plan duration', details:'Discover more', less:'Show less', order:'Order now', unavailable:'Unavailable', loading:'Loading current offers…', error:'Catalog temporarily unavailable. Retry.', empty:'No available offers.'},
-    ar: {duration:'مدة العرض', details:'اكتشف المزيد', less:'عرض أقل', order:'اطلب الآن', unavailable:'غير متاح', loading:'جاري تحميل العروض الحالية…', error:'الكتالوج غير متاح مؤقتاً. حاول مجدداً.', empty:'لا توجد عروض متاحة.'}
+    fr: {duration:'Durée de l’offre', details:'Découvrir plus', less:'Fermer', order:'Commander', unavailable:'Indisponible', loading:'Chargement des offres actuelles…', error:'Catalogue momentanément indisponible. Réessayer.', empty:'Aucune offre disponible.'},
+    en: {duration:'Plan duration', details:'Discover more', less:'Close', order:'Order now', unavailable:'Unavailable', loading:'Loading current offers…', error:'Catalog temporarily unavailable. Retry.', empty:'No available offers.'},
+    ar: {duration:'مدة العرض', details:'اكتشف المزيد', less:'إغلاق', order:'اطلب الآن', unavailable:'غير متاح', loading:'جاري تحميل العروض الحالية…', error:'الكتالوج غير متاح مؤقتاً. حاول مجدداً.', empty:'لا توجد عروض متاحة.'}
 };
+function openDetails(doc, offer, group, language, unit, source) {
+    const copy = cardLabels[language] || cardLabels.en;
+    const dialog = doc.createElement('dialog');
+    dialog.className = 'catalog-details-modal';
+    dialog.lang = language; dialog.dir = language === 'ar' ? 'rtl' : 'ltr';
+    const heading = doc.createElement('h2');
+    heading.id = 'catalog-details-heading'; heading.textContent = group.title;
+    dialog.setAttribute('aria-labelledby', heading.id);
+    const variant = doc.createElement('p'); variant.className = 'catalog-detail-variant';
+    variant.textContent = variantLabel(offer, language, unit);
+    const summary = doc.createElement('p'); summary.className = 'catalog-detail-copy';
+    summary.textContent = catalogDescription(offer, language);
+    const details = doc.createElement('div'); details.className = 'catalog-detail-copy';
+    details.textContent = catalogDetails(offer, language);
+    const close = doc.createElement('button');
+    close.type = 'button'; close.className = 'discover-btn'; close.textContent = copy.less;
+    close.addEventListener('click', () => dialog.close());
+    dialog.addEventListener('close', () => {dialog.remove(); if(source.isConnected) source.focus();});
+    dialog.append(heading, variant, summary);
+    if (details.textContent) dialog.append(details);
+    dialog.append(close); doc.body.append(dialog); dialog.showModal(); close.focus();
+}
+
 function renderedCard(doc, offer, image, fallbackImage, language, unit, onOrder, group, onVariant) {
     const copy = cardLabels[language] || cardLabels.en;
     const card = doc.createElement('article');
@@ -294,13 +311,9 @@ function renderedCard(doc, offer, image, fallbackImage, language, unit, onOrder,
         currencyRow.append(option);
     }
     const detail = doc.createElement('button'); detail.type = 'button'; detail.className = 'discover-btn catalog-details';
-    detail.textContent = copy.details; detail.setAttribute('aria-expanded','false');
-    detail.hidden = !description.textContent;
-    detail.addEventListener('click', () => {
-        const open = detail.getAttribute('aria-expanded') !== 'true';
-        detail.setAttribute('aria-expanded',String(open)); detail.textContent = open ? copy.less : copy.details;
-        description.classList.toggle('catalog-expanded-description',open);
-    });
+    detail.textContent = copy.details; detail.setAttribute('aria-haspopup','dialog');
+    detail.hidden = !description.textContent && !catalogDetails(offer, language);
+    detail.addEventListener('click', () => openDetails(doc,offer,group,language,unit,detail));
     const button = doc.createElement('button'); button.type = 'button'; button.className = 'order-btn';
     button.disabled = price === null; button.textContent = price === null ? copy.unavailable : copy.order;
     button.addEventListener('click', () => onOrder(offer, unit, price));

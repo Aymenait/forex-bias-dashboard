@@ -1,0 +1,479 @@
+<!doctype html><html lang="fr" class="catalog-preview-active"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="style-mobile-enhanced.css"><link rel="stylesheet" href="homepage-redesign.css"><style>
+        /* Shine effect for interactive buttons */
+        .adobe-duration-btn,
+        .capcut-duration-btn,
+        .gamma-type-btn,
+        .cursor-type-btn {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .adobe-duration-btn::before,
+        .capcut-duration-btn::before,
+        .gamma-type-btn::before,
+        .cursor-type-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .adobe-duration-btn:hover::before,
+        .capcut-duration-btn:hover::before,
+        .gamma-type-btn:hover::before,
+        .cursor-type-btn:hover::before {
+            left: 100%;
+        }
+
+        .adobe-duration-btn.active::before,
+        .capcut-duration-btn.active::before,
+        .gamma-type-btn.active::before,
+        .cursor-type-btn.active::before {
+            left: 100%;
+            animation: shine 0.6s ease;
+        }
+
+        @keyframes shine {
+            0% {
+                left: -100%;
+            }
+
+            100% {
+                left: 100%;
+            }
+        }
+
+        /* Enhanced active state with glow */
+        .adobe-duration-btn.active,
+        .capcut-duration-btn.active,
+        .gamma-type-btn.active,
+        .cursor-type-btn.active {
+            box-shadow: 0 0 20px rgba(255, 213, 111, 0.5);
+            transform: translateY(-1px);
+        }
+
+        /* Click animation */
+        .adobe-duration-btn:active,
+        .capcut-duration-btn:active,
+        .gamma-type-btn:active,
+        .cursor-type-btn:active {
+            transform: translateY(1px);
+            box-shadow: 0 2px 10px rgba(255, 213, 111, 0.3);
+        }
+
+        /* Gamma Gold Theme Enforcers */
+        .gamma-tab-active {
+            background: #ffd56f !important;
+            color: black !important;
+            border: none !important;
+        }
+
+        .gamma-btn-active {
+            background: rgba(255, 213, 111, 0.2) !important;
+            border: 1px solid #ffd56f !important;
+            color: #ffd56f !important;
+        }
+    </style><style>
+        /* Hide product grid until Firebase renders products into it */
+        .products-section {
+            position: relative;
+        }
+        .product-grid {
+            visibility: hidden;
+            min-height: 200px;
+        }
+        .catalog-preview-active .hero-slider .slide-info p:not([data-catalog-offer]),
+        .catalog-preview-active .hero-slider .slide-info p[data-catalog-offer] [data-price-dzd],
+        .catalog-preview-active #products .mobile-featured-offers,
+        .catalog-preview-active #products .product-grid:not(.catalog-preview-grid) {
+            display: none !important;
+        }
+
+        /* Preserve the existing premium product-card layout with live API data only. */
+        .catalog-preview-grid .catalog-card-media {
+            display: grid;
+            place-items: center;
+            width: 100%;
+            aspect-ratio: auto;
+            overflow: hidden;
+            border-radius: 0;
+            background: var(--preview-surface-strong, #161c26);
+            padding: 0;
+            text-align: center;
+            overflow-wrap: anywhere;
+        }
+
+        .catalog-preview-grid .catalog-card-media img {
+            width: 100%;
+            height: 100%;
+            min-height: 0;
+            object-fit: contain;
+        }
+
+        #products .catalog-preview-grid .catalog-card-media {
+            padding: 0 !important;
+            border-radius: 0 !important;
+            font-size: 1.25rem;
+            font-weight: 800;
+        }
+        #products .catalog-preview-grid .catalog-card-media img { object-fit: contain; }
+        #products .catalog-preview-grid .catalog-card-media img.catalog-banner-image { object-fit: cover; }
+        .catalog-details-modal {
+            width:min(560px, calc(100vw - 32px)); max-height:85dvh; overflow:auto;
+            background:#141923; color:#f6f2e8; border:1px solid rgba(255,213,111,.45);
+            border-radius:18px; padding:24px; margin:auto; box-shadow:0 22px 80px rgba(0,0,0,.6);
+        }
+        .catalog-details-modal::backdrop { background:rgba(0,0,0,.75); }
+        .catalog-details-modal h2 { margin:0 0 12px; color:#ffd56f; font-size:1.45rem; }
+        .catalog-detail-variant { color:#ffd56f; font-weight:700; margin-bottom:16px; }
+        .catalog-detail-copy { white-space:pre-wrap; overflow-wrap:anywhere; line-height:1.7; margin:0 0 18px; }
+        .catalog-details-modal .discover-btn { width:100%; min-height:44px; }
+        #products .catalog-preview-grid .catalog-fixed-duration {
+            display: flex; align-items: center; justify-content: center;
+        }
+        #products .catalog-preview-grid .catalog-variant-list {
+            grid-template-columns: 1fr !important;
+        }
+        #products .catalog-preview-grid .catalog-variant {
+            white-space: normal !important; overflow: visible !important;
+            text-overflow: clip !important; text-align: center; min-height: 44px !important;
+        }
+        #products .catalog-preview-grid .catalog-currency-row { align-self: start; }
+        #products .catalog-preview-grid .catalog-buy-currency { cursor: pointer; }
+        #products .catalog-preview-grid .catalog-details[hidden] { display: none !important; }
+        #products .catalog-status-notice { text-align: center; color: var(--text-secondary, #b6bfcc); margin: 12px 0; }
+        #products .catalog-status-notice:empty { display:none; }
+        #products .catalog-retry { margin-inline: 8px; color: inherit; border: 1px solid currentColor; border-radius: 8px; padding: 4px 12px; background: transparent; cursor: pointer; }
+
+        #products .catalog-preview-grid {
+            display: grid !important;
+        }
+
+        @media (max-width: 767px) {
+            #products .catalog-preview-grid {
+                grid-template-columns: minmax(0, 1fr);
+                gap: 12px;
+            }
+        }
+
+        .product-grid.ready {
+            visibility: visible;
+        }
+        .product-grid-loading {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 60px 20px;
+            text-align: center;
+            color: #9ca3af;
+            position: absolute;
+            inset: 0;
+            z-index: 1;
+            pointer-events: none;
+        }
+        .product-grid.ready + .product-grid-loading,
+        .product-grid.ready ~ .product-grid-loading {
+            display: none;
+        }
+        .product-grid-loading .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid rgba(255,255,255,0.1);
+            border-top-color: #a855f7;
+            border-radius: 50%;
+            animation: product-spin 0.8s linear infinite;
+            margin-bottom: 16px;
+        }
+        @keyframes product-spin {
+            to { transform: rotate(360deg); }
+        }
+        .site-gate {
+            position: fixed !important;
+            inset: 0 !important;
+            z-index: 2147483646 !important;
+            display: block !important;
+            min-height: 100dvh !important;
+            background: #020309 !important;
+        }
+
+        body.gate-open,
+        html.gate-open {
+            overflow: hidden !important;
+        }
+    </style><style>
+            /* â•â•â• CUSTOMER GALLERY - PREMIUM DESIGN â•â•â• */
+            #customer-gallery {
+                background: linear-gradient(180deg, rgba(10, 10, 30, 0.3) 0%, rgba(0, 0, 0, 0.1) 100%);
+                direction: ltr;
+            }
+
+            #customer-gallery .section-header {
+                direction: inherit;
+            }
+
+            [dir="rtl"] #customer-gallery .section-header {
+                direction: rtl;
+            }
+
+            .gallery-marquee {
+                overflow: hidden;
+                position: relative;
+                width: 100%;
+                mask-image: linear-gradient(90deg, transparent, black 5%, black 95%, transparent);
+                -webkit-mask-image: linear-gradient(90deg, transparent, black 5%, black 95%, transparent);
+            }
+
+            .gallery-track {
+                display: flex;
+                gap: 16px;
+                width: max-content;
+                direction: ltr;
+            }
+
+            .gallery-track-rtl {
+                animation: scrollRTL 80s linear infinite;
+            }
+
+            .gallery-track-ltr {
+                animation: scrollLTR 90s linear infinite;
+            }
+
+            .gallery-marquee:hover .gallery-track {
+                animation-play-state: paused;
+            }
+
+            @keyframes scrollRTL {
+                0% {
+                    transform: translateX(0);
+                }
+
+                100% {
+                    transform: translateX(-50%);
+                }
+            }
+
+            @keyframes scrollLTR {
+                0% {
+                    transform: translateX(-50%);
+                }
+
+                100% {
+                    transform: translateX(0);
+                }
+            }
+
+            .gallery-item {
+                flex-shrink: 0;
+                width: 280px;
+                height: 360px;
+                border-radius: 16px;
+                overflow: hidden;
+                border: 1px solid rgba(255, 255, 255, 0.06);
+                background: rgba(0, 0, 0, 0.3);
+                cursor: pointer;
+                transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+                position: relative;
+            }
+
+            .gallery-item::before {
+                content: '';
+                position: absolute;
+                inset: 0;
+                border-radius: 16px;
+                padding: 1px;
+                background: linear-gradient(135deg, rgba(255, 213, 111, 0), rgba(255, 213, 111, 0.15), rgba(255, 213, 111, 0));
+                -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+                mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+                -webkit-mask-composite: xor;
+                mask-composite: exclude;
+                opacity: 0;
+                transition: opacity 0.4s ease;
+            }
+
+            .gallery-item:hover::before {
+                opacity: 1;
+            }
+
+            .gallery-item:hover {
+                transform: scale(1.05) translateY(-4px);
+                box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+                border-color: rgba(255, 213, 111, 0.15);
+            }
+
+            .gallery-item img {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+                transition: transform 0.5s ease;
+            }
+
+            .gallery-item:hover img {
+                transform: scale(1.03);
+            }
+
+            /* â•â•â• LIGHTBOX â•â•â• */
+            .gallery-lightbox {
+                position: fixed;
+                inset: 0;
+                z-index: 999999;
+                background: rgba(0, 0, 0, 0.92);
+                backdrop-filter: blur(20px);
+                display: none;
+                align-items: center;
+                justify-content: center;
+                opacity: 0;
+                transition: opacity 0.3s ease;
+            }
+
+            .gallery-lightbox.active {
+                display: flex;
+                opacity: 1;
+            }
+
+            .gallery-lightbox img {
+                max-width: 90%;
+                max-height: 85vh;
+                border-radius: 16px;
+                box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
+                object-fit: contain;
+                animation: lightboxZoomIn 0.3s ease;
+            }
+
+            @keyframes lightboxZoomIn {
+                from {
+                    transform: scale(0.85);
+                    opacity: 0;
+                }
+
+                to {
+                    transform: scale(1);
+                    opacity: 1;
+                }
+            }
+
+            .lightbox-close {
+                position: absolute;
+                top: 20px;
+                right: 30px;
+                background: rgba(255, 255, 255, 0.1);
+                border: 1px solid rgba(255, 255, 255, 0.2);
+                color: white;
+                width: 48px;
+                height: 48px;
+                border-radius: 50%;
+                font-size: 1.4rem;
+                cursor: pointer;
+                transition: all 0.3s ease;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                z-index: 10;
+            }
+
+            .lightbox-close:hover {
+                background: rgba(255, 255, 255, 0.2);
+                transform: rotate(90deg);
+            }
+
+            .lightbox-nav {
+                position: absolute;
+                top: 50%;
+                transform: translateY(-50%);
+                background: rgba(255, 255, 255, 0.08);
+                border: 1px solid rgba(255, 255, 255, 0.15);
+                color: white;
+                width: 50px;
+                height: 50px;
+                border-radius: 50%;
+                font-size: 2rem;
+                cursor: pointer;
+                transition: all 0.3s ease;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                z-index: 10;
+            }
+
+            .lightbox-nav:hover {
+                background: rgba(255, 213, 111, 0.2);
+                border-color: rgba(255, 213, 111, 0.4);
+            }
+
+            .lightbox-prev {
+                left: 20px;
+            }
+
+            .lightbox-next {
+                right: 20px;
+            }
+
+            /* â•â•â• GALLERY RESPONSIVE â•â•â• */
+            @media (max-width: 768px) {
+                .gallery-item {
+                    width: 200px;
+                    height: 280px;
+                    border-radius: 12px;
+                }
+
+                .gallery-track {
+                    gap: 10px;
+                }
+
+                .gallery-track-rtl {
+                    animation-duration: 50s;
+                }
+
+                .gallery-track-ltr {
+                    animation-duration: 60s;
+                }
+
+                .lightbox-nav {
+                    width: 40px;
+                    height: 40px;
+                    font-size: 1.5rem;
+                }
+
+                .lightbox-prev {
+                    left: 10px;
+                }
+
+                .lightbox-next {
+                    right: 10px;
+                }
+
+                .lightbox-close {
+                    top: 15px;
+                    right: 15px;
+                    width: 40px;
+                    height: 40px;
+                }
+            }
+
+            @media (max-width: 380px) {
+                .gallery-item {
+                    width: 170px;
+                    height: 240px;
+                }
+            }
+        </style></head><body class="homepage-redesign"><main><section id="products" class="products-section"><div class="container"><h2>MAQUETTE TECHNIQUE — DONNÉES FICTIVES — AUCUN ACHAT</h2><div class="product-grid"></div></div></section></main><script type="module">
+import {mountDigitalCatalog} from './catalog-preview.mjs';
+const rows=[
+['netflix','Netflix Shared 1 Month',280,'netflix','Netflix', 'streaming',30,true],
+['p1','Amazon Prime 1M',330,'prime-video','Amazon Prime Video','amazon prime',25,true],
+['p2','Amazon Prime Video 1M',180,'prime-video','Amazon Prime Video','amazon prime',0,true],
+['avira','Avira VPN Prime 3 Months',690,'avira','Avira VPN Prime','ai & outils',null,true],
+['c1','Claude API 10M Tokens',1370,'claude','Claude API','ai & outils',null,true],
+['c2','Claude API 2M Tokens',550,'claude','Claude API','ai & outils',null,true],
+['m1','Muse AI 100M Tokens',280,'muse','Muse AI','ai & outils',null,true],
+['m2','Muse AI 1 Billion Tokens',500,'muse','Muse AI','ai & outils',null,true],
+['trw','The Real World Veteran 30 Days',1,'trw','The Real World','courses',null,true],
+['proton','Proton VPN Plus 1 Month',470,'proton','Proton VPN','ai & outils',null,false]];
+const offers = rows.map(([id,name,price_dzd,family,title,category,warranty_days,in_stock])=>({id,name,price_dzd,site_family:{id:family,title},category,warranty_days,in_stock,website_description:{fr:'Choisissez votre offre. Consultez les conditions de garantie.',en:'Choose your offer.',ar:'اختر عرضك.'},website_details:{fr:'Exemple de détail public. Les informations privées de connexion seront disponibles après confirmation du paiement. Ceci est une maquette de test.',en:'Example public detail.',ar:'مثال للتفاصيل العامة.'},description:'NOT FOR PUBLIC'}));
+window.events=[];
+mountDigitalCatalog({client:{list:async()=>new Map(offers.map(o=>[o.id,o]))},root:document,metadata:{},currency:()=> 'DZD',onOrder:(o,c,p)=>window.events.push([o.id,c,p])});
+</script></body></html>
