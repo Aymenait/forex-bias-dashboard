@@ -460,8 +460,9 @@
                     height: 240px;
                 }
             }
-        </style></head><body class="homepage-redesign"><main><section id="products" class="products-section"><div class="container"><h2>MAQUETTE TECHNIQUE — DONNÉES FICTIVES — AUCUN ACHAT</h2><div class="product-grid"></div></div></section></main><script type="module">
+        </style><style>.catalog-checkout-body{display:grid;gap:12px;margin:0 0 16px}.catalog-checkout-body label{display:grid;gap:5px;font-size:.9rem;font-weight:600}.catalog-checkout-body input{width:100%;box-sizing:border-box;background:#0f1420;border:1px solid #48505e;border-radius:8px;color:#f6f2e8;padding:10px}.catalog-checkout-body input:read-only{opacity:.8}.catalog-checkout-body p{margin:0}.catalog-checkout-body button{color:#ffd56f}</style></head><body class="homepage-redesign"><main><section id="products" class="products-section"><div class="container"><h2>MAQUETTE TECHNIQUE — DONNÉES FICTIVES — AUCUN ACHAT</h2><div class="product-grid"></div></div></section></main><script type="module">
 import {mountDigitalCatalog} from './catalog-preview.mjs';
+import {createMockCheckout,showMockCheckout} from './web-checkout-demo.mjs';
 const rows=[
 ['netflix','Netflix Shared 1 Month',280,'netflix','Netflix', 'streaming',30,true],
 ['p1','Amazon Prime 1M',330,'prime-video','Amazon Prime Video','amazon prime',25,true],
@@ -474,6 +475,6 @@ const rows=[
 ['trw','The Real World Veteran 30 Days',1,'trw','The Real World','courses',null,true],
 ['proton','Proton VPN Plus 1 Month',470,'proton','Proton VPN','ai & outils',null,false]];
 const offers = rows.map(([id,name,price_dzd,family,title,category,warranty_days,in_stock])=>({id,name,price_dzd,site_family:{id:family,title},category,warranty_days,in_stock,website_description:{fr:'Choisissez votre offre. Consultez les conditions de garantie.',en:'Choose your offer.',ar:'اختر عرضك.'},website_details:{fr:'Exemple de détail public. Les informations privées de connexion seront disponibles après confirmation du paiement. Ceci est une maquette de test.',en:'Example public detail.',ar:'مثال للتفاصيل العامة.'},description:'NOT FOR PUBLIC'}));
-window.events=[];
-mountDigitalCatalog({client:{list:async()=>new Map(offers.map(o=>[o.id,o]))},root:document,metadata:{},currency:()=> 'DZD',onOrder:(o,c,p)=>window.events.push([o.id,c,p])});
+const demoCheckout=createMockCheckout({lookup:id=>offers.find(o=>o.id===id)});
+mountDigitalCatalog({client:{list:async()=>new Map(offers.map(o=>[o.id,o]))},root:document,metadata:{},currency:()=> 'DZD',onOrder:(offer,currency,shownPrice)=>showMockCheckout({doc:document,offer,currency,shownPrice,client:demoCheckout})});
 </script></body></html>
