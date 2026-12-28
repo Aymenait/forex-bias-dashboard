@@ -545,7 +545,7 @@
     };
 
     const catalogPreview = window.MarketCatalogPreviewConfig
-        ? import('./catalog-preview.mjs').then(module => {
+        ? import('./catalog-preview.mjs?v=legacy-layout-20261228').then(module => {
             const config = window.MarketCatalogPreviewConfig;
             const client = module.createPreview(config);
             const currencyPicker = document.getElementById('catalog-currency');

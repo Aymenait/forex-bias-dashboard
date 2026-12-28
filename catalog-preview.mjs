@@ -103,16 +103,17 @@ export function catalogImageUrl(value) {
     }
 }
 
-function appendCatalogImage(doc, card, offer, image, fallbackImage) {
+function appendCatalogImage(doc, card, offer, image, fallbackImage, familyTitle = offer.name) {
     const media = doc.createElement('div');
-    media.className = 'catalog-card-media';
+    media.className = 'product-image catalog-card-media'; media.setAttribute('aria-label', offer.name);
     const candidates = [...new Set([image, fallbackImage].filter(Boolean))];
     let index = 0;
 
     function showNext() {
         const source = candidates[index++];
         if (!source) {
-            media.textContent = offer.name;
+            media.classList.add('catalog-media-placeholder');
+            const label = doc.createElement('span'); label.className = 'catalog-media-title'; label.textContent = familyTitle; media.replaceChildren(label);
             return;
         }
         const img = doc.createElement('img');
@@ -120,6 +121,8 @@ function appendCatalogImage(doc, card, offer, image, fallbackImage) {
         img.loading = 'lazy';
         img.referrerPolicy = 'no-referrer';
         img.addEventListener('error', showNext, { once: true });
+        img.addEventListener('load', () => { if (img.naturalWidth / img.naturalHeight >= 1.45) img.classList.add('catalog-banner-image'); }, { once: true });
+        media.classList.remove('catalog-media-placeholder');
         img.src = source;
         media.replaceChildren(img);
     }
@@ -179,8 +182,158 @@ const categoryFilters = new Map([
     ['ai & outils', 'ai'], ['design', 'design'], ['courses', 'courses']
 ]);
 
+
+// A fixed, explicitly stated duration is display-only; never invent a selectable plan.
+export function displayedDuration(offer, language = 'fr') {
+    const labels = descriptionLabels[language] || descriptionLabels.fr;
+    if (Number.isSafeInteger(offer.duration_days) && offer.duration_days > 0) return labels.days(offer.duration_days);
+    const name = String(offer.name || '');
+    let match = name.match(/\b(\d{1,3})\s*[- ]?\s*(days?|jours?)\b/i);
+    if (match) return labels.days(Number(match[1]));
+    match = name.match(/\b(\d{1,3})\s*[- ]?\s*(months?|mois)\b/i);
+    if (!match) match = name.match(/\b(\d{1,2})M\b(?!\s+tokens?)/i);
+    if (!match) return '';
+    const n = Number(match[1]);
+    if (!n) return '';
+    if (language === 'ar') return n === 1 ? 'شهر واحد' : n === 2 ? 'شهران' : n + ' أشهر';
+    return n + (language === 'en' ? (n === 1 ? ' month' : ' months') : ' mois');
+}
+
+// The bot admin defines families. Never infer a group from user-visible names.
+export function groupCatalogOffers(offers, metadata = {}) {
+    const groups = new Map();
+    for (const entry of digitalOffers(offers, metadata)) {
+        const {offer} = entry;
+        const family = offer.site_family;
+        const id = typeof family?.id === 'string' && /^[a-z0-9][a-z0-9_-]{0,63}$/.test(family.id) ? family.id : '';
+        const title = typeof family?.title === 'string' && family.title.trim().length <= 100 && !/[<>]/.test(family.title) ? family.title.trim() : '';
+        const key = id && title ? 'family:' + id : 'offer:' + offer.id;
+        if (!groups.has(key)) groups.set(key, {key, title: id && title ? title : offer.name, entries: []});
+        groups.get(key).entries.push(entry);
+    }
+    return [...groups.values()];
+}
+
+export function catalogDetails(offer, language = 'fr') {
+    const locale = Object.hasOwn(descriptionLabels, language) ? language : 'fr';
+    const details = offer.website_details?.[locale];
+    if (typeof details !== 'string') return '';
+    const clean = details.trim();
+    // Dedicated, safe public instructions only. Never show raw bot description.
+    return [...clean].length <= 2000 && !/[<>*`]|https?:\/\/|www\./i.test(clean) ? clean : '';
+}
+function variantLabel(offer, language, unit) {
+    const label = descriptionLabels[language] || descriptionLabels.en;
+    const warranty = Number.isSafeInteger(offer.warranty_days) && offer.warranty_days > 0
+        ? label.warranty + ' ' + label.days(offer.warranty_days)
+        : offer.warranty_days === 0 ? (language === 'ar' ? 'شروط الضمان حسب الوصف' : language === 'fr' ? 'Garantie selon description' : 'Warranty per description') : '';
+    const price = priceFor(offer, unit);
+    return [offer.name, price === null ? '' : price + ' ' + unit, warranty].filter(Boolean).join(' · ');
+}
+
+const cardLabels = {
+    fr: {duration:'Durée de l’offre', details:'Découvrir plus', less:'Fermer', order:'Commander', unavailable:'Indisponible', loading:'Chargement des offres actuelles…', error:'Catalogue momentanément indisponible. Réessayer.', empty:'Aucune offre disponible.'},
+    en: {duration:'Plan duration', details:'Discover more', less:'Close', order:'Order now', unavailable:'Unavailable', loading:'Loading current offers…', error:'Catalog temporarily unavailable. Retry.', empty:'No available offers.'},
+    ar: {duration:'مدة العرض', details:'اكتشف المزيد', less:'إغلاق', order:'اطلب الآن', unavailable:'غير متاح', loading:'جاري تحميل العروض الحالية…', error:'الكتالوج غير متاح مؤقتاً. حاول مجدداً.', empty:'لا توجد عروض متاحة.'}
+};
+// Keep variants compact; distinguish duplicate display names without hiding commercial differences.
+export function variantChoiceLabel(offer, group, language, unit) {
+    const sameName = group.entries.filter(({offer: candidate}) =>
+        String(candidate.name).trim().toLowerCase() === String(offer.name).trim().toLowerCase());
+    return sameName.length > 1 ? variantLabel(offer, language, unit) : String(offer.name);
+}
+
+function openDetails(doc, offer, group, language, unit, source) {
+    const copy = cardLabels[language] || cardLabels.en;
+    const dialog = doc.createElement('dialog');
+    dialog.className = 'catalog-details-modal';
+    dialog.lang = language; dialog.dir = language === 'ar' ? 'rtl' : 'ltr';
+    const heading = doc.createElement('h2');
+    heading.id = 'catalog-details-heading'; heading.textContent = group.title;
+    dialog.setAttribute('aria-labelledby', heading.id);
+    const variant = doc.createElement('p'); variant.className = 'catalog-detail-variant';
+    variant.textContent = variantLabel(offer, language, unit);
+    const summary = doc.createElement('p'); summary.className = 'catalog-detail-copy';
+    summary.textContent = catalogDescription(offer, language);
+    const details = doc.createElement('div'); details.className = 'catalog-detail-copy';
+    details.textContent = catalogDetails(offer, language);
+    const close = doc.createElement('button');
+    close.type = 'button'; close.className = 'discover-btn'; close.textContent = copy.less;
+    close.addEventListener('click', () => dialog.close());
+    dialog.addEventListener('close', () => {dialog.remove(); if(source.isConnected) source.focus();});
+    dialog.append(heading, variant, summary);
+    if (details.textContent) dialog.append(details);
+    dialog.append(close); doc.body.append(dialog); dialog.showModal(); close.focus();
+}
+
+function renderedCard(doc, offer, image, fallbackImage, language, unit, onOrder, group, onVariant) {
+    const copy = cardLabels[language] || cardLabels.en;
+    const card = doc.createElement('article');
+    card.className = 'product-card catalog-live-card';
+    card.dataset.category = categoryFilters.get(String(offer.category || '').trim().toLowerCase()) || (offer.id === 'ahoALYPuV0' ? 'courses' : '');
+    card.dataset.catalogLiveOffer = offer.id;
+    appendCatalogImage(doc, card, offer, image, fallbackImage, group.title);
+    const title = doc.createElement('h3');
+    title.textContent = group.entries.length > 1 ? group.title : offer.name;
+    const description = doc.createElement('p');
+    description.className = 'description';
+    description.lang = language; description.dir = language === 'ar' ? 'rtl' : 'ltr';
+    description.textContent = catalogDescription(offer, language);
+    const price = priceFor(offer, unit);
+    const priceLabel = doc.createElement('div');
+    priceLabel.className = 'price-tag';
+    priceLabel.textContent = price === null ? '—' : price + ' ' + unit;
+    const durationBox = doc.createElement('div');
+    const duration = displayedDuration(offer, language);
+    durationBox.className = 'product-duration-selector';
+    if (group.entries.length > 1) {
+        const caption = doc.createElement('p');
+        caption.textContent = language === 'fr' ? 'Choisir l’offre' : language === 'ar' ? 'اختر العرض' : 'Choose an offer';
+        const holder = doc.createElement('div');
+        holder.className = 'catalog-variant-list';
+        for (const {offer: variant} of group.entries) {
+            const option = doc.createElement('button'); option.type = 'button';
+            option.className = 'product-duration-btn catalog-variant' + (variant.id === offer.id ? ' active' : '');
+            option.textContent = variantChoiceLabel(variant, group, language, unit);
+            if (!variant.in_stock) option.textContent += ' · ' + copy.unavailable;
+            option.setAttribute('aria-pressed', String(variant.id === offer.id));
+            option.addEventListener('click', () => onVariant(group.key, variant.id));
+            holder.append(option);
+        }
+        durationBox.append(caption, holder);
+    } else if (duration) {
+        const caption = doc.createElement('p'); caption.textContent = copy.duration;
+        const holder = doc.createElement('div');
+        const pill = doc.createElement('span'); pill.className = 'product-duration-btn active catalog-fixed-duration'; pill.textContent = duration;
+        holder.append(pill); durationBox.append(caption, holder);
+    }
+    const currencyRow = doc.createElement('div');
+    currencyRow.className = 'payment-methods-row catalog-currency-row';
+    for (const currency of ['DZD','USDT'].filter(value => value !== unit)) {
+        const amount = priceFor(offer, currency);
+        if (amount === null) continue;
+        const option = doc.createElement('button'); option.type = 'button';
+        option.className = 'payment-btn-compact catalog-buy-currency';
+        option.textContent = amount + ' ' + currency;
+        option.setAttribute('aria-label', copy.order + ' ' + offer.name + ' — ' + amount + ' ' + currency);
+        option.addEventListener('click', () => onOrder(offer, currency, amount));
+        currencyRow.append(option);
+    }
+    const detail = doc.createElement('button'); detail.type = 'button'; detail.className = 'discover-btn catalog-details';
+    detail.textContent = copy.details; detail.setAttribute('aria-haspopup','dialog');
+    detail.hidden = !description.textContent && !catalogDetails(offer, language);
+    detail.addEventListener('click', () => openDetails(doc,offer,group,language,unit,detail));
+    const button = doc.createElement('button'); button.type = 'button'; button.className = 'order-btn';
+    button.disabled = price === null; button.textContent = price === null ? copy.unavailable : copy.order;
+    button.addEventListener('click', () => onOrder(offer, unit, price));
+    card.append(title, description, priceLabel, durationBox);
+    if(currencyRow.childElementCount) card.append(currencyRow);
+    card.append(detail, button);
+    return card;
+}
+
 export function mountDigitalCatalog({ client, root, metadata, currency, onOrder, onSnapshot = () => {} }) {
-    const grid = root.querySelector('#products .product-grid');
+    const grid = root.querySelector('#products .product-grid:not(.catalog-preview-grid)');
     if (!grid) return;
     const doc = grid.ownerDocument;
     const preview = doc.createElement('div');
@@ -197,17 +350,17 @@ export function mountDigitalCatalog({ client, root, metadata, currency, onOrder,
     notice.setAttribute('role', 'status');
     preview.before(notice);
     let offers = new Map();
+    let phase = 'loading';
     let renderedKey;
     let focused = false;
-    const labels = {
-        ar: ['اطلب الآن', 'غير متاح'], fr: ['Commander', 'Indisponible'],
-        en: ['Order now', 'Unavailable']
-    };
+    const selectedVariants = new Map();
+
+    notice.className = 'catalog-status-notice';
 
     function paint() {
         const language = doc.documentElement.lang || 'en';
         const unit = currency();
-        const key = JSON.stringify([language, unit, [...offers]]);
+        const key = JSON.stringify([language, unit, phase, [...selectedVariants], [...offers]]);
         if (key === renderedKey) return;
         renderedKey = key;
         const unavailableText = {
@@ -215,45 +368,27 @@ export function mountDigitalCatalog({ client, root, metadata, currency, onOrder,
             fr: 'Cette offre a été retirée. Retrouvez les offres actuelles ci-dessous.',
             en: 'This offer is unavailable. Browse the current offers below.'
         };
-        notice.textContent = unavailable || (requested && !offers.has(requested))
-            ? (unavailableText[language] || unavailableText.en) : '';
+        const copy = cardLabels[language] || cardLabels.en;
+        notice.textContent = phase === 'loading' ? copy.loading : phase === 'error' ? copy.error : !offers.size ? copy.empty : unavailable || (requested && !offers.has(requested)) ? (unavailableText[language] || unavailableText.en) : '';
+        if (phase === 'error') { const retry = doc.createElement('button'); retry.type='button'; retry.className='catalog-retry'; retry.textContent='↻'; retry.setAttribute('aria-label',copy.error); retry.addEventListener('click',refresh); notice.append(retry); }
         const fragment = doc.createDocumentFragment();
         let requestedCard;
-        for (const { offer, image, fallbackImage } of digitalOffers(offers, metadata)) {
-            const card = doc.createElement('article');
-            card.className = 'product-card';
-            card.dataset.category = categoryFilters.get(
-                String(offer.category || '').trim().toLowerCase()
-            ) || (offer.id === 'ahoALYPuV0' ? 'courses' : '');
-            if (offer.id === requested) requestedCard = card;
+        for (const group of groupCatalogOffers(offers, metadata)) {
+            const chosen = group.entries.find(({offer}) => offer.id === selectedVariants.get(group.key))
+                || (!focused && group.entries.find(({offer}) => offer.id === requested))
+                || group.entries.find(({offer}) => priceFor(offer, unit) !== null)
+                || group.entries[0];
+            const {offer, image, fallbackImage} = chosen;
+            if (!selectedVariants.has(group.key) && offer.id === requested) selectedVariants.set(group.key, offer.id);
+            const card = renderedCard(doc, offer, image, fallbackImage, language, unit, onOrder, group, (key, id) => {
+                selectedVariants.set(key,id); paint();
+            });
+            if (group.entries.some(({offer: candidate}) => candidate.id === requested)) requestedCard = card;
             const activeFilter = root.querySelector('#products [data-filter].active')?.dataset.filter;
             if (activeFilter && activeFilter !== 'all' && activeFilter !== card.dataset.category) {
-                card.style.display = 'none';
+                const anyMatches = group.entries.some(({offer: candidate}) => (categoryFilters.get(String(candidate.category || '').trim().toLowerCase()) || '') === activeFilter);
+                if (!anyMatches) card.style.setProperty('display','none','important');
             }
-            appendCatalogImage(doc, card, offer, image, fallbackImage);
-            const title = doc.createElement('h3');
-            title.textContent = offer.name;
-            card.append(title);
-            const summary = catalogDescription(offer, language);
-            if (summary) {
-                const description = doc.createElement('p');
-                description.className = 'description';
-                description.lang = language;
-                description.dir = language === 'ar' ? 'rtl' : 'ltr';
-                description.textContent = summary;
-                card.append(description);
-            }
-            const price = priceFor(offer, unit);
-            const priceLabel = doc.createElement('span');
-            priceLabel.className = 'price-tag';
-            priceLabel.textContent = price === null ? '—' : price + ' ' + unit;
-            const button = doc.createElement('button');
-            button.type = 'button';
-            button.className = 'order-btn';
-            button.disabled = price === null;
-            button.textContent = (labels[language] || labels.en)[price === null ? 1 : 0];
-            button.addEventListener('click', () => onOrder(offer, unit, price));
-            card.append(priceLabel, button);
             fragment.append(card);
         }
         preview.replaceChildren(fragment);
@@ -270,14 +405,16 @@ export function mountDigitalCatalog({ client, root, metadata, currency, onOrder,
         requestPending = true;
         try {
             offers = await client.list();
+            phase = 'ready';
             onSnapshot(offers);
             paint();
         } catch {
-            // A later refresh can recover; checkout still requires a fresh quote.
+            offers = new Map(); phase = 'error'; onSnapshot(offers); paint();
         } finally {
             requestPending = false;
         }
     }
+    paint();
     void refresh();
     setInterval(refresh, 60_000);
     new MutationObserver(paint).observe(doc.documentElement, {

@@ -795,6 +795,8 @@ function createProductCardHTML(product, lang = 'ar') {
  * @param {string} lang - اللغة الحالية
  */
 function renderProducts(products, lang = 'ar') {
+    // On the API-backed storefront, legacy Firebase must never overwrite digital offers.
+    if (typeof window !== 'undefined' && window.MarketCatalogPreviewConfig) return;
     const productGrid = document.querySelector('.product-grid');
     if (!productGrid) {
         console.warn('لم يتم العثور على شبكة المنتجات');
@@ -845,6 +847,7 @@ function renderProducts(products, lang = 'ar') {
 }
 
 function renderMobileProducts(products, lang = 'ar') {
+    if (typeof window !== 'undefined' && window.MarketCatalogPreviewConfig) return;
     const mobileGrid = document.querySelector('.mobile-expand-offers');
     if (!mobileGrid) return;
 
@@ -1018,7 +1021,7 @@ function reinitializeEventListeners() {
  */
 async function initFirebaseProducts() {
     // التحقق من توفر Firebase
-    if (typeof window === 'undefined') return;
+    if (typeof window === 'undefined' || window.MarketCatalogPreviewConfig) return;
     if (window.__firebaseProductsInitStarted) return;
     window.__firebaseProductsInitStarted = true;
 

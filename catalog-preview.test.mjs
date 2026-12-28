@@ -158,3 +158,51 @@ test('editorial duration and warranty conditions survive the real catalog shape'
     assert.equal(catalogDescription(offer, 'en'), 'Without warranty');
     assert.equal(catalogDescription({ duration: null, description: 'For 30 days' }, 'en'), '');
 });
+
+test('fixed duration is derived only from explicit current offer metadata/name', async () => {
+  const {displayedDuration} = await import('./catalog-preview.mjs');
+  assert.equal(displayedDuration({name:'Claude API – 10M Tokens | 30-Days'},'en'),'30 days');
+  assert.equal(displayedDuration({name:'Claude API – 10M Tokens'},'en'),'');
+  assert.equal(displayedDuration({name:'Amazon Prime 1M'},'fr'),'1 mois');
+  assert.equal(displayedDuration({name:'Muse AI 1 Billion Tokens'},'en'),'');
+  assert.equal(displayedDuration({name:'Unspecified',duration_days:7},'fr'),'7 jours');
+});
+
+test('actual product families group selectable offers while unknown names stay distinct', async () => {
+ const {groupCatalogOffers}=await import('./catalog-preview.mjs');
+ const prime={id:'prime-video',title:'Amazon Prime Video'}; const claude={id:'claude-api',title:'Claude API'};
+ const a={id:'prime1',name:'Amazon Prime 1M',in_stock:true,price_dzd:330,warranty_days:25,site_family:prime};
+ const b={id:'prime2',name:'Amazon Prime Video 1M',in_stock:true,price_dzd:180,warranty_days:0,site_family:prime};
+ const c={id:'api',name:'Claude API – 10M Tokens | 30-Days',site_family:claude};
+ const d={id:'api2',name:'Claude API – 2M Tokens | 30-Days',site_family:claude};
+ const e={id:'u',name:'Unknown offer'}, f={id:'u2',name:'Unknown offer'};
+ const groups=groupCatalogOffers(new Map([a,b,c,d,e,f].map(o=>[o.id,o])));
+ assert.equal(groups.length,4);
+ assert.deepEqual(groups[0].entries.map(e=>e.offer.id),['prime1','prime2']);
+ assert.deepEqual(groups[0].entries.map(e=>e.offer.price_dzd),[330,180]);
+ assert.equal(groups[1].title,'Claude API');
+ assert.notEqual(groups[2].key,groups[3].key);
+});
+
+test('same brand name stays separate unless admin has explicitly assigned a valid family', async () => {
+ const {groupCatalogOffers}=await import('./catalog-preview.mjs');
+ const offers=[{id:'a',name:'Prime Video'},{id:'b',name:'Prime Video'},{id:'c',name:'Prime Video',site_family:{id:'bad id', title:'Prime Video'}}];
+ assert.equal(groupCatalogOffers(new Map(offers.map(o=>[o.id,o]))).length,3);
+});
+test('public detail field stays separate from brief card summary and raw description',async()=>{
+ const {catalogDescription,catalogDetails}=await import('./catalog-preview.mjs');
+ const o={website_description:{fr:'Résumé'},website_details:{fr:'Détails publics.\nActivation après paiement.'},description:'secret raw'};
+ assert.equal(catalogDescription(o,'fr'),'Résumé');
+ assert.equal(catalogDetails(o,'fr'),'Détails publics.\nActivation après paiement.');
+ assert.equal(catalogDetails({...o,website_details:{fr:'https://private.example'}},'fr'),'');
+ assert.equal(catalogDetails(o,'en'),'');
+});
+
+test('variant labels are compact but duplicate names remain distinguishable',async()=>{
+ const {variantChoiceLabel}=await import('./catalog-preview.mjs');
+ const a={id:'one',name:'Prime Video A',price_dzd:180,in_stock:true},b={id:'two',name:'Prime Video B',price_dzd:330,in_stock:true};
+ const group={entries:[{offer:a},{offer:b}]};
+ assert.equal(variantChoiceLabel(a,group,'fr','DZD'),'Prime Video A');
+ b.name=a.name;
+ assert.match(variantChoiceLabel(a,group,'fr','DZD'),/180 DZD/);
+});
