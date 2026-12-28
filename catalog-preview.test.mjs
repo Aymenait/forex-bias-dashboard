@@ -149,3 +149,12 @@ test('catalog copy follows the selected locale and falls back to structured fact
     assert.equal(catalogDescription({ website_description: { fr: raw } }), '');
     assert.equal(catalogDescription({ website_description: { fr: 'x'.repeat(221) } }), '');
 });
+
+test('editorial duration and warranty conditions survive the real catalog shape', async () => {
+    const { catalogDescription } = await import('./catalog-preview.mjs');
+    const condition = 'Accès valable 30 jours. Connexion garantie pendant la première heure uniquement.';
+    const offer = { duration: null, website_description: { fr: condition }, warranty_days: 0 };
+    assert.equal(catalogDescription(offer, 'fr'), condition);
+    assert.equal(catalogDescription(offer, 'en'), 'Without warranty');
+    assert.equal(catalogDescription({ duration: null, description: 'For 30 days' }, 'en'), '');
+});

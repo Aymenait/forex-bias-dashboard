@@ -153,9 +153,10 @@ export function catalogDescription(offer, language = 'fr') {
     const summary = [...copy].length <= 220 && !/[<>*`]|https?:\/\/|www\./i.test(copy) ? copy : '';
     const duration = Number.isSafeInteger(offer.duration_days) && offer.duration_days > 0
         ? `${labels.duration} : ${labels.days(offer.duration_days)}.` : '';
-    const warranty = Number.isSafeInteger(offer.warranty_days) && offer.warranty_days >= 0
-        ? offer.warranty_days === 0 ? labels.none : `${labels.warranty} : ${labels.days(offer.warranty_days)}.`
-        : '';
+    const warrantyDays = offer.warranty_days;
+    const warranty = Number.isSafeInteger(warrantyDays) && warrantyDays > 0
+        ? `${labels.warranty} : ${labels.days(warrantyDays)}.`
+        : warrantyDays === 0 && !summary ? labels.none : '';
     return [summary, duration, warranty].filter(Boolean).join(' ');
 }
 
