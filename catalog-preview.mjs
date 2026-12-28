@@ -17,7 +17,9 @@ function normalizeDecimal(value) {
 export function createPreview({ base, bindings, fetcher = fetch }) {
     const catalog = new URL('/api/catalog/v1', base);
     async function read(url, cache) {
-        const response = await fetcher(url, { cache, credentials: 'omit' });
+        const response = await fetcher(url, {
+            cache, credentials: 'omit', signal: AbortSignal.timeout(8000)
+        });
         if (!response.ok) throw new Error('Catalog request failed');
         return response.json();
     }
@@ -91,7 +93,10 @@ export function mountDigitalCatalog({ client, root, metadata, currency, onOrder 
     if (!grid) return;
     const doc = grid.ownerDocument;
     const preview = doc.createElement('div');
-    preview.className = 'product-grid ready';
+    preview.className = 'product-grid ready catalog-preview-grid';
+    for (const selector of ['.mobile-featured-offers', '.product-grid-loading']) {
+        root.querySelector('#products ' + selector)?.style.setProperty('display', 'none', 'important');
+    }
     grid.before(preview);
     grid.style.setProperty('display', 'none', 'important');
     let offers = new Map();
@@ -111,6 +116,11 @@ export function mountDigitalCatalog({ client, root, metadata, currency, onOrder 
         for (const { offer, image, duration } of digitalOffers(offers, metadata)) {
             const card = doc.createElement('article');
             card.className = 'product-card';
+            card.dataset.category = offer.category || '';
+            const activeFilter = root.querySelector('#products [data-filter].active')?.dataset.filter;
+            if (activeFilter && activeFilter !== 'all' && activeFilter !== card.dataset.category) {
+                card.style.display = 'none';
+            }
             if (image) {
                 const img = doc.createElement('img');
                 img.src = image;

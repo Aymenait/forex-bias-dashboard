@@ -619,6 +619,7 @@
             }) : { status: 'unavailable' };
 
             if (result.status !== 'ok') {
+                submitBtn.innerHTML = originalBtnText;
                 const changed = result.status === 'changed';
                 if (changed) {
                     document.getElementById('order-product-price').value = result.price;
@@ -631,7 +632,6 @@
                 };
                 form.dataset.submitting = 'false';
                 submitBtn.disabled = false;
-                submitBtn.innerHTML = originalBtnText;
                 alert((messages[document.documentElement.lang] || messages.en)[changed ? 1 : 0]);
                 return;
             }

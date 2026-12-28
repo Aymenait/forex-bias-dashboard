@@ -266,6 +266,17 @@
             visibility: hidden;
             min-height: 200px;
         }
+        #products .catalog-preview-grid {
+            display: grid !important;
+        }
+
+        @media (max-width: 767px) {
+            #products .catalog-preview-grid {
+                grid-template-columns: minmax(0, 1fr);
+                gap: 12px;
+            }
+        }
+
         .product-grid.ready {
             visibility: visible;
         }
