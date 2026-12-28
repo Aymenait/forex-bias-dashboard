@@ -361,7 +361,11 @@
         #products .catalog-preview-grid .catalog-media-placeholder::after { display:none !important; }
         .catalog-media-title { position:relative; z-index:1; max-width:90%; font-weight:750; font-size:1.1rem; line-height:1.3; padding:10px; }
         #products .catalog-preview-grid .catalog-live-card { min-width:0; }
-        #catalog-currency { min-height:44px; padding-inline:10px; color:inherit; }
+        #nav-actions .catalog-nav-currency:not([hidden]) > #catalog-currency {
+            display:block; max-width:100%; min-height:44px; padding-inline:10px;
+            font:inherit; color:#f6f2e8; background:#141923;
+            border:1px solid rgba(255,255,255,.18); border-radius:10px;
+        }
         #catalog-currency option { color:#f6f2e8; background:#141923; }
         #products .catalog-variant-list { display:flex; flex-wrap:wrap; gap:6px; }
         #products .catalog-variant-list button {
@@ -594,7 +598,7 @@
                     </div>
                 </div>
                 <div class="catalog-nav-currency" hidden>
-                    <select id="catalog-currency" class="nav-dd-trigger" aria-label="العملة">
+                    <select id="catalog-currency" aria-label="العملة">
                         <option value="DZD">DA (DZD)</option>
                         <option value="USDT">USDT</option>
                     </select>
