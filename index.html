@@ -15,7 +15,7 @@
             base: 'https://threeadigi-bot.onrender.com',
             bindings: [],
             metadata: {
-                ahoALYPuV0: { image: '/animation-lossless/hEiJhso.webp' }
+                ahoALYPuV0: { image: '/assets/performance/trw-fast-v2.webp' }
             }
         };
     </script>
@@ -137,7 +137,7 @@
         type="font/woff2" crossorigin>
 
     <!-- 8. Preload critical images for faster loading -->
-    <link rel="preload" href="logo-new.png" as="image">
+    <link rel="preload" href="/assets/performance/logo-fast.webp" as="image">
 
     <link rel="stylesheet" href="style.css?v=final2">
     <link rel="stylesheet" href="style-mobile-enhanced.css">
@@ -158,7 +158,7 @@
     </script>
 
     <!-- Meta Pixel + Conversions API -->
-    <script src="/meta-pixel.js"></script>
+    <script src="/meta-pixel.js" defer></script>
     <script>
         setTimeout(function () {
             if (window.metaPixel) {
@@ -431,12 +431,12 @@
             overflow: hidden !important;
         }
     </style>
-    <link rel="stylesheet" href="site-gate.css?v=6">
+    <link rel="stylesheet" href="site-gate.css?v=7">
     <link rel="stylesheet" href="order-form.css">
 </head>
 
 <body class="homepage-redesign">
-    <section class="site-gate" aria-label="3Ahub entry screen">
+    <section class="site-gate is-ready" aria-label="3Ahub entry screen">
         <div class="site-gate-nebula"></div>
         <div class="site-gate-stars"></div>
         <div class="site-gate-vignette"></div>
@@ -444,31 +444,31 @@
             <div class="site-gate-rail site-gate-products-rail">
                 <span class="site-gate-rail-label">Digital products</span>
                 <div class="site-gate-track">
-                    <div class="site-gate-tile"><img src="https://i.imgur.com/FDZBdd9.gif" alt=""><span>ChatGPT</span></div>
-                    <div class="site-gate-tile site-gate-tile-wide"><img src="https://i.pinimg.com/1200x/ac/29/4c/ac294c4a7fb6ec4932b5b435260b53bc.jpg" alt=""><span>Design tools</span></div>
-                    <div class="site-gate-tile"><video autoplay loop muted playsinline preload="metadata" src="https://i.imgur.com/ZpMzFGa.mp4"></video><span>CapCut Pro</span></div>
-                    <div class="site-gate-tile"><video autoplay loop muted playsinline preload="metadata" src="https://i.imgur.com/DvPmjNv.mp4"></video><span>Canva Pro</span></div>
-                    <div class="site-gate-tile site-gate-tile-contained"><img src="WHATSUP-BOT-main/assets/resellers/netflix.jpg" alt=""><span>Netflix Premium</span></div>
-                    <div class="site-gate-tile site-gate-tile-contained"><img src="WHATSUP-BOT-main/assets/resellers/capcut.jpg" alt=""><span>CapCut reseller</span></div>
+                    <div class="site-gate-tile"><img decoding="async" fetchpriority="low" src="/assets/performance/hero-fast-v2.webp" alt=""><span>ChatGPT</span></div>
+                    <div class="site-gate-tile site-gate-tile-wide"><img decoding="async" fetchpriority="low" src="https://i.pinimg.com/1200x/ac/29/4c/ac294c4a7fb6ec4932b5b435260b53bc.jpg" alt=""><span>Design tools</span></div>
+                    <div class="site-gate-tile"><video loop muted playsinline preload="none" data-gate-src="https://i.imgur.com/ZpMzFGa.mp4"></video><span>CapCut Pro</span></div>
+                    <div class="site-gate-tile"><video loop muted playsinline preload="none" data-gate-src="https://i.imgur.com/DvPmjNv.mp4"></video><span>Canva Pro</span></div>
+                    <div class="site-gate-tile site-gate-tile-contained"><img decoding="async" fetchpriority="low" src="WHATSUP-BOT-main/assets/resellers/netflix.jpg" alt=""><span>Netflix Premium</span></div>
+                    <div class="site-gate-tile site-gate-tile-contained"><img decoding="async" fetchpriority="low" src="WHATSUP-BOT-main/assets/resellers/capcut.jpg" alt=""><span>CapCut reseller</span></div>
                 </div>
             </div>
             <div class="site-gate-rail site-gate-games-rail">
                 <span class="site-gate-rail-label">Steam Offline games</span>
                 <div class="site-gate-track">
-                    <div class="site-gate-tile site-gate-tile-wide"><img src="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3768760/dbe86ebd2edb4c77d113e9e2feefeb90189fabc9/header.jpg?t=1780705646" alt=""><span>Steam offline</span></div>
-                    <div class="site-gate-tile"><img src="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2215200/a07a9a6c0c9c1225f5b260b4f29fe40e6f099f6b/header.jpg?t=1780591479" alt=""><span>PC games</span></div>
-                    <div class="site-gate-tile"><img src="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3764200/ce5437442768e38eb575f205ab9397d0264017b0/header.jpg?t=1779840172" alt=""><span>Action titles</span></div>
-                    <div class="site-gate-tile"><img src="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1962700/header.jpg?t=1780372044" alt=""><span>Adventure titles</span></div>
-                    <div class="site-gate-tile"><img src="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3751260/a7062f3b59d491c2678e3fd7ce2672858e480641/header.jpg?t=1780740503" alt=""><span>New releases</span></div>
-                    <div class="site-gate-tile"><img src="https://i.pinimg.com/736x/71/8b/41/718b41945aab84bd2276c762266931d0.jpg" alt=""><span>Gaming deals</span></div>
+                    <div class="site-gate-tile site-gate-tile-wide"><img decoding="async" fetchpriority="low" src="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3768760/dbe86ebd2edb4c77d113e9e2feefeb90189fabc9/header.jpg?t=1780705646" alt=""><span>Steam offline</span></div>
+                    <div class="site-gate-tile"><img decoding="async" fetchpriority="low" src="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2215200/a07a9a6c0c9c1225f5b260b4f29fe40e6f099f6b/header.jpg?t=1780591479" alt=""><span>PC games</span></div>
+                    <div class="site-gate-tile"><img decoding="async" fetchpriority="low" src="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3764200/ce5437442768e38eb575f205ab9397d0264017b0/header.jpg?t=1779840172" alt=""><span>Action titles</span></div>
+                    <div class="site-gate-tile"><img decoding="async" fetchpriority="low" src="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1962700/header.jpg?t=1780372044" alt=""><span>Adventure titles</span></div>
+                    <div class="site-gate-tile"><img decoding="async" fetchpriority="low" src="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3751260/a7062f3b59d491c2678e3fd7ce2672858e480641/header.jpg?t=1780740503" alt=""><span>New releases</span></div>
+                    <div class="site-gate-tile"><img decoding="async" fetchpriority="low" src="https://i.pinimg.com/736x/71/8b/41/718b41945aab84bd2276c762266931d0.jpg" alt=""><span>Gaming deals</span></div>
                 </div>
             </div>
         </div>
         <div class="site-gate-center">
             <div>
-                <img class="site-gate-logo" src="logo-new.png" alt="3Ahub">
+                <img class="site-gate-logo" src="/assets/performance/logo-fast.webp" alt="3Ahub">
                 <h1 class="site-gate-title">Entrez <em>3Ahub</em></h1>
-                <p class="site-gate-subtitle">Preparing the catalog</p>
+                <p class="site-gate-subtitle">Choose your section</p>
                 <div class="site-gate-progress" aria-hidden="true">
                     <span></span>
                 </div>
@@ -487,6 +487,60 @@
             </div>
         </div>
     </section>
+    <script>
+(() => {
+    function initSiteGate() {
+        const gate = document.querySelector('.site-gate');
+        if (!gate || gate.dataset.initialized === 'true') return;
+        gate.dataset.initialized = 'true';
+        const choices = Array.from(gate.querySelectorAll('.site-gate-choice'));
+        const subtitle = gate.querySelector('.site-gate-subtitle');
+        const showPage = () => {
+            document.documentElement.classList.remove('gate-open');
+            document.body.classList.remove('gate-open');
+            document.body.classList.add('gate-passed');
+            window.dispatchEvent(new Event('siteGatePassed'));
+        };
+        let passed = false;
+        try { passed = sessionStorage.getItem('siteGatePassed') === 'true'; } catch {}
+        if (passed || window.location.hash) {
+            gate.remove(); showPage(); return;
+        }
+        document.documentElement.classList.add('gate-open');
+        document.body.classList.add('gate-open');
+        gate.classList.remove('is-loading');
+        gate.classList.add('is-ready');
+        choices.forEach(button => { button.disabled = false; });
+        if (subtitle) subtitle.textContent = 'Choose your section';
+        const passGate = (target = 'products') => {
+            if (!gate.isConnected) return;
+            try { sessionStorage.setItem('siteGatePassed', 'true'); } catch {}
+            if (target === 'games') {
+                window.location.href = 'games_landing.html'; return;
+            }
+            gate.querySelectorAll('video').forEach(video => video.pause());
+            showPage();
+            window.setTimeout(() => gate.remove(), 350);
+        };
+        choices.forEach(button => button.addEventListener('click', () => passGate(button.dataset.gateTarget || 'products')));
+        document.addEventListener('keydown', event => {
+            if (event.key === 'Enter' && gate.isConnected && document.body.classList.contains('gate-open') && !event.target.closest?.('button,a,input,textarea,select')) passGate();
+        });
+        // Decorative videos should not contend with content. A quick visitor can leave before they download.
+        const loadDecoration = () => {
+            if (!gate.isConnected || !document.body.classList.contains('gate-open')) return;
+            gate.querySelectorAll('video[data-gate-src]').forEach(video => {
+                video.src = video.dataset.gateSrc;
+                video.play().catch(() => {});
+            });
+        };
+        if ('requestIdleCallback' in window) requestIdleCallback(loadDecoration, {timeout:1000});
+        else window.setTimeout(loadDecoration, 350);
+    }
+    if (document.querySelector('.site-gate')) initSiteGate();
+    else document.addEventListener('DOMContentLoaded', initSiteGate, {once:true});
+})();
+    </script>
     <!-- Particles Background -->
     <div id="particles-js"></div>
 
@@ -500,7 +554,7 @@
     <header class="site-header">
         <nav class="container nav-bar">
             <div class="brand">
-                <img src="logo-new.png" alt="3Ahub Logo" class="logo" width="190" height="90"
+                <img src="/assets/performance/logo-fast.webp" alt="3Ahub Logo" class="logo" width="190" height="90"
                     loading="eager" fetchpriority="high" id="secret-logo" style="cursor: pointer;">
                 <div class="brand-text">
                     <span class="brand-name">3Ahub</span>
@@ -560,12 +614,11 @@
         </nav>
         <div class="hero">
             <div class="hero-bg-rotator" aria-hidden="true">
-                <img class="hero-bg-media is-active" src="https://i.imgur.com/FDZBdd9.gif" alt="">
-                <img class="hero-bg-media" src="https://i.pinimg.com/1200x/ac/29/4c/ac294c4a7fb6ec4932b5b435260b53bc.jpg" alt="">
-                <video class="hero-bg-media" autoplay loop muted playsinline preload="metadata">
-                    <source src="https://i.imgur.com/DvPmjNv.mp4" type="video/mp4">
+                <img class="hero-bg-media is-active" decoding="async" fetchpriority="low" src="/assets/performance/hero-fast-v2.webp" alt="">
+                <img class="hero-bg-media" data-hero-src="https://i.pinimg.com/1200x/ac/29/4c/ac294c4a7fb6ec4932b5b435260b53bc.jpg" decoding="async" alt="">
+                <video class="hero-bg-media" loop muted playsinline preload="none"><source data-hero-src="https://i.imgur.com/DvPmjNv.mp4" type="video/mp4">
                 </video>
-                <img class="hero-bg-media" src="/animation-lossless/hEiJhso.webp" alt="">
+                <img class="hero-bg-media" data-hero-src="/assets/performance/trw-fast-v2.webp" decoding="async" alt="">
             </div>
             <div class="container hero-content">
                 <div class="hero-text">
@@ -606,7 +659,7 @@
                         <div class="slider-container">
                             <div class="slider-track">
                                 <div class="slide active" data-hero-bg-index="3">
-                                    <img src="/animation-lossless/hEiJhso.webp" alt="The Real World" loading="lazy">
+                                    <img src="/assets/performance/trw-fast-v2.webp" alt="The Real World" loading="lazy">
                                     <div class="slide-info">
                                         <h4>The Real World</h4>
                                         <p data-catalog-offer="ahoALYPuV0"><span data-price-dzd="3500" data-price-usd="15">3500 Ø¯.Ø¬</span></p>
@@ -622,7 +675,7 @@
                                     </div>
                                 </div>
                                 <div class="slide" data-hero-bg-index="0">
-                                    <img src="https://i.imgur.com/FDZBdd9.gif" alt="ChatGPT" loading="lazy">
+                                    <img src="/assets/performance/hero-fast-v2.webp" alt="ChatGPT" loading="lazy">
                                     <div class="slide-info">
                                         <h4>ChatGPT Business</h4>
                                         <p><span data-price-dzd="1000" data-price-usd="4">1000 Ø¯.Ø¬</span>/<span
@@ -698,11 +751,11 @@
                 <section class="mobile-featured-offers" aria-label="Most Popular Offers" data-i18n-aria-label="mobile.featuredOffers">
                     <article class="mobile-popular-offer">
                         <div class="mobile-popular-media" aria-hidden="true">
-                            <img class="is-active" data-mobile-popular-media="chatgpt" src="https://i.imgur.com/FDZBdd9.gif" alt="">
-                            <img data-mobile-popular-media="adobe" src="https://i.pinimg.com/1200x/ac/29/4c/ac294c4a7fb6ec4932b5b435260b53bc.jpg" alt="">
-                            <img data-mobile-popular-media="trw" src="/animation-lossless/hEiJhso.webp" alt="">
-                            <video data-mobile-popular-media="capcut" autoplay loop muted playsinline preload="metadata">
-                                <source src="https://i.imgur.com/ZpMzFGa.mp4" type="video/mp4">
+                            <img class="is-active" data-mobile-popular-media="chatgpt" data-legacy-src="/assets/performance/hero-fast-v2.webp" alt="">
+                            <img data-mobile-popular-media="adobe" data-legacy-src="https://i.pinimg.com/1200x/ac/29/4c/ac294c4a7fb6ec4932b5b435260b53bc.jpg" alt="">
+                            <img data-mobile-popular-media="trw" data-legacy-src="/assets/performance/trw-fast-v2.webp" alt="">
+                            <video data-mobile-popular-media="capcut"  loop muted playsinline preload="none">
+                                <source data-legacy-src="https://i.imgur.com/ZpMzFGa.mp4" type="video/mp4">
                             </video>
                         </div>
                         <div>
@@ -716,7 +769,7 @@
                     <div class="mobile-expand-offers">
                         <article class="mobile-expand-card is-open" data-mobile-expand-product="chatgpt" data-category="ai">
                             <button class="mobile-expand-toggle" type="button" aria-expanded="true">
-                                <img src="https://i.imgur.com/FDZBdd9.gif" alt="ChatGPT">
+                                <img data-legacy-src="/assets/performance/hero-fast-v2.webp" alt="ChatGPT">
                                 <span><strong>ChatGPT Premium</strong><em id="mobile-chatgpt-price">2500 DZD</em></span>
                             </button>
                             <div class="mobile-expand-details">
@@ -769,7 +822,7 @@
 
                         <article class="mobile-expand-card" data-mobile-expand-product="adobe" data-category="design">
                             <button class="mobile-expand-toggle" type="button" aria-expanded="false">
-                                <img src="https://i.pinimg.com/1200x/ac/29/4c/ac294c4a7fb6ec4932b5b435260b53bc.jpg" alt="Adobe Creative Cloud">
+                                <img data-legacy-src="https://i.pinimg.com/1200x/ac/29/4c/ac294c4a7fb6ec4932b5b435260b53bc.jpg" alt="Adobe Creative Cloud">
                                 <span><strong>Adobe Creative Cloud</strong><em data-price-dzd="1500" data-price-usd="6">1500 DZD</em></span>
                             </button>
                             <div class="mobile-expand-details">
@@ -787,7 +840,7 @@
 
                         <article class="mobile-expand-card" data-mobile-expand-product="trw" data-category="courses">
                             <button class="mobile-expand-toggle" type="button" aria-expanded="false">
-                                <img src="/animation-lossless/hEiJhso.webp" alt="The Real World">
+                                <img data-legacy-src="/assets/performance/trw-fast-v2.webp" alt="The Real World">
                                 <span><strong>The Real World</strong><em data-price-dzd="3500" data-price-usd="15">3500 DZD</em></span>
                             </button>
                             <div class="mobile-expand-details">
@@ -805,8 +858,8 @@
 
                         <article class="mobile-expand-card" data-mobile-expand-product="capcut">
                             <button class="mobile-expand-toggle" type="button" aria-expanded="false">
-                                <video autoplay loop muted playsinline aria-label="CapCut Pro">
-                                    <source src="https://i.imgur.com/ZpMzFGa.mp4" type="video/mp4">
+                                <video  loop muted playsinline aria-label="CapCut Pro">
+                                    <source data-legacy-src="https://i.imgur.com/ZpMzFGa.mp4" type="video/mp4">
                                 </video>
                                 <span><strong>CapCut Pro</strong><em data-price-dzd="800" data-price-usd="3">800 DZD</em></span>
                             </button>
@@ -1117,6 +1170,7 @@
             .gallery-track-rtl {
                 animation: scrollRTL 80s linear infinite;
             }
+            #customer-gallery:not(.gallery-active) .gallery-track { animation-play-state: paused; }
 
             .gallery-track-ltr {
                 animation: scrollLTR 90s linear infinite;
@@ -1856,281 +1910,23 @@
     </div>
 
     <!-- Particles.js Library -->
-    <script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
+    
 
-    <!-- Keep old script for reference (disabled) -->
-    <script style="display:none">
-        // Black Hole Animation
-        if (false) window.addEventListener('DOMContentLoaded', function () {
-            const container = document.getElementById('black-hole-background');
-            if (!container) {
-                console.error('Black hole container not found!');
-                return;
-            }
-            const canvas = document.createElement('canvas');
-            canvas.style.cssText = 'position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 0;';
-            container.appendChild(canvas);
-
-            const ctx = canvas.getContext('2d');
-            canvas.width = window.innerWidth;
-            canvas.height = window.innerHeight;
-
-            let mouseX = 0, mouseY = 0;
-            document.addEventListener('mousemove', (e) => {
-                mouseX = (e.clientX / window.innerWidth) * 2 - 1;
-                mouseY = (e.clientY / window.innerHeight) * 2 - 1;
-            });
-
-            window.addEventListener('resize', () => {
-                canvas.width = window.innerWidth;
-                canvas.height = window.innerHeight;
-            });
-
-            const centerX = canvas.width / 2;
-            const centerY = canvas.height / 2;
-            const particles = [];
-            const stars = [];
-            const waves = [];
-            let waveTimer = 0;
-
-            const colorSchemes = [
-                { colors: ['#FF0000', '#FF4500'], fade: 'rgba(10, 0, 0, 0.2)' },
-                { colors: ['#9D00FF', '#FF00FF'], fade: 'rgba(5, 0, 10, 0.2)' }
-            ];
-
-            let currentSchemeIndex = 0;
-            let transitionProgress = 0;
-            const transitionSpeed = 0.002;
-
-            function hexToRgb(hex) {
-                const r = parseInt(hex.slice(1, 3), 16);
-                const g = parseInt(hex.slice(3, 5), 16);
-                const b = parseInt(hex.slice(5, 7), 16);
-                return { r, g, b };
-            }
-
-            function lerpColor(color1, color2, t) {
-                const c1 = hexToRgb(color1);
-                const c2 = hexToRgb(color2);
-                const r = Math.round(c1.r + (c2.r - c1.r) * t);
-                const g = Math.round(c1.g + (c2.g - c1.g) * t);
-                const b = Math.round(c1.b + (c2.b - c1.b) * t);
-                return `rgb(${r}, ${g}, ${b})`;
-            }
-
-            function hexToRgba(hex, alpha) {
-                const rgb = hexToRgb(hex);
-                return `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, ${alpha})`;
-            }
-
-            function rgbToRgba(rgbStr, alpha) {
-                const match = rgbStr.match(/\d+/g);
-                if (match && match.length >= 3) {
-                    return `rgba(${match[0]}, ${match[1]}, ${match[2]}, ${alpha})`;
-                }
-                return `rgba(255, 255, 255, ${alpha})`;
-            }
-
-            for (let i = 0; i < 100; i++) {
-                const angle = Math.random() * Math.PI * 2;
-                const distance = Math.random() * 400 + 100;
-                particles.push({
-                    angle, distance,
-                    z: Math.random() * 200 - 100,
-                    speed: Math.random() * 0.02 + 0.01,
-                    size: Math.random() * 2 + 1,
-                    colorIndex: Math.random() > 0.5 ? 0 : 1,
-                    orbitSpeed: 0.02 + (1 / distance) * 10
-                });
-            }
-
-            for (let i = 0; i < 80; i++) {
-                stars.push({
-                    x: Math.random() * canvas.width,
-                    y: Math.random() * canvas.height,
-                    size: Math.random() * 1.5,
-                    twinkle: Math.random() * Math.PI * 2,
-                    speed: Math.random() * 0.02 + 0.01
-                });
-            }
-
-            let rotation = 0;
-
-            function draw() {
-                transitionProgress += transitionSpeed;
-                if (transitionProgress >= 1) {
-                    transitionProgress = 0;
-                    currentSchemeIndex = (currentSchemeIndex + 1) % colorSchemes.length;
-                }
-
-                const currentScheme = colorSchemes[currentSchemeIndex];
-                const nextScheme = colorSchemes[(currentSchemeIndex + 1) % colorSchemes.length];
-                const color1 = lerpColor(currentScheme.colors[0], nextScheme.colors[0], transitionProgress);
-                const color2 = lerpColor(currentScheme.colors[1], nextScheme.colors[1], transitionProgress);
-
-                ctx.fillStyle = currentScheme.fade;
-                ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-                stars.forEach(star => {
-                    star.twinkle += star.speed;
-                    const brightness = (Math.sin(star.twinkle) + 1) / 2;
-                    ctx.fillStyle = `rgba(255, 255, 255, ${brightness * 0.8})`;
-                    ctx.beginPath();
-                    ctx.arc(star.x, star.y, star.size, 0, Math.PI * 2);
-                    ctx.fill();
-                });
-
-                const offsetX = mouseX * 50;
-                const offsetY = mouseY * 50;
-
-                const gradient = ctx.createRadialGradient(
-                    centerX + offsetX, centerY + offsetY, 0,
-                    centerX + offsetX, centerY + offsetY, 300
-                );
-                gradient.addColorStop(0, hexToRgba(color1, 0));
-                gradient.addColorStop(0.3, hexToRgba(color1, 0.1));
-                gradient.addColorStop(0.6, hexToRgba(color2, 0.05));
-                gradient.addColorStop(1, 'rgba(0, 0, 0, 0)');
-                ctx.fillStyle = gradient;
-                ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-                particles.sort((a, b) => a.z - b.z);
-
-                particles.forEach((particle) => {
-                    particle.distance -= particle.speed;
-                    particle.angle += particle.orbitSpeed;
-                    particle.z += 0.5;
-
-                    if (particle.distance < 20) {
-                        particle.distance = Math.random() * 200 + 300;
-                        particle.angle = Math.random() * Math.PI * 2;
-                        particle.z = -100;
-                    }
-                    if (particle.z > 100) particle.z = -100;
-
-                    const scale = 200 / (200 + particle.z);
-                    const x = centerX + (Math.cos(particle.angle + rotation) * particle.distance + offsetX) * scale;
-                    const y = centerY + (Math.sin(particle.angle + rotation) * particle.distance * 0.3 + offsetY) * scale;
-                    const opacity = Math.min(1, (particle.distance / 200) * scale);
-                    const particleSize = particle.size * scale;
-                    const particleColor = particle.colorIndex === 0 ? color1 : color2;
-
-                    ctx.fillStyle = particleColor;
-                    ctx.globalAlpha = opacity;
-                    ctx.beginPath();
-                    ctx.ellipse(x, y, particleSize, particleSize * 2, particle.angle + rotation, 0, Math.PI * 2);
-                    ctx.fill();
-
-                    const glowGradient = ctx.createRadialGradient(x, y, 0, x, y, particleSize * 3);
-                    glowGradient.addColorStop(0, particleColor);
-                    glowGradient.addColorStop(1, 'rgba(0, 0, 0, 0)');
-                    ctx.fillStyle = glowGradient;
-                    ctx.beginPath();
-                    ctx.arc(x, y, particleSize * 3, 0, Math.PI * 2);
-                    ctx.fill();
-                });
-
-                ctx.globalAlpha = 1;
-
-                const bhX = centerX + offsetX;
-                const bhY = centerY + offsetY;
-
-                waveTimer++;
-                if (waveTimer % 60 === 0) waves.push({ radius: 50, opacity: 1 });
-
-                waves.forEach((wave, index) => {
-                    wave.radius += 2;
-                    wave.opacity -= 0.01;
-                    if (wave.opacity <= 0) {
-                        waves.splice(index, 1);
-                        return;
-                    }
-                    ctx.strokeStyle = rgbToRgba(color1, wave.opacity * 0.3);
-                    ctx.lineWidth = 2;
-                    ctx.beginPath();
-                    ctx.arc(bhX, bhY, wave.radius, 0, Math.PI * 2);
-                    ctx.stroke();
-                });
-
-                for (let i = 0; i < 3; i++) {
-                    const ringRadius = 60 + i * 15;
-                    const ringOpacity = 0.15 - i * 0.04;
-                    ctx.strokeStyle = rgbToRgba(color2, ringOpacity);
-                    ctx.lineWidth = 2;
-                    ctx.beginPath();
-                    ctx.arc(bhX, bhY, ringRadius, 0, Math.PI * 2);
-                    ctx.stroke();
-                }
-
-                const jetLength = canvas.height * 0.4;
-                const jetBaseWidth = 20;
-
-                for (let layer = 0; layer < 2; layer++) {
-                    const layerOpacity = 0.25 - layer * 0.08;
-                    const layerWidth = jetBaseWidth + layer * 12;
-
-                    const topGradient = ctx.createRadialGradient(bhX, bhY, 0, bhX, bhY - jetLength / 2, jetLength);
-                    topGradient.addColorStop(0, rgbToRgba(color1, layerOpacity * 2));
-                    topGradient.addColorStop(0.3, rgbToRgba(color1, layerOpacity));
-                    topGradient.addColorStop(1, 'rgba(255, 255, 255, 0)');
-
-                    ctx.fillStyle = topGradient;
-                    ctx.beginPath();
-                    ctx.moveTo(bhX - layerWidth / 2, bhY);
-                    ctx.quadraticCurveTo(bhX - layerWidth / 3, bhY - jetLength / 2, bhX, bhY - jetLength);
-                    ctx.quadraticCurveTo(bhX + layerWidth / 3, bhY - jetLength / 2, bhX + layerWidth / 2, bhY);
-                    ctx.closePath();
-                    ctx.fill();
-
-                    const bottomGradient = ctx.createRadialGradient(bhX, bhY, 0, bhX, bhY + jetLength / 2, jetLength);
-                    bottomGradient.addColorStop(0, rgbToRgba(color2, layerOpacity * 2));
-                    bottomGradient.addColorStop(0.3, rgbToRgba(color2, layerOpacity));
-                    bottomGradient.addColorStop(1, 'rgba(255, 255, 255, 0)');
-
-                    ctx.fillStyle = bottomGradient;
-                    ctx.beginPath();
-                    ctx.moveTo(bhX - layerWidth / 2, bhY);
-                    ctx.quadraticCurveTo(bhX - layerWidth / 3, bhY + jetLength / 2, bhX, bhY + jetLength);
-                    ctx.quadraticCurveTo(bhX + layerWidth / 3, bhY + jetLength / 2, bhX + layerWidth / 2, bhY);
-                    ctx.closePath();
-                    ctx.fill();
-                }
-
-                const blackHoleGradient = ctx.createRadialGradient(bhX, bhY, 0, bhX, bhY, 50);
-                blackHoleGradient.addColorStop(0, '#000000');
-                blackHoleGradient.addColorStop(0.7, '#000000');
-                blackHoleGradient.addColorStop(1, 'rgba(0, 0, 0, 0)');
-                ctx.fillStyle = blackHoleGradient;
-                ctx.beginPath();
-                ctx.arc(bhX, bhY, 50, 0, Math.PI * 2);
-                ctx.fill();
-
-                ctx.strokeStyle = rgbToRgba(color1, 0.5);
-                ctx.lineWidth = 2;
-                ctx.beginPath();
-                ctx.arc(bhX, bhY, 50, 0, Math.PI * 2);
-                ctx.stroke();
-
-                rotation += 0.005;
-            }
-
-            setInterval(draw, 33);
-        });
-    </script>
+    <!-- Old disabled canvas removed from homepage. -->
     <!-- Vanilla Tilt Library -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/vanilla-tilt/1.8.0/vanilla-tilt.min.js"></script>
+    
 
     <!-- Availability UI System -->
     <script src="availability-ui.js?v=2" type="module"></script>
 
     <!-- International Expansion System -->
-    <script src="product-id-utils.js?v=1"></script>
-    <script src="currency-config.js?v=5"></script>
-    <script src="currency-manager.js?v=6"></script>
-    <script src="payment-manager.js?v=5"></script>
-    <script src="international-expansion-init.js?v=5"></script>
-    <script src="script.js?v=final18" defer></script>
-    <script src="firebase-products-loader.js?v=10-live-catalog" defer></script>
+    <script src="product-id-utils.js?v=1" type="module"></script>
+    <script src="currency-config.js?v=5" defer></script>
+    <script src="currency-manager.js?v=6" defer></script>
+    <script src="payment-manager.js?v=5" defer></script>
+    <script src="international-expansion-init.js?v=5" defer></script>
+    <script src="script.js?v=perf-20261228" defer></script>
+    <script src="firebase-products-loader.js?v=11-live-catalog" defer></script>
     <script src="order-form.js?v=legacy-layout-20261228" defer></script>
 
     <!-- Top-bar dropdown chips (language / currency) -->
@@ -2274,7 +2070,7 @@
                     overlay.innerHTML = `
                         <div class="maintenance-box">
                             <button type="button" class="maintenance-logo-link" aria-label="3Ahub">
-                                <img src="logo-new.png" alt="3Ahub" class="maintenance-logo">
+                                <img src="/assets/performance/logo-fast.webp" alt="3Ahub" class="maintenance-logo">
                             </button>
                             <p class="maintenance-kicker">Maintenance Mode</p>
                             <h1>We will be back soon</h1>
@@ -2873,7 +2669,18 @@
             if (summaryPriceEl) summaryPriceEl.textContent = label;
         }
     </script>
-    <script src="site-gate.js?v=4"></script>
+    
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const gallery = document.getElementById('customer-gallery');
+        if (!gallery) return;
+        if (!('IntersectionObserver' in window)) { gallery.classList.add('gallery-active'); return; }
+        const observer = new IntersectionObserver(entries => {
+            entries.forEach(entry => gallery.classList.toggle('gallery-active', entry.isIntersecting));
+        }, {rootMargin:'180px 0px'});
+        observer.observe(gallery);
+    });
+    </script>
 </body>
 
 </html>

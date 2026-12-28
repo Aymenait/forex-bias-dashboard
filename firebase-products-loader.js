@@ -394,7 +394,7 @@ const losslessImageSources = new Map([
     ['https://i.pinimg.com/originals/67/9d/aa/679daac8c726277e809c6413a650c547.gif', '/animation-lossless/679daac8c726277e809c6413a650c547.webp'],
     ['https://i.pinimg.com/originals/98/59/12/98591272861e66a02eecf5dae0450c73.gif', '/animation-lossless/98591272861e66a02eecf5dae0450c73.webp'],
     ['https://i.imgur.com/QzlT4Ch.gif', '/animation-lossless/QzlT4Ch.webp'],
-    ['https://i.imgur.com/hEiJhso.gif', '/animation-lossless/hEiJhso.webp'],
+    ['https://i.imgur.com/hEiJhso.gif', '/assets/performance/trw-fast-v2.webp'],
     ['https://i.imgur.com/my0lNcf.gif', '/animation-lossless/my0lNcf.webp'],
 ]);
 function losslessImageSource(url) {
@@ -531,7 +531,7 @@ function createProductCardHTML(product, lang = 'ar') {
         'chatgpt': { url: 'https://i.imgur.com/hEiJhso.gif', type: 'image' },
         'trw': { url: 'https://i.pinimg.com/originals/94/29/77/94297745778a635848f1ea7154238e83.gif', type: 'image' },
         'adobe': { url: 'https://i.pinimg.com/1200x/ac/29/4c/ac294c4a7fb6ec4932b5b435260b53bc.jpg', type: 'image' },
-        'gamma': { url: 'https://i.imgur.com/FDZBdd9.gif', type: 'image' },
+        'gamma': { url: '/assets/performance/hero-fast-v2.webp', type: 'image' },
         'super-grok': { url: 'https://i.pinimg.com/1200x/33/d7/e6/33d7e60098a9677bee53218fbe775b53.jpg', type: 'image' },
         'netflix': { url: 'https://i.pinimg.com/originals/67/9d/aa/679daac8c726277e809c6413a650c547.gif', type: 'image' },
         'canva': { url: 'https://i.pinimg.com/736x/71/8b/41/718b41945aab84bd2276c762266931d0.jpg', type: 'image' },

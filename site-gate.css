@@ -682,3 +682,6 @@ body.gate-passed .site-gate {
         font-size: 0.72rem;
     }
 }
+
+/* Gate choice is usable immediately; keep the same visual and shorten exit. */
+body.gate-passed .site-gate { transition-duration: 300ms; }

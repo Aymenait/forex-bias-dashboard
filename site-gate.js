@@ -1,79 +1,52 @@
-document.addEventListener('DOMContentLoaded', () => {
-    const gate = document.querySelector('.site-gate');
-    const enterButton = document.querySelector('.site-gate-enter');
-    const choiceButtons = Array.from(document.querySelectorAll('.site-gate-choice'));
-    const subtitle = document.querySelector('.site-gate-subtitle');
-
-    if (!gate || !enterButton || choiceButtons.length === 0) return;
-
-    const gateAlreadyPassed = sessionStorage.getItem('siteGatePassed') === 'true';
-    const directSectionVisit = Boolean(window.location.hash);
-
-    if (gateAlreadyPassed || directSectionVisit) {
-        document.documentElement.classList.remove('gate-open');
-        document.body.classList.remove('gate-open');
-        gate.remove();
-        document.body.classList.add('gate-passed');
-        return;
-    }
-
-    document.documentElement.classList.add('gate-open');
-    document.body.classList.add('gate-open');
-    choiceButtons.forEach(button => {
-        button.disabled = true;
-    });
-    gate.classList.add('is-loading');
-
-    let gateReady = false;
-
-    const markReady = () => {
-        if (gateReady) return;
-        gateReady = true;
+(() => {
+    function initSiteGate() {
+        const gate = document.querySelector('.site-gate');
+        if (!gate || gate.dataset.initialized === 'true') return;
+        gate.dataset.initialized = 'true';
+        const choices = Array.from(gate.querySelectorAll('.site-gate-choice'));
+        const subtitle = gate.querySelector('.site-gate-subtitle');
+        const showPage = () => {
+            document.documentElement.classList.remove('gate-open');
+            document.body.classList.remove('gate-open');
+            document.body.classList.add('gate-passed');
+            window.dispatchEvent(new Event('siteGatePassed'));
+        };
+        let passed = false;
+        try { passed = sessionStorage.getItem('siteGatePassed') === 'true'; } catch {}
+        if (passed || window.location.hash) {
+            gate.remove(); showPage(); return;
+        }
+        document.documentElement.classList.add('gate-open');
+        document.body.classList.add('gate-open');
         gate.classList.remove('is-loading');
         gate.classList.add('is-ready');
-        choiceButtons.forEach(button => {
-            button.disabled = false;
-        });
+        choices.forEach(button => { button.disabled = false; });
         if (subtitle) subtitle.textContent = 'Choose your section';
-    };
-
-    const waitForFonts = document.fonts?.ready || Promise.resolve();
-    const productsReady = new Promise(resolve => {
-        if (Array.isArray(window.__firebaseRenderedProducts) && window.__firebaseRenderedProducts.length > 0) {
-            resolve();
-            return;
-        }
-        window.addEventListener('productsRendered', resolve, { once: true });
-    });
-
-    Promise.race([
-        Promise.allSettled([waitForFonts, productsReady]),
-        new Promise(resolve => window.setTimeout(resolve, 2400))
-    ]).then(markReady);
-
-    // If the static HTML is all we have, still let the visitor through quickly.
-    window.setTimeout(markReady, 2800);
-
-    const passGate = (target = 'products') => {
-        if (!gateReady) return;
-        sessionStorage.setItem('siteGatePassed', 'true');
-
-        if (target === 'games') {
-            window.location.href = 'games_landing.html';
-            return;
-        }
-
-        document.documentElement.classList.remove('gate-open');
-        document.body.classList.remove('gate-open');
-        document.body.classList.add('gate-passed');
-        window.setTimeout(() => gate.remove(), 720);
-    };
-
-    choiceButtons.forEach(button => {
-        button.addEventListener('click', () => passGate(button.dataset.gateTarget || 'products'));
-    });
-
-    document.addEventListener('keydown', (event) => {
-        if (event.key === 'Enter') passGate('products');
-    });
-});
+        const passGate = (target = 'products') => {
+            if (!gate.isConnected) return;
+            try { sessionStorage.setItem('siteGatePassed', 'true'); } catch {}
+            if (target === 'games') {
+                window.location.href = 'games_landing.html'; return;
+            }
+            gate.querySelectorAll('video').forEach(video => video.pause());
+            showPage();
+            window.setTimeout(() => gate.remove(), 350);
+        };
+        choices.forEach(button => button.addEventListener('click', () => passGate(button.dataset.gateTarget || 'products')));
+        document.addEventListener('keydown', event => {
+            if (event.key === 'Enter' && gate.isConnected && document.body.classList.contains('gate-open') && !event.target.closest?.('button,a,input,textarea,select')) passGate();
+        });
+        // Decorative videos should not contend with content. A quick visitor can leave before they download.
+        const loadDecoration = () => {
+            if (!gate.isConnected || !document.body.classList.contains('gate-open')) return;
+            gate.querySelectorAll('video[data-gate-src]').forEach(video => {
+                video.src = video.dataset.gateSrc;
+                video.play().catch(() => {});
+            });
+        };
+        if ('requestIdleCallback' in window) requestIdleCallback(loadDecoration, {timeout:1000});
+        else window.setTimeout(loadDecoration, 350);
+    }
+    if (document.querySelector('.site-gate')) initSiteGate();
+    else document.addEventListener('DOMContentLoaded', initSiteGate, {once:true});
+})();

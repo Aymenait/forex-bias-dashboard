@@ -369,11 +369,13 @@ document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
 
     // Particles.js Configuration - disabled on mobile for performance
-    if (typeof particlesJS !== 'undefined' && window.innerWidth > 768) {
+    const initParticles = () => {
+        if (typeof window.particlesJS !== 'function' || window.innerWidth <= 768) return;
+        if (document.querySelector('#particles-js canvas')) return;
         particlesJS('particles-js', {
             particles: {
                 number: {
-                    value: 150,
+                    value: 80,
                     density: {
                         enable: true,
                         value_area: 800
@@ -447,7 +449,20 @@ document.addEventListener('DOMContentLoaded', () => {
             },
             retina_detect: true
         });
-    }
+    };
+    const scheduleParticles = () => {
+        if (window.innerWidth <= 768 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        const load = () => {
+            if (typeof window.particlesJS === 'function') { initParticles(); return; }
+            if (document.querySelector('script[data-delayed-particles]')) return;
+            const lib = document.createElement('script');
+            lib.src = 'https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js';
+            lib.dataset.delayedParticles = 'true';lib.async=true;lib.onload=initParticles;
+            document.head.appendChild(lib);
+        };
+        if ('requestIdleCallback' in window) requestIdleCallback(load,{timeout:1600}); else setTimeout(load,500);
+    };
+    if (document.body.classList.contains('gate-open')) window.addEventListener('siteGatePassed',scheduleParticles,{once:true}); else scheduleParticles();
 
     // Hero Slider
     let currentSlide = 0;
@@ -505,7 +520,16 @@ document.addEventListener('DOMContentLoaded', () => {
         currentHeroBg = (index + total) % total;
 
         heroBgMedia.forEach((item, itemIndex) => {
-            item.classList.toggle('is-active', itemIndex === currentHeroBg);
+            const active = itemIndex === currentHeroBg;
+            if (active) {
+                if (item.dataset.heroSrc) { item.src = item.dataset.heroSrc; delete item.dataset.heroSrc; }
+                if (item.tagName === 'VIDEO') {
+                    const source = item.querySelector('source[data-hero-src]');
+                    if (source) { source.src=source.dataset.heroSrc; delete source.dataset.heroSrc; item.load(); }
+                    if (!document.body.classList.contains('gate-open')) item.play().catch(() => {});
+                }
+            } else if (item.tagName === 'VIDEO') item.pause();
+            item.classList.toggle('is-active', active);
         });
 
         heroBgTabs.forEach((tab) => {
@@ -542,7 +566,9 @@ document.addEventListener('DOMContentLoaded', () => {
         });
 
         setHeroBg(0);
-        restartHeroBgTimer();
+        if (document.body.classList.contains('gate-open')) {
+            window.addEventListener('siteGatePassed', () => {setHeroBg(currentHeroBg);restartHeroBgTimer();},{once:true});
+        } else restartHeroBgTimer();
     }
 
     // Mobile-only featured offers: expanding cards and rotating popular product
