@@ -1,4 +1,4 @@
-﻿.homepage-redesign .site-header .nav-bar {
+.homepage-redesign .site-header .nav-bar {
     min-height: 60px;
     padding-block: 6px;
     padding-inline: clamp(12px, 2.8vw, 24px);
@@ -42,7 +42,7 @@
     overflow: hidden;
     padding: clamp(30px, 8vw, 90px) 20px 74px;
     margin-top: 12px;
-    background: radial-gradient(ellipse at 50% 35%, #49341c 0%, #201810 42%, #100e11 78%);
+    background: transparent;
     color: #f8f3e8;
     text-align: center;
 }
@@ -50,19 +50,28 @@
 .live-hero::before {
     position: absolute;
     inset: 0;
-    z-index: -1;
+    pointer-events: none;
 }
 .live-hero::before {
     content: "";
-    background: linear-gradient(180deg, rgb(13 11 15 / 22%), rgb(13 11 15 / 74%));
-    z-index: 0;
+    z-index: -2;
+    background: radial-gradient(ellipse at 50% 48%,
+        rgb(103 72 34 / 55%), rgb(63 42 23 / 35%) 40%, transparent 72%);
+}
+.live-hero-media {
+    z-index: -1;
+    mask-image: radial-gradient(ellipse 68% 65% at 50% 50%, #000 26%, transparent 82%);
 }
 .live-hero-media > :is(img, video) {
+    display: block;
     width: 100%;
     height: 100%;
     object-fit: cover;
-    opacity: .42;
+    filter: brightness(.63) saturate(.8);
+    opacity: 0;
+    transition: opacity .65s ease;
 }
+.live-hero-media > .is-ready { opacity: .62; }
 .live-hero-content {
     position: relative;
     min-width: 0;
@@ -121,4 +130,5 @@
 }
 @media (prefers-reduced-motion: reduce) {
     .live-hero-enter { animation: none; }
+    .live-hero-media > :is(img, video) { transition: none; }
 }

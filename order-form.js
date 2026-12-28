@@ -545,7 +545,7 @@
     };
 
     const catalogPreview = window.MarketCatalogPreviewConfig
-        ? import('./catalog-preview.mjs?v=live-hero').then(module => {
+        ? import('./catalog-preview.mjs?v=hero-blend').then(module => {
             const config = window.MarketCatalogPreviewConfig;
             const client = module.createPreview(config);
             const currencyPicker = document.getElementById('catalog-currency');

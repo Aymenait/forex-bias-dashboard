@@ -623,6 +623,9 @@ export function mountCatalogHero(doc, currency) {
             node.decoding = 'async';
             node.referrerPolicy = 'no-referrer';
         }
+        node.addEventListener(animated?.video ? 'loadeddata' : 'load', () => {
+            node.classList.add('is-ready');
+        }, {once: true});
         node.addEventListener('error', () => node.remove(), {once: true});
         node.src = source;
         media.append(node);
