@@ -128,6 +128,38 @@ function appendCatalogImage(doc, card, offer, image, fallbackImage) {
     card.append(media);
 }
 
+const descriptionLabels = {
+    fr: {
+        duration: 'Durée', warranty: 'Garantie', none: 'Sans garantie',
+        days: n => n + (n === 1 ? ' jour' : ' jours')
+    },
+    en: {
+        duration: 'Duration', warranty: 'Warranty', none: 'Without warranty',
+        days: n => n + (n === 1 ? ' day' : ' days')
+    },
+    ar: {
+        duration: 'المدة', warranty: 'الضمان', none: 'دون ضمان',
+        days: n => n === 1 ? 'يوم واحد' : n === 2 ? 'يومان'
+            : new Intl.NumberFormat('ar').format(n) + (n <= 10 ? ' أيام' : ' يومًا')
+    }
+};
+
+export function catalogDescription(offer, language = 'fr') {
+    const locale = Object.hasOwn(descriptionLabels, language) ? language : 'fr';
+    const labels = descriptionLabels[locale];
+    const localized = offer.website_description?.[locale];
+    const copy = typeof localized === 'string' ? localized.replace(/\s+/g, ' ').trim() : '';
+    // Only the dedicated field for the selected locale can supply editorial copy.
+    const summary = [...copy].length <= 220 && !/[<>*`]|https?:\/\/|www\./i.test(copy) ? copy : '';
+    const duration = Number.isSafeInteger(offer.duration_days) && offer.duration_days > 0
+        ? `${labels.duration} : ${labels.days(offer.duration_days)}.` : '';
+    const warrantyDays = offer.warranty_days;
+    const warranty = Number.isSafeInteger(warrantyDays) && warrantyDays > 0
+        ? `${labels.warranty} : ${labels.days(warrantyDays)}.`
+        : warrantyDays === 0 && !summary ? labels.none : '';
+    return [summary, duration, warranty].filter(Boolean).join(' ');
+}
+
 export function digitalOffers(offers, metadata = {}) {
     return [...offers.values()]
         .filter(offer => offer.active !== false && offer.deleted !== true && offer.paused !== true)
@@ -187,7 +219,7 @@ export function mountDigitalCatalog({ client, root, metadata, currency, onOrder,
             ? (unavailableText[language] || unavailableText.en) : '';
         const fragment = doc.createDocumentFragment();
         let requestedCard;
-        for (const { offer, image, fallbackImage, duration } of digitalOffers(offers, metadata)) {
+        for (const { offer, image, fallbackImage } of digitalOffers(offers, metadata)) {
             const card = doc.createElement('article');
             card.className = 'product-card';
             card.dataset.category = categoryFilters.get(
@@ -201,8 +233,16 @@ export function mountDigitalCatalog({ client, root, metadata, currency, onOrder,
             appendCatalogImage(doc, card, offer, image, fallbackImage);
             const title = doc.createElement('h3');
             title.textContent = offer.name;
-            const description = doc.createElement('p');
-            description.textContent = [offer.description, duration].filter(Boolean).join(' · ');
+            card.append(title);
+            const summary = catalogDescription(offer, language);
+            if (summary) {
+                const description = doc.createElement('p');
+                description.className = 'description';
+                description.lang = language;
+                description.dir = language === 'ar' ? 'rtl' : 'ltr';
+                description.textContent = summary;
+                card.append(description);
+            }
             const price = priceFor(offer, unit);
             const priceLabel = doc.createElement('span');
             priceLabel.className = 'price-tag';
@@ -213,7 +253,7 @@ export function mountDigitalCatalog({ client, root, metadata, currency, onOrder,
             button.disabled = price === null;
             button.textContent = (labels[language] || labels.en)[price === null ? 1 : 0];
             button.addEventListener('click', () => onOrder(offer, unit, price));
-            card.append(title, description, priceLabel, button);
+            card.append(priceLabel, button);
             fragment.append(card);
         }
         preview.replaceChildren(fragment);
