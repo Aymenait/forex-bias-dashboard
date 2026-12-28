@@ -103,7 +103,7 @@ export function catalogImageUrl(value) {
     }
 }
 
-function appendCatalogImage(doc, card, offer, image, fallbackImage) {
+function appendCatalogImage(doc, card, offer, image, fallbackImage, familyTitle = offer.name) {
     const media = doc.createElement('div');
     media.className = 'product-image catalog-card-media'; media.setAttribute('aria-label', offer.name);
     const candidates = [...new Set([image, fallbackImage].filter(Boolean))];
@@ -112,7 +112,8 @@ function appendCatalogImage(doc, card, offer, image, fallbackImage) {
     function showNext() {
         const source = candidates[index++];
         if (!source) {
-            media.textContent = offer.name;
+            media.classList.add('catalog-media-placeholder');
+            const label = doc.createElement('span'); label.className = 'catalog-media-title'; label.textContent = familyTitle; media.replaceChildren(label);
             return;
         }
         const img = doc.createElement('img');
@@ -121,6 +122,7 @@ function appendCatalogImage(doc, card, offer, image, fallbackImage) {
         img.referrerPolicy = 'no-referrer';
         img.addEventListener('error', showNext, { once: true });
         img.addEventListener('load', () => { if (img.naturalWidth / img.naturalHeight >= 1.45) img.classList.add('catalog-banner-image'); }, { once: true });
+        media.classList.remove('catalog-media-placeholder');
         img.src = source;
         media.replaceChildren(img);
     }
@@ -234,6 +236,13 @@ const cardLabels = {
     en: {duration:'Plan duration', details:'Discover more', less:'Close', order:'Order now', unavailable:'Unavailable', loading:'Loading current offers…', error:'Catalog temporarily unavailable. Retry.', empty:'No available offers.'},
     ar: {duration:'مدة العرض', details:'اكتشف المزيد', less:'إغلاق', order:'اطلب الآن', unavailable:'غير متاح', loading:'جاري تحميل العروض الحالية…', error:'الكتالوج غير متاح مؤقتاً. حاول مجدداً.', empty:'لا توجد عروض متاحة.'}
 };
+// Keep variants compact; distinguish duplicate display names without hiding commercial differences.
+export function variantChoiceLabel(offer, group, language, unit) {
+    const sameName = group.entries.filter(({offer: candidate}) =>
+        String(candidate.name).trim().toLowerCase() === String(offer.name).trim().toLowerCase());
+    return sameName.length > 1 ? variantLabel(offer, language, unit) : String(offer.name);
+}
+
 function openDetails(doc, offer, group, language, unit, source) {
     const copy = cardLabels[language] || cardLabels.en;
     const dialog = doc.createElement('dialog');
@@ -263,7 +272,7 @@ function renderedCard(doc, offer, image, fallbackImage, language, unit, onOrder,
     card.className = 'product-card catalog-live-card';
     card.dataset.category = categoryFilters.get(String(offer.category || '').trim().toLowerCase()) || (offer.id === 'ahoALYPuV0' ? 'courses' : '');
     card.dataset.catalogLiveOffer = offer.id;
-    appendCatalogImage(doc, card, offer, image, fallbackImage);
+    appendCatalogImage(doc, card, offer, image, fallbackImage, group.title);
     const title = doc.createElement('h3');
     title.textContent = group.entries.length > 1 ? group.title : offer.name;
     const description = doc.createElement('p');
@@ -285,7 +294,7 @@ function renderedCard(doc, offer, image, fallbackImage, language, unit, onOrder,
         for (const {offer: variant} of group.entries) {
             const option = doc.createElement('button'); option.type = 'button';
             option.className = 'product-duration-btn catalog-variant' + (variant.id === offer.id ? ' active' : '');
-            option.textContent = variantLabel(variant, language, unit);
+            option.textContent = variantChoiceLabel(variant, group, language, unit);
             if (!variant.in_stock) option.textContent += ' · ' + copy.unavailable;
             option.setAttribute('aria-pressed', String(variant.id === offer.id));
             option.addEventListener('click', () => onVariant(group.key, variant.id));
@@ -300,7 +309,7 @@ function renderedCard(doc, offer, image, fallbackImage, language, unit, onOrder,
     }
     const currencyRow = doc.createElement('div');
     currencyRow.className = 'payment-methods-row catalog-currency-row';
-    for (const currency of ['DZD','USDT']) {
+    for (const currency of ['DZD','USDT'].filter(value => value !== unit)) {
         const amount = priceFor(offer, currency);
         if (amount === null) continue;
         const option = doc.createElement('button'); option.type = 'button';
@@ -317,7 +326,9 @@ function renderedCard(doc, offer, image, fallbackImage, language, unit, onOrder,
     const button = doc.createElement('button'); button.type = 'button'; button.className = 'order-btn';
     button.disabled = price === null; button.textContent = price === null ? copy.unavailable : copy.order;
     button.addEventListener('click', () => onOrder(offer, unit, price));
-    card.append(title, description, priceLabel, durationBox, currencyRow, detail, button);
+    card.append(title, description, priceLabel, durationBox);
+    if(currencyRow.childElementCount) card.append(currencyRow);
+    card.append(detail, button);
     return card;
 }
 

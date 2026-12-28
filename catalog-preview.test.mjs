@@ -197,3 +197,12 @@ test('public detail field stays separate from brief card summary and raw descrip
  assert.equal(catalogDetails({...o,website_details:{fr:'https://private.example'}},'fr'),'');
  assert.equal(catalogDetails(o,'en'),'');
 });
+
+test('variant labels are compact but duplicate names remain distinguishable',async()=>{
+ const {variantChoiceLabel}=await import('./catalog-preview.mjs');
+ const a={id:'one',name:'Prime Video A',price_dzd:180,in_stock:true},b={id:'two',name:'Prime Video B',price_dzd:330,in_stock:true};
+ const group={entries:[{offer:a},{offer:b}]};
+ assert.equal(variantChoiceLabel(a,group,'fr','DZD'),'Prime Video A');
+ b.name=a.name;
+ assert.match(variantChoiceLabel(a,group,'fr','DZD'),/180 DZD/);
+});

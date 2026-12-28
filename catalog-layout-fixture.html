@@ -144,6 +144,25 @@
         }
         #products .catalog-preview-grid .catalog-currency-row { align-self: start; }
         #products .catalog-preview-grid .catalog-buy-currency { cursor: pointer; }
+
+        #products .catalog-preview-grid .catalog-card-media {
+            height:188px !important; min-height:188px !important; max-height:none !important;
+            flex-shrink:0; box-sizing:border-box;
+        }
+        #products .catalog-preview-grid .catalog-media-placeholder {
+            background:linear-gradient(140deg,#171e2b 0%,#111722 64%,#0a0f16 100%) !important;
+            box-shadow:none !important; color:#d8e1ee;
+        }
+        #products .catalog-preview-grid .catalog-media-placeholder::after { display:none !important; }
+        .catalog-media-title { position:relative; z-index:1; max-width:90%; font-weight:750; font-size:1.1rem; line-height:1.3; padding:10px; }
+        #products .catalog-preview-grid .catalog-live-card { min-width:0; }
+        #products .catalog-preview-grid .catalog-details:not([hidden]) {
+            box-sizing:border-box !important; width:calc(100% - 28px) !important;
+            max-width:calc(100% - 28px) !important; margin-inline:14px !important;
+        }
+        @media(max-width:767px) {
+            #products .catalog-preview-grid .catalog-card-media {height:128px !important;min-height:128px !important;}
+        }
         #products .catalog-preview-grid .catalog-details[hidden] { display: none !important; }
         #products .catalog-status-notice { text-align: center; color: var(--text-secondary, #b6bfcc); margin: 12px 0; }
         #products .catalog-status-notice:empty { display:none; }
@@ -462,7 +481,7 @@
             }
         </style><style>.catalog-checkout-body{display:grid;gap:12px;margin:0 0 16px}.catalog-checkout-body label{display:grid;gap:5px;font-size:.9rem;font-weight:600}.catalog-checkout-body input{width:100%;box-sizing:border-box;background:#0f1420;border:1px solid #48505e;border-radius:8px;color:#f6f2e8;padding:10px}.catalog-checkout-body input:read-only{opacity:.8}.catalog-checkout-body p{margin:0}.catalog-checkout-body button{color:#ffd56f}</style></head><body class="homepage-redesign"><main><section id="products" class="products-section"><div class="container"><h2>MAQUETTE TECHNIQUE — DONNÉES FICTIVES — AUCUN ACHAT</h2><div class="product-grid"></div></div></section></main><script type="module">
 import {mountDigitalCatalog} from './catalog-preview.mjs';
-import {createMockCheckout,showMockCheckout} from './web-checkout-demo.mjs';
+
 const rows=[
 ['netflix','Netflix Shared 1 Month',280,'netflix','Netflix', 'streaming',30,true],
 ['p1','Amazon Prime 1M',330,'prime-video','Amazon Prime Video','amazon prime',25,true],
@@ -475,6 +494,6 @@ const rows=[
 ['trw','The Real World Veteran 30 Days',1,'trw','The Real World','courses',null,true],
 ['proton','Proton VPN Plus 1 Month',470,'proton','Proton VPN','ai & outils',null,false]];
 const offers = rows.map(([id,name,price_dzd,family,title,category,warranty_days,in_stock])=>({id,name,price_dzd,site_family:{id:family,title},category,warranty_days,in_stock,website_description:{fr:'Choisissez votre offre. Consultez les conditions de garantie.',en:'Choose your offer.',ar:'اختر عرضك.'},website_details:{fr:'Exemple de détail public. Les informations privées de connexion seront disponibles après confirmation du paiement. Ceci est une maquette de test.',en:'Example public detail.',ar:'مثال للتفاصيل العامة.'},description:'NOT FOR PUBLIC'}));
-const demoCheckout=createMockCheckout({lookup:id=>offers.find(o=>o.id===id)});
-mountDigitalCatalog({client:{list:async()=>new Map(offers.map(o=>[o.id,o]))},root:document,metadata:{},currency:()=> 'DZD',onOrder:(offer,currency,shownPrice)=>showMockCheckout({doc:document,offer,currency,shownPrice,client:demoCheckout})});
+
+mountDigitalCatalog({client:{list:async()=>new Map(offers.map(o=>[o.id,o]))},root:document,metadata:{},currency:()=> 'DZD',onOrder:()=>{const status=document.querySelector('.catalog-status-notice');status.textContent='Maquette visuelle uniquement — achat non activé.';status.scrollIntoView({block:'nearest'});}});
 </script></body></html>
