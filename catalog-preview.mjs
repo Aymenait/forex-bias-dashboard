@@ -56,9 +56,10 @@ export function createPreview({ base, bindings, fetcher = fetch }) {
     };
 }
 
-export async function renderPreview(client, root = document, getCurrency = () => 'DZD') {
+export async function renderPreview(client, root = document, getCurrency = () => 'DZD', load = true) {
     let offers = new Map();
-    function render() {
+    function render(snapshot) {
+        if (snapshot instanceof Map) offers = snapshot;
         for (const element of root.querySelectorAll('[data-catalog-offer]')) {
             const currency = element.dataset.catalogCurrency || getCurrency();
             const price = priceFor(offers.get(element.dataset.catalogOffer), currency);
@@ -71,6 +72,7 @@ export async function renderPreview(client, root = document, getCurrency = () =>
     }
 
     render();
+    if (!load) return render;
     try {
         offers = await client.list();
         render();
@@ -93,7 +95,7 @@ const categoryFilters = new Map([
     ['ai & outils', 'ai'], ['design', 'design'], ['courses', 'courses']
 ]);
 
-export function mountDigitalCatalog({ client, root, metadata, currency, onOrder }) {
+export function mountDigitalCatalog({ client, root, metadata, currency, onOrder, onSnapshot = () => {} }) {
     const grid = root.querySelector('#products .product-grid');
     if (!grid) return;
     const doc = grid.ownerDocument;
@@ -182,6 +184,7 @@ export function mountDigitalCatalog({ client, root, metadata, currency, onOrder 
         requestPending = true;
         try {
             offers = await client.list();
+            onSnapshot(offers);
             paint();
         } catch {
             // A later refresh can recover; checkout still requires a fresh quote.

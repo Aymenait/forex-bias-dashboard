@@ -706,7 +706,7 @@
             const name = params.get('name') || localStorage.getItem('3ahub_name') || '';
             const contact = params.get('contact') || localStorage.getItem('3ahub_contact') || '';
 
-            const currSym = currency === 'USD' ? '$' : 'DA';
+            const currSym = currency === 'USD' ? '$' : currency === 'USDT' ? 'USDT' : 'DA';
             const waNumber = '213782125821';
 
             // ── 3. Populate Order Summary ─────────────────────────
@@ -833,7 +833,8 @@
 
             // ── 8. Meta Pixel — order submitted, not a paid purchase ──
             if (window.metaPixel && product) {
-                const usdVal = currency === 'USD' ? parseFloat(price) : parseFloat(price) / 250;
+                const usdVal = currency === 'USDT' ? undefined
+                    : currency === 'USD' ? parseFloat(price) : parseFloat(price) / 250;
                 const isEmail = (contact || '').includes('@');
                 const countryCode = localStorage.getItem('3ahub_code') || '';
                 const submittedKey = `pixel_order_submitted_${product}_${contact}`;
@@ -852,11 +853,11 @@
                         content_name: product,
                         content_ids: [String(product).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')],
                         content_type: 'product',
-                        value: parseFloat(usdVal.toFixed(2)) || 0,
-                        currency: 'USD',
+                        ...(usdVal === undefined ? {} : {
+                            value: parseFloat(usdVal.toFixed(2)) || 0, currency: 'USD'
+                        }),
                         order_status: 'pending_whatsapp_payment'
                     }, userData);
-                    console.log(`🎯 Meta Pixel OrderSubmitted: $${usdVal.toFixed(2)} USD`);
                 })();
             }
 

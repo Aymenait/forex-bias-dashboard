@@ -8,17 +8,16 @@
     <meta name="google" content="notranslate">
 
     <script>
-        if (new URLSearchParams(location.search).get('catalog-preview') === '1') {
-            document.documentElement.classList.add('catalog-preview-active');
-            window.MarketCatalogPreviewConfig = {
-                mode: 'preview',
-                base: 'https://threeadigi-bot.onrender.com',
-                bindings: [],
-                metadata: {
-                    ahoALYPuV0: { image: '/animation-lossless/hEiJhso.webp' }
-                }
-            };
-        }
+        document.documentElement.classList.add('catalog-preview-active');
+        window.MarketCatalogPreviewConfig = {
+            mode: new URLSearchParams(location.search).get('catalog-preview') === '1'
+                ? 'preview' : 'production',
+            base: 'https://threeadigi-bot.onrender.com',
+            bindings: [],
+            metadata: {
+                ahoALYPuV0: { image: '/animation-lossless/hEiJhso.webp' }
+            }
+        };
     </script>
     <script>
         // Early language detection

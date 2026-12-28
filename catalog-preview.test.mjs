@@ -95,3 +95,15 @@ test('digital lifecycle follows catalog snapshots and keeps confirmed image only
     assert.deepEqual(await client.check({ ...request, offerId: offer.id, name: 'Other label', shownPrice: 1200 }),
         { status: 'ok', price: '1200' });
 });
+
+test('hero repaints from the same refreshed snapshot as Digital', async () => {
+    const label = { dataset: { catalogOffer: offer.id } };
+    const root = { documentElement: { lang: 'en' }, querySelectorAll: () => [label] };
+    const render = await renderPreview(fixture(), root, () => 'DZD', false);
+    render(new Map([[offer.id, offer]]));
+    assert.equal(label.textContent, '1,200 DZD');
+    render(new Map([[offer.id, { ...offer, price_dzd: 1300 }]]));
+    assert.equal(label.textContent, '1,300 DZD');
+    render(new Map());
+    assert.equal(label.textContent, '—');
+});

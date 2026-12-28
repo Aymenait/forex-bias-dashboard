@@ -3,8 +3,14 @@
 
 <head>
     <style>body { visibility: hidden }</style>
-    <script>location.replace('/?catalog-preview=1&legacy-unavailable=1#products');</script>
-    <meta http-equiv="refresh" content="0;url=/?catalog-preview=1&amp;legacy-unavailable=1#products">
+    <script>
+        const catalogTarget = new URL('/?legacy-unavailable=1#products', location.origin);
+        if (new URLSearchParams(location.search).get('catalog-preview') === '1') {
+            catalogTarget.searchParams.set('catalog-preview', '1');
+        }
+        location.replace(catalogTarget);
+    </script>
+    <meta http-equiv="refresh" content="0;url=/?amp;legacy-unavailable=1#products">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Claude AI - 3Ahub</title>

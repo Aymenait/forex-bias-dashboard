@@ -31,6 +31,7 @@
     const DZD_TO_USD_RATE = 250;
     function toPixelUSD(value, currency) {
         const num = parseFloat(value) || 0;
+        if (currency === 'USDT') return undefined;
         if (currency === 'USD') return parseFloat(num.toFixed(2));
         return parseFloat((num / DZD_TO_USD_RATE).toFixed(2)); // DZD → USD
     }
@@ -415,11 +416,10 @@
                 content_name: productName,
                 content_ids: [pixelProductId(productName)],
                 content_type: 'product',
-                value: usdValue,
-                currency: 'USD',
+                ...(usdValue === undefined ? {} : { value: usdValue, currency: 'USD' }),
                 num_items: 1
             });
-            console.log(`🎯 Meta Pixel InitiateCheckout: $${usdValue} USD (from ${price} ${currency})`);
+
         }
 
         showOrderForm(productName, price, currency);
@@ -489,8 +489,7 @@
                                 content_name: name,
                                 content_ids: [pixelProductId(name)],
                                 content_type: 'product',
-                                value: usdValue,
-                                currency: 'USD',
+                                ...(usdValue === undefined ? {} : { value: usdValue, currency: 'USD' }),
                                 num_items: 1
                             });
                             console.log('🎯 Meta Pixel tracked: InitiateCheckout (Special)');
@@ -552,9 +551,8 @@
             const currencyPicker = document.getElementById('catalog-currency');
             const catalogCurrency = () => currencyPicker?.value || 'DZD';
             if (currencyPicker) currencyPicker.parentElement.hidden = false;
-            module.renderPreview(client, document, () =>
-                catalogCurrency()
-            ).then(render => {
+            const hero = module.renderPreview(client, document, catalogCurrency, false);
+            hero.then(render => {
                 const observer = new MutationObserver(render);
                 observer.observe(document.documentElement, {
                     subtree: true, childList: true, attributes: true,
@@ -569,6 +567,7 @@
                 root: document,
                 metadata: window.MarketCatalogPreviewConfig.metadata || {},
                 currency: catalogCurrency,
+                onSnapshot: offers => hero.then(render => render(offers)),
                 onOrder(offer, currency, price) {
                     previewOfferId = offer.id;
                     showOrderForm(offer.name, price, currency);
@@ -680,12 +679,11 @@
                 content_name: productName,
                 content_ids: [pixelProductId(productName)],
                 content_type: 'product',
-                value: usdValueLead,
-                currency: 'USD',
+                ...(usdValueLead === undefined ? {} : { value: usdValueLead, currency: 'USD' }),
                 content_category: 'Prospect',
                 lead_type: 'order_form'
             }, userData);
-            console.log(`🎯 Meta Pixel Lead: $${usdValueLead} USD (from ${price} ${currency})`);
+
         }
 
         // 2. Save to Firebase — FIRE AND FORGET (no await, runs in background)
