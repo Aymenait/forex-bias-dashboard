@@ -1,4 +1,5 @@
 document.addEventListener('DOMContentLoaded', () => {
+    if (window.MarketCatalogPreviewConfig) return;
     // 🆔 Device ID Management
     function getDeviceId() {
         let deviceId = localStorage.getItem('chat_device_id');

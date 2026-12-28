@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 
 <head>
@@ -132,12 +132,17 @@
     <link rel="stylesheet" href="chat-widget.css">
 
     <!-- Google Analytics -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-TC92T0WQ45"></script>
     <script>
-        window.dataLayer = window.dataLayer || [];
-        function gtag() { dataLayer.push(arguments); }
-        gtag('js', new Date());
-        gtag('config', 'G-TC92T0WQ45');
+        if (!window.MarketCatalogPreviewConfig) {
+            const analytics = document.createElement('script');
+            analytics.async = true;
+            analytics.src = 'https://www.googletagmanager.com/gtag/js?id=G-TC92T0WQ45';
+            document.head.append(analytics);
+            window.dataLayer = window.dataLayer || [];
+            window.gtag = function () { window.dataLayer.push(arguments); };
+            window.gtag('js', new Date());
+            window.gtag('config', 'G-TC92T0WQ45');
+        }
     </script>
 
     <!-- Meta Pixel + Conversions API -->
@@ -158,7 +163,7 @@
     <!-- End Meta Pixel Code -->
 
     <!-- Speculation Rules for Instant Page Loading -->
-    <script type="speculationrules">
+    <script type="application/json" id="catalog-prerender-rules">
     {
       "prerender": [
         {
@@ -173,6 +178,14 @@
         }
       ]
     }
+    </script>
+    <script>
+        if (!window.MarketCatalogPreviewConfig) {
+            const rules = document.createElement('script');
+            rules.type = 'speculationrules';
+            rules.textContent = document.getElementById('catalog-prerender-rules').textContent;
+            document.head.append(rules);
+        }
     </script>
 
     <!-- Button Shine Effect CSS -->
@@ -2094,8 +2107,13 @@
 
     <!-- Firebase SDK for Reviews -->
     <script type="module">
-        import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
-        import { getFirestore, collection, getDocs, getDoc, addDoc, serverTimestamp, query, orderBy, where, doc, deleteDoc, onSnapshot } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
+        if (!window.MarketCatalogPreviewConfig) {
+        const [{ initializeApp }, firestore] = await Promise.all([
+            import('https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js'),
+            import('https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js')
+        ]);
+        const { getFirestore, collection, getDocs, getDoc, addDoc, serverTimestamp,
+            query, orderBy, where, doc, deleteDoc, onSnapshot } = firestore;
 
         const firebaseConfig = {
             apiKey: "AIzaSyCqOSFzxOVrVraBv4QtZMnVMCh1xVqZ8fw",
@@ -2423,6 +2441,7 @@
                 console.log('âœ… Firebase Ø£ØµØ¨Ø­ Ø¬Ø§Ù‡Ø²Ø§Ù‹ØŒ Ø¨Ø¯Ø¡ Ø§Ù„ØªØ­Ù…ÙŠÙ„...');
                 initializeAll();
             });
+        }
         }
     </script>
 
