@@ -83,9 +83,19 @@
         render();
     }
 
+    function navigateLegacy(url) {
+        // Keep old payment links explicit and testable; no orders are created here.
+        if (document.dispatchEvent(new CustomEvent('catalog-legacy-checkout', {
+            cancelable: true, detail: { url }
+        }))) location.assign(url);
+    }
+    function previousPaymentSupport() {
+        const text = {ar:'مرحباً، أحتاج مساعدة في التحقق من دفعة سابقة.',fr:'Bonjour, j’ai besoin d’aide pour vérifier un ancien paiement.',en:'Hello, I need help verifying a previous payment.'};
+        navigateLegacy('https://wa.me/213782125821?text=' + encodeURIComponent(text[document.documentElement.lang] || text.en));
+    }
     function openLiveCatalog() {
-        if (location.pathname !== '/' && !location.pathname.endsWith('/index.html')) {
-            location.assign('/index.html?legacy-unavailable=1#products');
+        if (location.pathname !== '/' && location.pathname !== '/index.html') {
+            navigateLegacy('/index.html?legacy-unavailable=1#products');
         } else {
             document.getElementById('products')?.scrollIntoView({ behavior: 'smooth' });
             alert(copy().select);
@@ -266,26 +276,42 @@
         }).catch(() => null);
     }
 
-    // Legacy product buttons no longer submit static prices or fake orders.
-    // WhatsApp support/contact links, however, remain ordinary external links.
+    // Legacy payment buttons cannot open stale instructions or submit old
+    // prices. Keep ordinary support and wholesale-contact links working.
+    const orderNames = [
+        'orderProduct','orderAdobe','orderChatGPT','orderCapcut','orderGamma','orderNetflix',
+        'orderCanva','orderGemini','orderYouTube','orderDuolingo','orderDuolingoYear','orderHma',
+        'orderCursor','orderScispace','orderLovable','orderPerplexity','orderClaude','orderGrok',
+        'openPaymentModal','openBaridiMobModal','openCryptoModal','openRedotPayModal'
+    ];
+    const previousPaymentNames = ['confirmPayment','confirmBaridiMobPayment','confirmCryptoPayment','confirmRedotPayPayment'];
     window.orderProduct = openLiveCatalog;
-    for (const name of [
-        'orderAdobe','orderChatGPT','orderCapcut','orderGamma','orderNetflix','orderCanva',
-        'orderGemini','orderYouTube','orderDuolingo','orderHma','orderCursor','orderScispace','orderLovable'
-    ]) {
-        if (typeof window[name] === 'function') window[name] = openLiveCatalog;
-    }
+    for (const name of orderNames) if (typeof window[name] === 'function') window[name] = openLiveCatalog;
+    for (const name of previousPaymentNames) if (typeof window[name] === 'function') window[name] = previousPaymentSupport;
+    const orderAction = new RegExp('(?:^|[^A-Za-z0-9_])(?:' + orderNames.join('|') + ')\\s*\\(');
+    const previousPaymentAction = new RegExp('(?:^|[^A-Za-z0-9_])(?:' + previousPaymentNames.join('|') + ')\\s*\\(');
     document.addEventListener('click', e => {
-        const button = e.target.closest?.('button, a, [onclick]');
+        const button = e.target.closest?.('button, a, [onclick], .payment-card, .trw-pay-btn, .pay-icon, .confirm-payment-btn');
         if (!button || button.disabled || button.closest('.catalog-preview-grid')) return;
         const action = button.getAttribute('onclick') || '';
-        const knownOrder = /^\s*(?:return\s+)?(?:window\.)?(?:orderProduct|orderAdobe|orderChatGPT|orderCapcut|orderGamma|orderNetflix|orderCanva|orderGemini|orderYouTube|orderDuolingo|orderHma|orderCursor|orderScispace|orderLovable)\s*\(/.test(action);
+        const existingPayment = previousPaymentAction.test(action) || button.matches('.confirm-payment-btn');
+        const knownOrder = orderAction.test(action);
         const productButton = button.matches('.order-btn, .mobile-expand-actions button') && button.dataset.product && !action &&
             (button.tagName !== 'A' || !button.getAttribute('href') || button.getAttribute('href') === '#');
-        if (!knownOrder && !productButton) return;
+        const legacy = !window.MarketCatalogPreviewConfig;
+        const isPaymentCard = legacy && button.matches('.payment-card, .trw-pay-btn, .pay-icon');
+        const isWhatsApp = button.tagName === 'A' && button.href.startsWith('https://wa.me/');
+        const oldPurchaseLink = legacy && isWhatsApp &&
+            !/wholesale|support|contact/i.test(button.dataset.i18n || '') &&
+            !/['"]Contact['"]/.test(action) && (
+                button.matches('#main-cta-btn, #top-order-btn, #pixel-order-btn, #whatsapp-link, #order-btn-main') ||
+                /InitiateCheckout|['"]Lead['"]/.test(action) || button.matches('.trw-cta, .cta-button')
+            );
+        if (!existingPayment && !knownOrder && !productButton && !isPaymentCard && !oldPurchaseLink) return;
         e.preventDefault();
-        e.stopPropagation();
-        openLiveCatalog();
+        e.stopImmediatePropagation();
+        if (existingPayment) previousPaymentSupport();
+        else openLiveCatalog();
     }, true);
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount, { once: true });
     else mount();

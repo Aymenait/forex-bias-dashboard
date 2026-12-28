@@ -142,4 +142,30 @@ try{
     assert.doesNotMatch(receiptSource,/api\.telegram\.org|sendMessage|payform_|OrderSubmitted|TG_TOKEN/);
     pass('direct obsolete thank-you URL is a non-confirming fallback; no client bot credential');
 }finally{old.window.close();}
+// Archived product pages may still be linked from search engines. Verify
+// old payment controls return to the current catalog, while past-payment
+// support stays available without asserting payment or creating an order.
+const legacy=new JSDOM(`<html lang="en"><body>
+    <div class="payment-card" onclick="openRedotPayModal()">Old payment choice</div>
+    <a id="main-cta-btn" href="https://wa.me/213782125821?text=old-price">Old order</a>
+    <button onclick="confirmPayment('Crypto')">I already paid</button>
+    <a id="support" href="https://wa.me/213782125821" data-i18n="support.contact">Support</a>
+</body></html>`,{url:'https://store.test/forex-bias-dashboard-create-product-catalog-website/index.html',runScripts:'outside-only'});
+try {
+    const win=legacy.window,doc=win.document,events=[];
+    doc.addEventListener('catalog-legacy-checkout',e=>{events.push(e.detail.url);e.preventDefault()});
+    new vm.Script(orderSource,{filename:'order-form.js'}).runInContext(legacy.getInternalVMContext());
+    doc.querySelector('.payment-card').click();
+    doc.getElementById('main-cta-btn').click();
+    assert.deepEqual(events,['/index.html?legacy-unavailable=1#products','/index.html?legacy-unavailable=1#products']);
+    doc.querySelector('button').click();
+    assert.match(events[2],/^https:\/\/wa\.me\/213782125821\?text=/);
+    assert.match(decodeURIComponent(events[2]),/verifying a previous payment/);
+    let preventedAtTarget;
+    doc.getElementById('support').addEventListener('click',e=>{preventedAtTarget=e.defaultPrevented;e.preventDefault()});
+    doc.getElementById('support').click();
+    assert.equal(preventedAtTarget,false);
+    assert.equal(events.length,3);
+    pass('old payment and order buttons route to live catalog; previous-payment support stays honest');
+} finally { legacy.window.close(); }
 console.log('All '+count+' checkout smoke checks passed.');

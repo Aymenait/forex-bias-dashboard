@@ -8,7 +8,7 @@ function trackMetaEvent(eventName, params) {
         return;
     }
     if (typeof fbq !== 'undefined') {
-        const command = ['CopyPaymentInfo', 'InterestedLead', 'OrderSubmitted', 'DeepScroll', 'CategoryFilter'].includes(eventName)
+        const command = ['CopyPaymentInfo', 'InterestedLead', 'DeepScroll', 'CategoryFilter'].includes(eventName)
             ? 'trackCustom'
             : 'track';
         fbq(command, eventName, params);
@@ -93,97 +93,12 @@ function copyBaridiMobRIP() {
     });
 }
 
-// Confirm payment functions
-function confirmRedotPayPayment() {
-    const productName = document.getElementById('redotpay-product-name').textContent;
-    const priceDZD = document.getElementById('redotpay-price-dzd').textContent;
-    const priceUSD = document.getElementById('redotpay-price-usd').textContent;
-
-    const message = `Hello, I have paid via RedotPay:
-
-📦 Product: ${productName}
-💰 Amount: ${priceDZD} DZD (${priceUSD} USD)
-💳 RedotPay ID: 1117632168
-
-Please verify payment and send the account to:
-📧 Email: [Enter your email here]
-
-Thank you!`;
-
-    const whatsappUrl = `https://wa.me/213782125821?text=${encodeURIComponent(message)}`;
-    window.open(whatsappUrl, '_blank');
-
-    const currency = (window.currencyManager && window.currencyManager.currentCurrency) || 'DZD';
-    const value = currency === 'USD' ? parseFloat(priceUSD) : parseFloat(priceDZD);
-    trackMetaEvent('Lead', {
-        content_name: productName,
-        value: value || 0,
-        currency: currency,
-        content_category: 'RedotPay'
-    });
-    const modal = document.getElementById('redotpay-modal');
-    modal.classList.remove('show');
-    modal.classList.add('hidden');
+// The old pages cannot verify payments. Customers who already paid can
+// contact support without the browser asserting any order or payment status.
+function supportPreviousPayment() {
+    const message = 'Hello, I need help verifying a previous 3Ahub payment.';
+    window.location.assign('https://wa.me/213782125821?text=' + encodeURIComponent(message));
 }
-
-function confirmCryptoPayment() {
-    const productName = document.getElementById('crypto-product-name').textContent;
-    const priceDZD = document.getElementById('crypto-price-dzd').textContent;
-    const priceUSD = document.getElementById('crypto-price-usd').textContent;
-    const network = document.getElementById('selected-network').textContent;
-
-    const message = `Hello, I have paid with Crypto:
-
-📦 Product: ${productName}
-💰 Amount: ${priceDZD} DZD (${priceUSD} USDT)
-🔗 Network: ${network}
-
-Please verify payment and send the account to:
-📧 Email: [Enter your email here]
-
-Thank you!`;
-
-    const whatsappUrl = `https://wa.me/213782125821?text=${encodeURIComponent(message)}`;
-    window.open(whatsappUrl, '_blank');
-
-    const currency = (window.currencyManager && window.currencyManager.currentCurrency) || 'DZD';
-    const value = currency === 'USD' ? parseFloat(priceUSD) : parseFloat(priceDZD);
-    trackMetaEvent('Lead', {
-        content_name: productName,
-        value: value || 0,
-        currency: currency,
-        content_category: 'Crypto - ' + network
-    });
-    const modal = document.getElementById('crypto-modal');
-    modal.classList.remove('show');
-    modal.classList.add('hidden');
-}
-
-function confirmBaridiMobPayment() {
-    const productName = document.getElementById('baridimob-product-name').textContent;
-    const priceDZD = document.getElementById('baridimob-price-dzd').textContent;
-
-    const message = `Hello, I have paid via BaridiMob:
-
-📦 Product: ${productName}
-💰 Amount: ${priceDZD} DZD
-💳 RIP: 00799999002787548473
-
-Please verify payment and send the account to:
-📧 Email: [Enter your email here]
-
-Thank you!`;
-
-    const whatsappUrl = `https://wa.me/213782125821?text=${encodeURIComponent(message)}`;
-    window.open(whatsappUrl, '_blank');
-
-    trackMetaEvent('Lead', {
-        content_name: productName,
-        value: parseFloat(priceDZD) || 0,
-        currency: 'DZD',
-        content_category: 'BaridiMob'
-    });
-    const modal = document.getElementById('baridimob-modal');
-    modal.classList.remove('show');
-    modal.classList.add('hidden');
-}
+function confirmRedotPayPayment() { supportPreviousPayment(); }
+function confirmCryptoPayment() { supportPreviousPayment(); }
+function confirmBaridiMobPayment() { supportPreviousPayment(); }

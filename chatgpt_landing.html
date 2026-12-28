@@ -398,7 +398,7 @@
             </div>
 
             <div class="mt-12 text-center sticky bottom-4 z-40 md:relative md:bottom-auto">
-                <a href="https://wa.me/213782125821?text=Hello" id="main-cta-btn"
+                <a href="/index.html?legacy-unavailable=1#products" id="main-cta-btn"
                     class="btn-primary flex items-center justify-center gap-3 px-8 py-4 rounded-full text-lg font-bold shadow-lg w-full md:w-auto mx-auto glass border-0 bg-[#10a37f] text-white"
                     onclick="trackLead()">
                     <span data-i18n="cta.main">اطلب الآن عبر WhatsApp</span>
@@ -775,18 +775,9 @@
         }
 
         // Modal Functions
-        function openBaridiMobModal() {
-            document.getElementById('baridimob-modal').style.display = 'flex';
-            trackInitiateCheckout('BaridiMob');
-        }
-        function openCryptoModal() {
-            document.getElementById('crypto-modal').style.display = 'flex';
-            trackInitiateCheckout('Crypto');
-        }
-        function openRedotPayModal() {
-            document.getElementById('redotpay-modal').style.display = 'flex';
-            trackInitiateCheckout('RedotPay');
-        }
+        function openBaridiMobModal() { window.location.assign('/index.html?legacy-unavailable=1#products'); }
+        function openCryptoModal() { window.location.assign('/index.html?legacy-unavailable=1#products'); }
+        function openRedotPayModal() { window.location.assign('/index.html?legacy-unavailable=1#products'); }
 
         function closeModal(id) { document.getElementById(id).style.display = 'none'; }
 
@@ -817,23 +808,10 @@
             }
         }
 
-        function confirmPayment(method) {
-            const price = prices[currentDuration];
-            // Message based on language could be improved, but default to Arabic/French mix usually acceptable in Algeria, 
-            // or keep it simple. Let's send a standard message.
-            const text = `Hello, I sent ${price.dzd} DZD (${price.usd}$) via ${method} for ChatGPT Plus ${currentDuration}.`;
-            window.open(`https://wa.me/213782125821?text=${encodeURIComponent(text)}`, '_blank');
-
-            // Track submitted payment proof, not a confirmed purchase.
-            if (typeof fbq !== 'undefined') {
-                fbq('trackCustom', 'OrderSubmitted', {
-                    content_name: 'ChatGPT Plus',
-                    value: price.dzd,
-                    currency: 'DZD',
-                    payment_method: method,
-                    order_status: 'pending_payment_confirmation'
-                });
-            }
+        function confirmPayment() {
+            // A click is not proof of payment; direct past customers to support.
+            const message = 'Hello, I need help verifying a previous 3Ahub payment.';
+            window.location.assign('https://wa.me/213782125821?text=' + encodeURIComponent(message));
         }
 
         async function syncChatgptPricesFromAdmin() {
@@ -874,7 +852,7 @@
             }
         }
     </script>
-    <script src="order-form.js" defer></script>
+    <script src="order-form.js?v=checkout-handoff-v1" defer></script>
 </body>
 
 </html>
