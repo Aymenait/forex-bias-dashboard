@@ -443,6 +443,7 @@
     </style>
     <link rel="stylesheet" href="site-gate.css?v=7">
     <link rel="stylesheet" href="order-form.css">
+    <link rel="stylesheet" href="catalog-hero.css?v=1">
 </head>
 
 <body class="homepage-redesign">
@@ -451,17 +452,6 @@
         <div class="site-gate-stars"></div>
         <div class="site-gate-vignette"></div>
         <div class="site-gate-wall" aria-hidden="true">
-            <div class="site-gate-rail site-gate-products-rail">
-                <span class="site-gate-rail-label">Digital products</span>
-                <div class="site-gate-track">
-                    <div class="site-gate-tile"><img decoding="async" fetchpriority="low" src="/assets/performance/hero-fast-v2.webp" alt=""><span>ChatGPT</span></div>
-                    <div class="site-gate-tile site-gate-tile-wide"><img decoding="async" fetchpriority="low" src="https://i.pinimg.com/1200x/ac/29/4c/ac294c4a7fb6ec4932b5b435260b53bc.jpg" alt=""><span>Design tools</span></div>
-                    <div class="site-gate-tile"><video loop muted playsinline preload="none" data-gate-src="https://i.imgur.com/ZpMzFGa.mp4"></video><span>CapCut Pro</span></div>
-                    <div class="site-gate-tile"><video loop muted playsinline preload="none" data-gate-src="https://i.imgur.com/DvPmjNv.mp4"></video><span>Canva Pro</span></div>
-                    <div class="site-gate-tile site-gate-tile-contained"><img decoding="async" fetchpriority="low" src="WHATSUP-BOT-main/assets/resellers/netflix.jpg" alt=""><span>Netflix Premium</span></div>
-                    <div class="site-gate-tile site-gate-tile-contained"><img decoding="async" fetchpriority="low" src="WHATSUP-BOT-main/assets/resellers/capcut.jpg" alt=""><span>CapCut reseller</span></div>
-                </div>
-            </div>
             <div class="site-gate-rail site-gate-games-rail">
                 <span class="site-gate-rail-label">Steam Offline games</span>
                 <div class="site-gate-track">
@@ -566,19 +556,9 @@
             <div class="brand">
                 <img src="/assets/performance/logo-fast.webp" alt="3Ahub Logo" class="logo" width="190" height="90"
                     loading="eager" fetchpriority="high" id="secret-logo" style="cursor: pointer;">
-                <div class="brand-text">
-                    <span class="brand-name">3Ahub</span>
-                    <span class="brand-tagline" data-i18n="brand.tagline">Ø­Ù„ÙˆÙ„ Ø±Ù‚Ù…ÙŠØ© ØªØ¹Ø²Ø² Ø­Ø¶ÙˆØ±Ùƒ</span>
-                </div>
             </div>
-            <!-- Reviews Button (Mobile - Always Visible) -->
-                    <a href="reviews.html" class="mobile-reviews-btn" data-i18n="nav.reviews"><svg width="14" height="14" viewBox="0 0 24 24" fill="#fbbf24" style="vertical-align: -1px; margin-inline-end: 4px;"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>Ø¢Ø±Ø§Ø¡ Ø§Ù„Ø¹Ù…Ù„Ø§Ø¡</a>
-            <!-- Resellers Button (Mobile - Always Visible) -->
-            <a href="resellers.html" class="mobile-reviews-btn" data-i18n="nav.resellers"
-                style="background: linear-gradient(135deg, #10b981, #059669); margin-right: 8px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" style="vertical-align: -1px; margin-inline-end: 4px;"><path d="M16.5 3C14.76 3 13.09 3.81 12 5.08 10.91 3.81 9.24 3 7.5 3 4.42 3 2 5.42 2 8.5c0 3.78 3.4 6.86 8.55 11.54L12 21.35l1.45-1.32C18.6 15.36 22 12.28 22 8.5 22 5.42 19.58 3 16.5 3z"/></svg>Ù…ÙˆØ²Ø¹ÙŠÙ†</a>
-
             <!-- Hamburger Menu Button (Mobile) -->
-            <button class="hamburger-btn" id="hamburger-btn" aria-label="ÙØªØ­ Ø§Ù„Ù‚Ø§Ø¦Ù…Ø©"
+            <button class="hamburger-btn" id="hamburger-btn" aria-controls="nav-actions" aria-expanded="false" aria-label="ÙØªØ­ Ø§Ù„Ù‚Ø§Ø¦Ù…Ø©"
                 data-i18n-aria-label="aria.openMenu">
                 <span class="hamburger-line"></span>
                 <span class="hamburger-line"></span>
@@ -608,125 +588,21 @@
                     <a href="reviews.html" class="btn ghost" data-i18n="nav.reviews"><svg width="14" height="14" viewBox="0 0 24 24" fill="#fbbf24" style="vertical-align: -1px; margin-inline-end: 4px;"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>Ø¢Ø±Ø§Ø¡ Ø§Ù„Ø¹Ù…Ù„Ø§Ø¡</a>
                     <a href="resellers.html" class="btn ghost" data-i18n="nav.resellers" style="color: #10b981;"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" style="vertical-align: -1px; margin-inline-end: 4px;"><path d="M16.5 3C14.76 3 13.09 3.81 12 5.08 10.91 3.81 9.24 3 7.5 3 4.42 3 2 5.42 2 8.5c0 3.78 3.4 6.86 8.55 11.54L12 21.35l1.45-1.32C18.6 15.36 22 12.28 22 8.5 22 5.42 19.58 3 16.5 3z"/></svg>Ù…ÙˆØ²Ø¹ÙŠÙ†</a>
                     <a href="games_landing.html" class="btn ghost" style="color: #66c0f4; font-weight: bold;"><span data-i18n="nav.games"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" style="vertical-align: -1px; margin-inline-end: 4px;"><path d="M21 6H3c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-10 7H8v3H6v-3H3v-2h3V8h2v3h3v2zm4.5 2c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm4-3c-.83 0-1.5-.67-1.5-1.5S18.67 9 19.5 9s1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/></svg> Ø£Ù„Ø¹Ø§Ø¨</span></a>
+                    <a href="#contact" class="btn ghost" data-i18n="nav.contact">Contact</a>
                 </div>
-                <a href="#products" class="btn nav-cta-order" data-i18n="nav.order">Ø§Ø·Ù„Ø¨ Ø§Ù„Ø¢Ù†</a>
             </div>
         </nav>
-        <div class="hero">
-            <div class="hero-bg-rotator" aria-hidden="true">
-                <img class="hero-bg-media is-active" decoding="async" fetchpriority="low" src="/assets/performance/hero-fast-v2.webp" alt="">
-                <img class="hero-bg-media" data-hero-src="https://i.pinimg.com/1200x/ac/29/4c/ac294c4a7fb6ec4932b5b435260b53bc.jpg" decoding="async" alt="">
-                <video class="hero-bg-media" loop muted playsinline preload="none"><source data-hero-src="https://i.imgur.com/DvPmjNv.mp4" type="video/mp4">
-                </video>
-                <img class="hero-bg-media" data-hero-src="/assets/performance/trw-fast-v2.webp" decoding="async" alt="">
+        <section class="live-hero" aria-labelledby="live-hero-heading">
+            <div class="live-hero-media" data-live-hero-media aria-hidden="true"></div>
+            <div class="live-hero-content">
+                <h1 id="live-hero-heading">
+                    <span data-live-hero-heading>منتجات رقمية</span>
+                    <bdi data-live-hero-title>العروض المتوفرة</bdi>
+                </h1>
+                <a href="#products" class="live-hero-cta" data-live-hero-cta>شوف العروض</a>
             </div>
-            <div class="container hero-content">
-                <div class="hero-text">
-                    <span class="hero-mobile-eyebrow" data-i18n="hero.eyebrow">ØªØ³Ù„ÙŠÙ… Ø³Ø±ÙŠØ¹ Ø¯Ø§Ø®Ù„ Ø§Ù„Ø¬Ø²Ø§Ø¦Ø±</span>
-                    <h1><span data-i18n="hero.title">Ù…Ù†ØµØªÙƒ Ø§Ù„Ù…ØªÙƒØ§Ù…Ù„Ø© Ù„ÙƒÙ„ Ù…Ø§ ØªØ­ØªØ§Ø¬Ù‡ Ù…Ù†</span> <span
-                            class="animated-text" data-i18n="hero.highlight">Ø§Ù„Ø®Ø¯Ù…Ø§Øª Ø§Ù„Ø±Ù‚Ù…ÙŠØ© Ø§Ù„Ø§Ø­ØªØ±Ø§ÙÙŠØ©</span></h1>
-                    <p data-i18n="hero.description">Ø­Ø³Ø§Ø¨Ø§Øª ØªØ¹Ù„ÙŠÙ…ÙŠØ©ØŒ Ø£Ø¯ÙˆØ§Øª Ø¥Ø¨Ø¯Ø§Ø¹ÙŠØ©ØŒ ÙˆØ­Ù„ÙˆÙ„ Ø°ÙƒØ§Ø¡ Ø§ØµØ·Ù†Ø§Ø¹ÙŠ Ù…ØµÙ…Ù…Ø© Ù„Ø¯Ø¹Ù… Ø£Ø¹Ù…Ø§Ù„Ùƒ
-                        ÙˆÙ…Ø´Ø§Ø±ÙŠØ¹Ùƒ Ø¨Ø£ÙØ¶Ù„ Ø§Ù„Ø£Ø³Ø¹Ø§Ø± ÙˆØ®Ø¯Ù…Ø© Ø¹Ù…Ù„Ø§Ø¡ Ø§Ø­ØªØ±Ø§ÙÙŠØ©.</p>
-                    <div class="hero-trust-line" data-i18n="hero.trustLine">Ø¯ÙØ¹ Ù…Ø­Ù„ÙŠ â€¢ Ø¯Ø¹Ù… ÙˆØ§ØªØ³Ø§Ø¨ â€¢ Ø¶Ù…Ø§Ù† Ø§Ù„ØªÙØ¹ÙŠÙ„</div>
-                    <div class="hero-bg-tabs" aria-label="Featured product backgrounds" data-i18n-aria-label="aria.featuredBackgrounds">
-                        <button class="hero-bg-tab is-active" type="button" data-hero-bg-index="0" aria-pressed="true">ChatGPT</button>
-                        <button class="hero-bg-tab" type="button" data-hero-bg-index="1" aria-pressed="false">Adobe</button>
-                        <button class="hero-bg-tab" type="button" data-hero-bg-index="2" aria-pressed="false">Canva</button>
-                        <button class="hero-bg-tab" type="button" data-hero-bg-index="3" aria-pressed="false">TRW</button>
-                    </div>
-                    <div class="hero-buttons">
-                        <a href="#products" class="btn primary" data-i18n="hero.explore"
-                            onclick="if(typeof fbq !== 'undefined') { fbq('track', 'ViewContent', { content_name: 'Hero - Explore Products', content_category: 'Navigation' }); }">Ø§Ø³ØªÙƒØ´Ù Ø§Ù„Ù…Ù†ØªØ¬Ø§Øª</a>
-                        <a href="#contact" class="btn secondary" data-i18n="hero.learn"
-                            onclick="if(typeof fbq !== 'undefined') { fbq('track', 'ViewContent', { content_name: 'Hero - Learn Services', content_category: 'Navigation' }); }">ØªØ¹Ø±Ù Ø¹Ù„Ù‰ Ø®Ø¯Ù…Ø§ØªÙ†Ø§</a>
-                        <a href="games_landing.html" class="btn" style="background: rgba(102,192,244,0.1); border: 1px solid rgba(102,192,244,0.3); color: #66c0f4;" data-i18n="nav.gamesHero">Steam Games</a>
-                    </div>
-                    <div class="trust-badges">
-                        <div class="badge">
-                            <strong>+1500</strong>
-                            <span data-i18n="badge.clients">Ø¹Ù…ÙŠÙ„ Ø³Ø¹ÙŠØ¯</span>
-                        </div>
-                        <div class="badge">
-                            <strong>24/7</strong>
-                            <span data-i18n="badge.support">Ø¯Ø¹Ù… ÙÙ†ÙŠ</span>
-                        </div>
-                        <div class="badge">
-                            <strong>+5</strong>
-                            <span data-i18n="badge.experience">Ø³Ù†ÙˆØ§Øª Ø®Ø¨Ø±Ø©</span>
-                        </div>
-                    </div>
-                    <div class="hero-slider">
-                        <div class="slider-container">
-                            <div class="slider-track">
-                                <div class="slide active" data-hero-bg-index="3">
-                                    <img src="/assets/performance/trw-fast-v2.webp" alt="The Real World" loading="lazy">
-                                    <div class="slide-info">
-                                        <h4>The Real World</h4>
-                                        <p data-catalog-offer="ahoALYPuV0"><span data-price-dzd="3500" data-price-usd="15">3500 Ø¯.Ø¬</span></p>
-                                    </div>
-                                </div>
-                                <div class="slide" data-hero-bg-index="1">
-                                    <img src="https://i.pinimg.com/1200x/ac/29/4c/ac294c4a7fb6ec4932b5b435260b53bc.jpg"
-                                        alt="Adobe Creative Cloud" loading="lazy">
-                                    <div class="slide-info">
-                                        <h4>Adobe Creative Cloud</h4>
-                                        <p><span data-i18n="slider.from">Ù…Ù†</span> <span data-price-dzd="1500"
-                                                data-price-usd="5.5">1500 Ø¯.Ø¬</span></p>
-                                    </div>
-                                </div>
-                                <div class="slide" data-hero-bg-index="0">
-                                    <img src="/assets/performance/hero-fast-v2.webp" alt="ChatGPT" loading="lazy">
-                                    <div class="slide-info">
-                                        <h4>ChatGPT Business</h4>
-                                        <p><span data-price-dzd="1000" data-price-usd="4">1000 Ø¯.Ø¬</span>/<span
-                                                data-i18n="slider.month">Ø´Ù‡Ø±</span></p>
-                                    </div>
-                                </div>
-                                <div class="slide">
-                                    <video autoplay loop muted playsinline preload="metadata"
-                                        src="https://i.imgur.com/ZpMzFGa.mp4" alt="CapCut Pro"
-                                        style="object-fit: cover; width: 100%; height: 200px; border-radius: 16px;"></video>
-                                    <div class="slide-info">
-                                        <h4>CapCut Pro</h4>
-                                        <p><span data-i18n="slider.from">Ù…Ù†</span> <span data-price-dzd="800"
-                                                data-price-usd="3">800 Ø¯.Ø¬</span></p>
-                                    </div>
-                                </div>
-                                <div class="slide" data-hero-bg-index="2">
-                                    <video autoplay loop muted playsinline preload="metadata"
-                                        src="https://i.imgur.com/DvPmjNv.mp4" alt="Canva Pro"
-                                        style="object-fit: cover; width: 100%; height: 200px; border-radius: 16px;"></video>
-                                    <div class="slide-info">
-                                        <h4>Canva Pro</h4>
-                                        <p><span data-i18n="slider.from">Ù…Ù†</span> <span data-price-dzd="600"
-                                                data-price-usd="2.5">600 Ø¯.Ø¬</span></p>
-                                    </div>
-                                </div>
-                            </div>
-                            <button class="slider-btn prev" aria-label="Ø§Ù„Ø³Ø§Ø¨Ù‚" data-i18n-aria-label="aria.previous">&#10094;</button>
-                            <button class="slider-btn next" aria-label="Ø§Ù„ØªØ§Ù„ÙŠ" data-i18n-aria-label="aria.next">&#10095;</button>
-                        </div>
-                        <div class="slider-dots">
-                            <span class="dot active" data-slide="0"></span>
-                            <span class="dot" data-slide="1"></span>
-                            <span class="dot" data-slide="2"></span>
-                            <span class="dot" data-slide="3"></span>
-                            <span class="dot" data-slide="4"></span>
-                        </div>
-                    </div>
-                </div>
-                <div class="hero-card">
-                    <div class="floating-card primary-card">
-                        <h3 data-i18n="card1.title">Ø­Ù„ÙˆÙ„ ØªØ¹Ù„ÙŠÙ…ÙŠØ© Ù…ØªÙƒØ§Ù…Ù„Ø©</h3>
-                        <p data-i18n="card1.desc">ÙˆØµÙˆÙ„ ÙÙˆØ±ÙŠ Ù„Ø£ÙØ¶Ù„ Ø§Ù„ÙƒÙˆØ±Ø³Ø§Øª ÙˆØ§Ù„Ù…Ù†ØµØ§Øª Ø§Ù„Ø¹Ø§Ù„Ù…ÙŠØ© Ù…Ø¹ Ø¶Ù…Ø§Ù† Ø§Ù„ØªÙØ¹ÙŠÙ„.</p>
-                    </div>
-                    <div class="floating-card secondary-card">
-                        <h3 data-i18n="card2.title">Ø¯Ø¹Ù… Ù…Ø®ØµØµ Ù„ÙƒÙ„ Ù…Ø´Ø±ÙˆØ¹</h3>
-                        <p data-i18n="card2.desc">Ù†ØªØ§Ø¨Ø¹ Ø·Ù„Ø¨Ùƒ Ø®Ø·ÙˆØ© Ø¨Ø®Ø·ÙˆØ© Ù„Ø¶Ù…Ø§Ù† ØªØ¬Ø±Ø¨Ø© Ø³Ù„Ø³Ø© ÙˆÙ†ØªØ§Ø¦Ø¬ Ù…Ø°Ù‡Ù„Ø©.</p>
-                    </div>
-                </div>
-            </div>
-        </div>
+            <button type="button" class="live-hero-motion" data-live-hero-motion hidden></button>
+        </section>
     </header>
 
     <main>
@@ -1925,7 +1801,7 @@
     <script src="international-expansion-init.js?v=5" defer></script>
     <script src="script.js?v=perf-20261228" defer></script>
     <script src="firebase-products-loader.js?v=11-live-catalog" defer></script>
-    <script src="order-form.js?v=navbar-currency" defer></script>
+    <script src="order-form.js?v=live-hero" defer></script>
 
     <!-- Top-bar dropdown chips (language / currency) -->
     <script>
@@ -2380,12 +2256,14 @@
                 if (isActive) {
                     // Close menu
                     hamburgerBtn.classList.remove('active');
+                    hamburgerBtn.setAttribute('aria-expanded', 'false');
                     navActions.classList.remove('active');
                     overlay.classList.remove('active');
                     document.body.style.overflow = '';
                 } else {
                     // Open menu
                     hamburgerBtn.classList.add('active');
+                    hamburgerBtn.setAttribute('aria-expanded', 'true');
                     navActions.classList.add('active');
                     overlay.classList.add('active');
                     document.body.style.overflow = 'hidden';
@@ -2394,6 +2272,7 @@
 
             function closeMenu() {
                 hamburgerBtn.classList.remove('active');
+                hamburgerBtn.setAttribute('aria-expanded', 'false');
                 navActions.classList.remove('active');
                 overlay.classList.remove('active');
                 document.body.style.overflow = '';

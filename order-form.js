@@ -545,7 +545,7 @@
     };
 
     const catalogPreview = window.MarketCatalogPreviewConfig
-        ? import('./catalog-preview.mjs?v=single-currency').then(module => {
+        ? import('./catalog-preview.mjs?v=live-hero').then(module => {
             const config = window.MarketCatalogPreviewConfig;
             const client = module.createPreview(config);
             const currencyPicker = document.getElementById('catalog-currency');
@@ -570,21 +570,9 @@
             };
             updateCurrencyLabel();
             const regionReady = currency.detect();
-            const hero = module.renderPreview(client, document, catalogCurrency, false);
-            hero.then(render => {
-                const observer = new MutationObserver(records => {
-                    if (records.some(record => record.type === 'attributes' && record.attributeName === 'lang')) {
-                        updateCurrencyLabel();
-                    }
-                    render();
-                });
-                observer.observe(document.documentElement, {
-                    subtree: true, childList: true, attributes: true,
-                    attributeFilter: ['lang', 'data-catalog-offer', 'data-catalog-currency']
-                });
-                document.addEventListener('click', () => setTimeout(render, 0));
-                document.addEventListener('catalog-currency-change', render);
-                render();
+            const renderHero = module.mountCatalogHero(document, catalogCurrency);
+            new MutationObserver(updateCurrencyLabel).observe(document.documentElement, {
+                attributes: true, attributeFilter: ['lang']
             });
             module.mountDigitalCatalog({
                 client: {
@@ -596,7 +584,7 @@
                 root: document,
                 metadata: window.MarketCatalogPreviewConfig.metadata || {},
                 currency: catalogCurrency,
-                onSnapshot: offers => hero.then(render => render(offers)),
+                onSnapshot: renderHero,
                 onOrder(offer, currency, price) {
                     previewOfferId = offer.id;
                     showOrderForm(offer.name, price, currency);

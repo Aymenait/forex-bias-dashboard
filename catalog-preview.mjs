@@ -527,3 +527,108 @@ export function mountDigitalCatalog({ client, root, metadata, currency, onOrder,
     doc.addEventListener('click', () => setTimeout(paint, 0));
     doc.addEventListener('catalog-currency-change', paint);
 }
+
+const heroCopy = {
+    ar: {heading: 'منتجات رقمية', fallback: 'العروض المتوفرة', cta: 'شوف العروض',
+        pause: 'إيقاف الحركة', resume: 'تشغيل الحركة'},
+    fr: {heading: 'Produits numériques', fallback: 'Les offres disponibles', cta: 'Voir les offres',
+        pause: 'Mettre en pause', resume: 'Relancer l’animation'},
+    en: {heading: 'Digital products', fallback: 'Available offers', cta: 'View offers',
+        pause: 'Pause motion', resume: 'Resume motion'}
+};
+
+const heroAnimations = new Map([
+    ['the real world', {src: '/assets/performance/trw-fast-v2.webp', video: false}],
+    ['canva pro', {src: 'https://i.imgur.com/DvPmjNv.mp4', video: true}],
+    ['capcut pro', {src: 'https://i.imgur.com/ZpMzFGa.mp4', video: true}]
+]);
+
+export function catalogHeroItems(offers, currency) {
+    return groupCatalogOffers(offers).flatMap(group => {
+        const entry = group.entries.find(({offer}) => priceFor(offer, currency) !== null);
+        if (!entry) return [];
+        const animation = heroAnimations.get(group.title.trim().toLowerCase());
+        return [{key: group.key, title: group.title, image: entry.image, animation}];
+    });
+}
+
+export function mountCatalogHero(doc, currency) {
+    const hero = doc.querySelector('.live-hero');
+    if (!hero) return () => {};
+    const media = hero.querySelector('[data-live-hero-media]');
+    const title = hero.querySelector('[data-live-hero-title]');
+    const heading = hero.querySelector('[data-live-hero-heading]');
+    const cta = hero.querySelector('[data-live-hero-cta]');
+    const motion = hero.querySelector('[data-live-hero-motion]');
+    const reduced = doc.defaultView.matchMedia('(prefers-reduced-motion: reduce)');
+    let offers = new Map();
+    let items = [], currentKey, paused = false;
+    let renderedTitle, currentSource;
+
+    function paint() {
+        const lang = doc.documentElement.lang;
+        const copy = Object.hasOwn(heroCopy, lang) ? heroCopy[lang] : heroCopy.en;
+        const item = items.find(entry => entry.key === currentKey);
+        const moving = !paused && !reduced.matches && !doc.hidden;
+        hero.lang = lang;
+        hero.dir = lang === 'ar' ? 'rtl' : 'ltr';
+        heading.textContent = copy.heading;
+        cta.textContent = copy.cta;
+        motion.hidden = reduced.matches || !items.length ||
+            (items.length === 1 && !item?.animation);
+        motion.textContent = paused ? copy.resume : copy.pause;
+        const nextTitle = item?.title || copy.fallback;
+        if (nextTitle !== renderedTitle) {
+            const label = doc.createElement('span');
+            if (moving) label.className = 'live-hero-enter';
+            label.textContent = nextTitle;
+            title.replaceChildren(label);
+            renderedTitle = nextTitle;
+        }
+        const animated = moving ? item?.animation : null;
+        // Reduced motion also avoids product images whose format may animate.
+        const still = moving ? item?.image : null;
+        const source = animated?.src || still;
+        if (source === currentSource) return;
+        currentSource = source;
+        media.replaceChildren();
+        if (!source) return;
+        const node = doc.createElement(animated?.video ? 'video' : 'img');
+        if (animated?.video) {
+            node.muted = true;
+            node.autoplay = true;
+            node.loop = true;
+            node.playsInline = true;
+            node.preload = 'none';
+        } else {
+            node.alt = '';
+            node.decoding = 'async';
+            node.referrerPolicy = 'no-referrer';
+        }
+        node.addEventListener('error', () => node.remove(), {once: true});
+        node.src = source;
+        media.append(node);
+    }
+
+    function refresh() {
+        items = catalogHeroItems(offers, currency());
+        if (!items.some(item => item.key === currentKey)) currentKey = items[0]?.key;
+        paint();
+    }
+
+    doc.defaultView.setInterval(() => {
+        if (paused || reduced.matches || doc.hidden || items.length < 2) return;
+        const index = items.findIndex(item => item.key === currentKey);
+        currentKey = items[(index + 1) % items.length].key;
+        paint();
+    }, 8000);
+    motion.addEventListener('click', () => { paused = !paused; paint(); });
+    reduced.addEventListener('change', paint);
+    doc.addEventListener('visibilitychange', paint);
+    doc.addEventListener('catalog-currency-change', refresh);
+    new MutationObserver(paint).observe(doc.documentElement, {
+        attributes: true, attributeFilter: ['lang']
+    });
+    paint();
+    return snapshot => { offers = snapshot; refresh(); };
+}

@@ -299,3 +299,28 @@ test('homepage mounts one currency control inside the shared desktop/mobile navi
     assert.match(order, /fr: 'Devise', ar: 'العملة', en: 'Currency'/);
     assert.match(order, /currencyPicker\.addEventListener\('change', .*currency\.select/);
 });
+
+
+test('live hero excludes unavailable and old offers, groups live products, and only matches exact animations', async () => {
+    const {catalogHeroItems} = await import('./catalog-preview.mjs');
+    const family = {id: 'muse', title: 'Muse AI'};
+    const offers = [
+        {id: 'm1', name: 'Muse 1B', site_parent: family, in_stock: true, price_dzd: 280,
+            price_usdt: '1', image_url: 'https://cdn.example.com/muse.png'},
+        {id: 'm2', name: 'Muse 2B', site_parent: family, in_stock: true, price_dzd: 500},
+        {id: 'trw', name: 'The Real World', in_stock: true, price_dzd: 3500},
+        {id: 'adobe', name: 'Adobe Creative Cloud', in_stock: false, price_dzd: 500},
+        {id: 'business', name: 'ChatGPT Business', active: false, in_stock: true, price_dzd: 500},
+        {id: 'canva', name: 'Canva Teams', in_stock: true, price_dzd: 400}
+    ];
+    const snapshot = new Map(offers.map(item => [item.id, item]));
+    const items = catalogHeroItems(snapshot, 'DZD');
+    assert.deepEqual(items.map(item => item.title), ['Muse AI', 'The Real World', 'Canva Teams']);
+    assert.equal(items[0].image, 'https://cdn.example.com/muse.png');
+    assert.equal(items[1].animation.src, '/assets/performance/trw-fast-v2.webp');
+    assert.equal(items[2].animation, undefined);
+    assert.deepEqual(catalogHeroItems(snapshot, 'USDT').map(item => item.title), ['Muse AI']);
+    snapshot.delete('m1');
+    snapshot.delete('m2');
+    assert.deepEqual(catalogHeroItems(snapshot, 'USDT'), []);
+});
