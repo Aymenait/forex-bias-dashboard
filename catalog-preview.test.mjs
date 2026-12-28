@@ -81,7 +81,7 @@ test('digital lifecycle follows catalog snapshots and keeps confirmed image only
     const metadata = { [offer.id]: { image: '/existing.webp' } };
     const added = { ...offer, id: 'new-opaque-id', price_dzd: 1400 };
     const first = digitalOffers(new Map([[offer.id, offer], [added.id, added]]), metadata);
-    assert.deepEqual(first.map(entry => [entry.offer.id, entry.image, entry.duration]), [
+    assert.deepEqual(first.map(entry => [entry.offer.id, entry.fallbackImage, entry.duration]), [
         [offer.id, '/existing.webp', null], [added.id, null, null]
     ]);
     const next = digitalOffers(new Map([
@@ -106,4 +106,18 @@ test('hero repaints from the same refreshed snapshot as Digital', async () => {
     assert.equal(label.textContent, '1,300 DZD');
     render(new Map());
     assert.equal(label.textContent, '—');
+});
+
+test('image URLs accept named HTTPS hosts and reject invalid or local input', async () => {
+    const { catalogImageUrl, digitalOffers } = await import('./catalog-preview.mjs');
+    for (const url of [null, '', 'http://cdn.example.com/logo.png', 'https://127.0.0.1/logo',
+        'https://[::1]/logo', 'https://myhost.local/logo', 'https://x:y@cdn.example.com/logo',
+        'data:image/png;base64,aa', 'javascript:alert(1)']) {
+        assert.equal(catalogImageUrl(url), null);
+    }
+    const image = 'https://cdn.example.com/logo.png';
+    const entry = digitalOffers(new Map([[offer.id, { ...offer, image_url: image }]]),
+        { [offer.id]: { image: '/verified.webp' } })[0];
+    assert.equal(entry.image, image);
+    assert.equal(entry.fallbackImage, '/verified.webp');
 });

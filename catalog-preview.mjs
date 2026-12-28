@@ -81,12 +81,58 @@ export async function renderPreview(client, root = document, getCurrency = () =>
     }
     return render;
 }
+export function catalogImageUrl(value) {
+    if (typeof value !== 'string' || !value.trim()) return null;
+    try {
+        const url = new URL(value.trim());
+        const host = url.hostname.toLowerCase().replace(/\.$/, '');
+        if (url.protocol !== 'https:' || url.username || url.password ||
+            !host.includes('.') || /^\d+(\.\d+){3}$/.test(host) ||
+            /\.(localhost|local|internal|test|invalid|example|onion)$/.test(host)) {
+            return null;
+        }
+        return url.href;
+    } catch {
+        return null;
+    }
+}
+
+function appendCatalogImage(doc, card, offer, image, fallbackImage) {
+    const media = doc.createElement('div');
+    media.className = 'catalog-card-media';
+    const candidates = [...new Set([image, fallbackImage].filter(Boolean))];
+    let index = 0;
+
+    function showNext() {
+        const source = candidates[index++];
+        if (!source) {
+            media.textContent = offer.name;
+            return;
+        }
+        const img = doc.createElement('img');
+        img.alt = '';
+        img.loading = 'lazy';
+        img.referrerPolicy = 'no-referrer';
+        img.addEventListener('error', showNext, { once: true });
+        img.src = source;
+        media.replaceChildren(img);
+    }
+
+    showNext();
+    card.append(media);
+}
+
 export function digitalOffers(offers, metadata = {}) {
     return [...offers.values()]
         .filter(offer => offer.active !== false && offer.deleted !== true && offer.paused !== true)
         .map(offer => {
             const mapping = Object.hasOwn(metadata, offer.id) ? metadata[offer.id] : null;
-            return { offer, image: mapping?.image || null, duration: offer.duration ?? null };
+            return {
+                offer,
+                image: catalogImageUrl(offer.image_url),
+                fallbackImage: mapping?.image || null,
+                duration: offer.duration ?? null
+            };
         });
 }
 
@@ -135,7 +181,7 @@ export function mountDigitalCatalog({ client, root, metadata, currency, onOrder,
             ? (unavailableText[language] || unavailableText.en) : '';
         const fragment = doc.createDocumentFragment();
         let requestedCard;
-        for (const { offer, image, duration } of digitalOffers(offers, metadata)) {
+        for (const { offer, image, fallbackImage, duration } of digitalOffers(offers, metadata)) {
             const card = doc.createElement('article');
             card.className = 'product-card';
             card.dataset.category = categoryFilters.get(
@@ -146,13 +192,7 @@ export function mountDigitalCatalog({ client, root, metadata, currency, onOrder,
             if (activeFilter && activeFilter !== 'all' && activeFilter !== card.dataset.category) {
                 card.style.display = 'none';
             }
-            if (image) {
-                const img = doc.createElement('img');
-                img.src = image;
-                img.alt = '';
-                img.loading = 'lazy';
-                card.append(img);
-            }
+            appendCatalogImage(doc, card, offer, image, fallbackImage);
             const title = doc.createElement('h3');
             title.textContent = offer.name;
             const description = doc.createElement('p');
