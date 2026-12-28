@@ -298,15 +298,16 @@
             display: none !important;
         }
 
+        /* Preserve the existing premium product-card layout with live API data only. */
         .catalog-preview-grid .catalog-card-media {
             display: grid;
             place-items: center;
             width: 100%;
-            aspect-ratio: 16 / 9;
+            aspect-ratio: auto;
             overflow: hidden;
-            border-radius: 8px;
+            border-radius: 0;
             background: var(--preview-surface-strong, #161c26);
-            padding: 8px;
+            padding: 0;
             text-align: center;
             overflow-wrap: anywhere;
         }
@@ -317,6 +318,37 @@
             min-height: 0;
             object-fit: contain;
         }
+
+        #products .catalog-preview-grid .catalog-card-media {
+            padding: 0 !important;
+            border-radius: 0 !important;
+            font-size: 1.25rem;
+            font-weight: 800;
+        }
+        #products .catalog-preview-grid .catalog-card-media img { object-fit: contain; }
+        #products .catalog-preview-grid .catalog-card-media img.catalog-banner-image { object-fit: cover; }
+        #products .catalog-preview-grid .catalog-expanded-description {
+            display: block !important;
+            -webkit-line-clamp: unset !important;
+            line-clamp: unset !important;
+            overflow: visible !important;
+        }
+        #products .catalog-preview-grid .catalog-fixed-duration {
+            display: flex; align-items: center; justify-content: center;
+        }
+        #products .catalog-preview-grid .catalog-variant-list {
+            grid-template-columns: 1fr !important;
+        }
+        #products .catalog-preview-grid .catalog-variant {
+            white-space: normal !important; overflow: visible !important;
+            text-overflow: clip !important; text-align: center; min-height: 44px !important;
+        }
+        #products .catalog-preview-grid .catalog-currency-row { align-self: start; }
+        #products .catalog-preview-grid .catalog-buy-currency { cursor: pointer; }
+        #products .catalog-preview-grid .catalog-details[hidden] { display: none !important; }
+        #products .catalog-status-notice { text-align: center; color: var(--text-secondary, #b6bfcc); margin: 12px 0; }
+        #products .catalog-status-notice:empty { display:none; }
+        #products .catalog-retry { margin-inline: 8px; color: inherit; border: 1px solid currentColor; border-radius: 8px; padding: 4px 12px; background: transparent; cursor: pointer; }
 
         #products .catalog-preview-grid {
             display: grid !important;
@@ -2074,8 +2106,8 @@
     <script src="payment-manager.js?v=5"></script>
     <script src="international-expansion-init.js?v=5"></script>
     <script src="script.js?v=final18" defer></script>
-    <script src="firebase-products-loader.js?v=9-lossless1" defer></script>
-    <script src="order-form.js" defer></script>
+    <script src="firebase-products-loader.js?v=10-live-catalog" defer></script>
+    <script src="order-form.js?v=legacy-layout-20261228" defer></script>
 
     <!-- Top-bar dropdown chips (language / currency) -->
     <script>

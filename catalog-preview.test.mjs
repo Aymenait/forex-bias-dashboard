@@ -158,3 +158,27 @@ test('editorial duration and warranty conditions survive the real catalog shape'
     assert.equal(catalogDescription(offer, 'en'), 'Without warranty');
     assert.equal(catalogDescription({ duration: null, description: 'For 30 days' }, 'en'), '');
 });
+
+test('fixed duration is derived only from explicit current offer metadata/name', async () => {
+  const {displayedDuration} = await import('./catalog-preview.mjs');
+  assert.equal(displayedDuration({name:'Claude API – 10M Tokens | 30-Days'},'en'),'30 days');
+  assert.equal(displayedDuration({name:'Claude API – 10M Tokens'},'en'),'');
+  assert.equal(displayedDuration({name:'Amazon Prime 1M'},'fr'),'1 mois');
+  assert.equal(displayedDuration({name:'Muse AI 1 Billion Tokens'},'en'),'');
+  assert.equal(displayedDuration({name:'Unspecified',duration_days:7},'fr'),'7 jours');
+});
+
+test('actual product families group selectable offers while unknown names stay distinct', async () => {
+ const {groupCatalogOffers}=await import('./catalog-preview.mjs');
+ const a={id:'prime1',name:'Amazon Prime 1M',in_stock:true,price_dzd:330,warranty_days:25};
+ const b={id:'prime2',name:'Amazon Prime Video 1M',in_stock:true,price_dzd:180,warranty_days:0};
+ const c={id:'api',name:'Claude API – 10M Tokens | 30-Days'};
+ const d={id:'api2',name:'Claude API – 2M Tokens | 30-Days'};
+ const e={id:'u',name:'Unknown offer'}, f={id:'u2',name:'Unknown offer'};
+ const groups=groupCatalogOffers(new Map([a,b,c,d,e,f].map(o=>[o.id,o])));
+ assert.equal(groups.length,4);
+ assert.deepEqual(groups[0].entries.map(e=>e.offer.id),['prime1','prime2']);
+ assert.deepEqual(groups[0].entries.map(e=>e.offer.price_dzd),[330,180]);
+ assert.equal(groups[1].title,'Claude API');
+ assert.notEqual(groups[2].key,groups[3].key);
+});
