@@ -238,13 +238,41 @@ export function groupCatalogOffers(offers, metadata = {}) {
     return [...groups.values()];
 }
 
-export function catalogPrices(offer) {
-    const dzd = priceFor(offer, 'DZD');
-    const usdt = priceFor(offer, 'USDT');
+const CURRENCY_KEY = 'catalog-currency';
+const validCurrency = value => value === 'DZD' || value === 'USDT';
+
+export function createCatalogCurrency({storage, fetcher = fetch, onChange = () => {}} = {}) {
+    let saved;
+    try { saved = storage?.getItem(CURRENCY_KEY); } catch {}
+    let manual = validCurrency(saved);
+    let current = manual ? saved : 'DZD';
+    function update(value) {
+        if (current === value) return;
+        current = value;
+        onChange(current);
+    }
+    async function detect() {
+        if (manual) return;
+        try {
+            const response = await fetcher('/api/catalog-currency', {
+                cache: 'no-store', signal: AbortSignal.timeout(1800)
+            });
+            if (!response.ok) return;
+            const {currency} = await response.json();
+            if (!manual && validCurrency(currency)) update(currency);
+        } catch {
+            // Keep DZD when location is unavailable.
+        }
+    }
     return {
-        currency: dzd === null ? 'USDT' : 'DZD',
-        primary: dzd ?? usdt,
-        alternative: dzd === null ? null : usdt
+        get: () => current,
+        select(value) {
+            if (!validCurrency(value)) return;
+            manual = true;
+            try { storage?.setItem(CURRENCY_KEY, value); } catch {}
+            update(value);
+        },
+        detect
     };
 }
 
@@ -253,12 +281,9 @@ function priceText(amount, unit, language) {
 }
 
 const serviceLabels = {
-    fr: {account: 'Compte', tokens: 'Recharge de tokens', other: 'Autres offres', type: 'Type de service', offer: 'Choisir l’offre',
-        alternative: 'Autre devise', orderUsdt: 'Commander en USDT'},
-    en: {account: 'Account', tokens: 'Token top-up', other: 'Other offers', type: 'Service type', offer: 'Choose an offer',
-        alternative: 'Alternative currency', orderUsdt: 'Order in USDT'},
-    ar: {other: 'عروض أخرى', account: 'حساب', tokens: 'شحن الرصيد', type: 'نوع الخدمة', offer: 'اختر العرض',
-        alternative: 'عملة بديلة', orderUsdt: 'اطلب بـ USDT'}
+    fr: {account: 'Compte', tokens: 'Recharge de tokens', other: 'Autres offres', type: 'Type de service', offer: 'Choisir l’offre'},
+    en: {account: 'Account', tokens: 'Token top-up', other: 'Other offers', type: 'Service type', offer: 'Choose an offer'},
+    ar: {other: 'عروض أخرى', account: 'حساب', tokens: 'شحن الرصيد', type: 'نوع الخدمة', offer: 'اختر العرض'}
 };
 
 function serviceTitle(service, copy) {
@@ -266,9 +291,9 @@ function serviceTitle(service, copy) {
     return ['account', 'tokens'].includes(service.id) ? copy[service.id] : service.title;
 }
 
-export function selectCatalogOffer(group, preferredId) {
+export function selectCatalogOffer(group, preferredId, unit = 'DZD') {
     return group.entries.find(({offer}) => offer.id === preferredId) ||
-        group.entries.find(({offer}) => catalogPrices(offer).primary !== null) || group.entries[0];
+        group.entries.find(({offer}) => priceFor(offer, unit) !== null) || group.entries[0];
 }
 
 export function catalogDetails(offer, language = 'fr') {
@@ -294,10 +319,12 @@ const cardLabels = {
     ar: {duration:'مدة العرض', details:'اكتشف المزيد', less:'إغلاق', order:'اطلب الآن', unavailable:'غير متاح', loading:'جاري تحميل العروض الحالية…', error:'الكتالوج غير متاح مؤقتاً. حاول مجدداً.', empty:'لا توجد عروض متاحة.'}
 };
 // Keep variants compact; distinguish duplicate display names without hiding commercial differences.
-export function variantChoiceLabel(offer, group, language, unit) {
+export function variantChoiceLabel(offer, group, language) {
     const sameName = group.entries.filter(({offer: candidate}) =>
         String(candidate.name).trim().toLowerCase() === String(offer.name).trim().toLowerCase());
-    return sameName.length > 1 ? variantLabel(offer, language, unit) : String(offer.name);
+    if (sameName.length < 2) return String(offer.name);
+    const suffix = variantLabel(offer, language);
+    return suffix + ' · #' + (sameName.findIndex(entry => entry.offer.id === offer.id) + 1);
 }
 
 function openDetails(doc, offer, group, language, unit, source) {
@@ -323,7 +350,7 @@ function openDetails(doc, offer, group, language, unit, source) {
     dialog.append(close); doc.body.append(dialog); dialog.showModal(); close.focus();
 }
 
-function renderedCard(doc, offer, image, fallbackImage, language, onOrder, group, onVariant) {
+function renderedCard(doc, offer, image, fallbackImage, language, unit, onOrder, group, onVariant) {
     const copy = cardLabels[language] || cardLabels.en;
     const card = doc.createElement('article');
     card.className = 'product-card catalog-live-card';
@@ -338,22 +365,10 @@ function renderedCard(doc, offer, image, fallbackImage, language, onOrder, group
     description.lang = language; description.dir = language === 'ar' ? 'rtl' : 'ltr';
     description.textContent = catalogDescription(offer, language);
     const labels = serviceLabels[language] || serviceLabels.en;
-    const {primary: price, currency: unit, alternative} = catalogPrices(offer);
-    const priceBlock = doc.createElement('div');
-    priceBlock.className = 'catalog-pricing';
+    const price = priceFor(offer, unit);
     const priceLabel = doc.createElement('div');
     priceLabel.className = 'price-tag';
     priceLabel.textContent = priceText(price, unit, language);
-    priceBlock.append(priceLabel);
-    if (alternative !== null) {
-        const secondary = doc.createElement('p');
-        secondary.className = 'catalog-alternative-price';
-        secondary.append(labels.alternative + ' · ');
-        const amount = doc.createElement('bdi');
-        amount.textContent = priceText(alternative, 'USDT', language);
-        secondary.append(amount);
-        priceBlock.append(secondary);
-    }
 
     const service = group.services.find(branch => branch.entries.some(entry => entry.offer.id === offer.id));
     const entries = service?.entries || group.entries;
@@ -384,7 +399,7 @@ function renderedCard(doc, offer, image, fallbackImage, language, onOrder, group
         if (group.services.length > 1) {
             choices(labels.type, group.services.map(branch => ({
                 id: branch.id, text: serviceTitle(branch, labels), active: branch === service,
-                target: selectCatalogOffer(branch).offer.id
+                target: selectCatalogOffer(branch, null, unit).offer.id
             })), 'service');
         } else {
             const caption = doc.createElement('p');
@@ -396,8 +411,8 @@ function renderedCard(doc, offer, image, fallbackImage, language, onOrder, group
     if (entries.length > 1 || service) {
         choices(labels.offer, entries.map(({offer: variant}) => ({
             id: variant.id, target: variant.id, active: variant.id === offer.id,
-            text: variantChoiceLabel(variant, {entries}, language, catalogPrices(variant).currency) +
-                (catalogPrices(variant).primary === null ? ' · ' + copy.unavailable : '')
+            text: variantChoiceLabel(variant, {entries}, language) +
+                (priceFor(variant, unit) === null ? ' · ' + copy.unavailable : '')
         })), 'offer');
     } else if (duration) {
         const caption = doc.createElement('p');
@@ -414,19 +429,11 @@ function renderedCard(doc, offer, image, fallbackImage, language, onOrder, group
     const button = doc.createElement('button'); button.type = 'button'; button.className = 'order-btn';
     button.disabled = price === null; button.textContent = price === null ? copy.unavailable : copy.order;
     button.addEventListener('click', () => onOrder(offer, unit, price));
-    card.append(title, description, priceBlock, durationBox, detail, button);
-    if (alternative !== null) {
-        const secondary = doc.createElement('button');
-        secondary.type = 'button';
-        secondary.className = 'catalog-order-alternative';
-        secondary.textContent = labels.orderUsdt;
-        secondary.addEventListener('click', () => onOrder(offer, 'USDT', alternative));
-        card.append(secondary);
-    }
+    card.append(title, description, priceLabel, durationBox, detail, button);
     return card;
 }
 
-export function mountDigitalCatalog({ client, root, metadata, onOrder, onSnapshot = () => {} }) {
+export function mountDigitalCatalog({ client, root, metadata, currency, onOrder, onSnapshot = () => {} }) {
     const grid = root.querySelector('#products .product-grid:not(.catalog-preview-grid)');
     if (!grid) return;
     const doc = grid.ownerDocument;
@@ -453,7 +460,8 @@ export function mountDigitalCatalog({ client, root, metadata, onOrder, onSnapsho
 
     function paint(focusChoice) {
         const language = doc.documentElement.lang || 'en';
-        const key = JSON.stringify([language, phase, [...selectedVariants], [...offers]]);
+        const unit = currency();
+        const key = JSON.stringify([language, unit, phase, [...selectedVariants], [...offers]]);
         if (key === renderedKey) return;
         renderedKey = key;
         const unavailableText = {
@@ -467,10 +475,10 @@ export function mountDigitalCatalog({ client, root, metadata, onOrder, onSnapsho
         const fragment = doc.createDocumentFragment();
         let requestedCard, nextFocus;
         for (const group of groupCatalogOffers(offers, metadata)) {
-            const chosen = selectCatalogOffer(group, selectedVariants.get(group.key) || (!focused && requested));
+            const chosen = selectCatalogOffer(group, selectedVariants.get(group.key) || (!focused && requested), unit);
             const {offer, image, fallbackImage} = chosen;
             if (!selectedVariants.has(group.key) && offer.id === requested) selectedVariants.set(group.key, offer.id);
-            const card = renderedCard(doc, offer, image, fallbackImage, language, onOrder, group, (key, id, choice) => {
+            const card = renderedCard(doc, offer, image, fallbackImage, language, unit, onOrder, group, (key, id, choice) => {
                 selectedVariants.set(key, id);
                 paint({key, choice});
             });
@@ -517,5 +525,5 @@ export function mountDigitalCatalog({ client, root, metadata, onOrder, onSnapsho
         attributes: true, attributeFilter: ['lang']
     });
     doc.addEventListener('click', () => setTimeout(paint, 0));
-    doc.addEventListener('change', paint);
+    doc.addEventListener('catalog-currency-change', paint);
 }

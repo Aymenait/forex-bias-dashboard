@@ -204,10 +204,10 @@ test('variant labels are compact but duplicate names remain distinguishable',asy
  const group={entries:[{offer:a},{offer:b}]};
  assert.equal(variantChoiceLabel(a,group,'fr','DZD'),'Prime Video A');
  b.name=a.name;
- assert.match(variantChoiceLabel(a,group,'fr','DZD'),/180 DZD/);
+ assert.match(variantChoiceLabel(a,group,'fr','DZD'),/#1$/);
 });
 test('hierarchical fixture preserves service, selected offer, and legacy fallback', async () => {
-    const {groupCatalogOffers, selectCatalogOffer, catalogPrices, catalogDetails} =
+    const {groupCatalogOffers, selectCatalogOffer, priceFor, catalogDetails} =
         await import('./catalog-preview.mjs');
     const site_parent = {id: 'muse-ai', title: 'Muse AI'};
     const tokens = {id: 'tokens', title: 'Tokens'};
@@ -231,17 +231,17 @@ test('hierarchical fixture preserves service, selected offer, and legacy fallbac
     assert.equal(chosen.offer.id, 'large');
     assert.equal(chosen.image, 'https://cdn.example.com/tokens.png');
     assert.equal(catalogDetails(chosen.offer, 'ar'), 'شحن الرصيد');
-    assert.deepEqual(catalogPrices(chosen.offer), {currency: 'DZD', primary: '900', alternative: '4.20'});
-    assert.deepEqual(catalogPrices(selectCatalogOffer(parent, 'account').offer),
-        {currency: 'USDT', primary: '3.00', alternative: null});
-    assert.equal(catalogPrices(selectCatalogOffer(parent, 'small').offer).primary, null);
+    assert.equal(priceFor(chosen.offer, 'DZD'), '900');
+    assert.equal(priceFor(selectCatalogOffer(parent, 'account', 'USDT').offer, 'USDT'), '3.00');
+    assert.equal(priceFor(selectCatalogOffer(parent, 'account').offer, 'DZD'), null);
+    assert.equal(priceFor(selectCatalogOffer(parent, 'small').offer, 'DZD'), null);
     assert.equal(legacy.key, 'family:old');
     assert.deepEqual(legacy.services, []);
 });
 
 
 test('mixed manual parent keeps untyped offers on the same card', async () => {
-    const {groupCatalogOffers, selectCatalogOffer, catalogPrices} = await import('./catalog-preview.mjs');
+    const {groupCatalogOffers, selectCatalogOffer, priceFor} = await import('./catalog-preview.mjs');
     const site_parent = {id: 'manual', title: 'Manual'};
     const site_family = {id: 'manual-family', title: 'Old group'};
     const offers = [
@@ -255,7 +255,36 @@ test('mixed manual parent keeps untyped offers on the same card', async () => {
     assert.deepEqual(mixed.services.map(service => service.id), ['account', ':other']);
     const chosen = selectCatalogOffer(mixed.services[1]).offer;
     assert.equal(chosen.id, 'untyped');
-    assert.equal(catalogPrices(chosen).primary, '470');
+    assert.equal(priceFor(chosen, 'DZD'), '470');
     assert.equal(plain.key, 'parent:plain');
     assert.deepEqual(plain.services, []);
+});
+
+
+test('geo defaults, storage precedence and delayed geo cannot override a manual choice', async () => {
+    const {createCatalogCurrency} = await import('./catalog-preview.mjs');
+    const values = new Map(), changes = [];
+    const storage = {getItem: key => values.get(key), setItem: (key, value) => values.set(key, value)};
+    let resolve;
+    const foreign = createCatalogCurrency({storage, onChange: value => changes.push(value),
+        fetcher: url => {
+            assert.equal(url, '/api/catalog-currency');
+            return new Promise(done => { resolve = done; });
+        }});
+    const request = foreign.detect();
+    foreign.select('DZD');
+    resolve({ok: true, json: async () => ({currency: 'USDT'})});
+    await request;
+    assert.equal(foreign.get(), 'DZD');
+    assert.deepEqual(changes, []);
+    const saved = createCatalogCurrency({storage, fetcher: () => assert.fail('manual choice wins')});
+    await saved.detect();
+    assert.equal(saved.get(), 'DZD');
+    const newVisitor = createCatalogCurrency({fetcher: async () =>
+        ({ok: true, json: async () => ({currency: 'USDT'})})});
+    await newVisitor.detect();
+    assert.equal(newVisitor.get(), 'USDT');
+    const fallback = createCatalogCurrency({fetcher: async () => { throw Error('network'); }});
+    await fallback.detect();
+    assert.equal(fallback.get(), 'DZD');
 });

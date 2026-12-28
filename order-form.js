@@ -545,27 +545,58 @@
     };
 
     const catalogPreview = window.MarketCatalogPreviewConfig
-        ? import('./catalog-preview.mjs?v=hierarchical-offers').then(module => {
+        ? import('./catalog-preview.mjs?v=single-currency').then(module => {
             const config = window.MarketCatalogPreviewConfig;
             const client = module.createPreview(config);
             const currencyPicker = document.getElementById('catalog-currency');
-            const catalogCurrency = () => currencyPicker?.value || 'DZD';
-            if (currencyPicker) currencyPicker.parentElement.hidden = false;
+            let storage;
+            try { storage = window.localStorage; } catch {}
+            const currency = module.createCatalogCurrency({
+                storage,
+                onChange(value) {
+                    if (currencyPicker) currencyPicker.value = value;
+                    document.dispatchEvent(new Event('catalog-currency-change'));
+                }
+            });
+            const catalogCurrency = currency.get;
+            if (currencyPicker) {
+                currencyPicker.value = currency.get();
+                currencyPicker.parentElement.hidden = false;
+                currencyPicker.addEventListener('change', () => currency.select(currencyPicker.value));
+            }
+            const updateCurrencyLabel = () => {
+                const labels = {fr: 'Devise', ar: 'العملة', en: 'Currency'};
+                const label = currencyPicker?.parentElement.querySelector('span');
+                if (label) label.textContent = labels[document.documentElement.lang] || labels.en;
+            };
+            updateCurrencyLabel();
+            const regionReady = currency.detect();
             const hero = module.renderPreview(client, document, catalogCurrency, false);
             hero.then(render => {
-                const observer = new MutationObserver(render);
+                const observer = new MutationObserver(records => {
+                    if (records.some(record => record.type === 'attributes' && record.attributeName === 'lang')) {
+                        updateCurrencyLabel();
+                    }
+                    render();
+                });
                 observer.observe(document.documentElement, {
                     subtree: true, childList: true, attributes: true,
                     attributeFilter: ['lang', 'data-catalog-offer', 'data-catalog-currency']
                 });
                 document.addEventListener('click', () => setTimeout(render, 0));
-                document.addEventListener('change', render);
+                document.addEventListener('catalog-currency-change', render);
                 render();
             });
             module.mountDigitalCatalog({
-                client,
+                client: {
+                    async list() {
+                        const [offers] = await Promise.all([client.list(), regionReady]);
+                        return offers;
+                    }
+                },
                 root: document,
                 metadata: window.MarketCatalogPreviewConfig.metadata || {},
+                currency: catalogCurrency,
                 onSnapshot: offers => hero.then(render => render(offers)),
                 onOrder(offer, currency, price) {
                     previewOfferId = offer.id;
