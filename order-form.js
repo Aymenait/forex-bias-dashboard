@@ -545,7 +545,7 @@
     };
 
     const catalogPreview = window.MarketCatalogPreviewConfig
-        ? import('./catalog-preview.mjs?v=legacy-layout-20261228').then(module => {
+        ? import('./catalog-preview.mjs?v=hierarchical-offers').then(module => {
             const config = window.MarketCatalogPreviewConfig;
             const client = module.createPreview(config);
             const currencyPicker = document.getElementById('catalog-currency');
@@ -566,7 +566,6 @@
                 client,
                 root: document,
                 metadata: window.MarketCatalogPreviewConfig.metadata || {},
-                currency: catalogCurrency,
                 onSnapshot: offers => hero.then(render => render(offers)),
                 onOrder(offer, currency, price) {
                     previewOfferId = offer.id;

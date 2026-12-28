@@ -206,3 +206,35 @@ test('variant labels are compact but duplicate names remain distinguishable',asy
  b.name=a.name;
  assert.match(variantChoiceLabel(a,group,'fr','DZD'),/180 DZD/);
 });
+test('hierarchical fixture preserves service, selected offer, and legacy fallback', async () => {
+    const {groupCatalogOffers, selectCatalogOffer, catalogPrices, catalogDetails} =
+        await import('./catalog-preview.mjs');
+    const site_parent = {id: 'muse-ai', title: 'Muse AI'};
+    const tokens = {id: 'tokens', title: 'Tokens'};
+    const account = {id: 'account', title: 'Account'};
+    const products = [
+        {id: 'small', name: '1B', site_parent, site_subgroup: tokens, in_stock: false},
+        {id: 'large', name: '2B', site_parent, site_subgroup: tokens, in_stock: true,
+            price_dzd: 900, price_usdt: '4.20', image_url: 'https://cdn.example.com/tokens.png',
+            website_details: {ar: 'شحن الرصيد'}},
+        {id: 'account', name: 'Shared account', site_parent, site_subgroup: account,
+            in_stock: true, price_usdt: '3.00', image_url: 'https://cdn.example.com/account.png'},
+        {id: 'legacy', name: 'Old plan', site_parent, site_subgroup: {id: 'invalid id', title: 'Bad'},
+            site_family: {id: 'old', title: 'Old family'}}
+    ];
+    const [parent, legacy] = groupCatalogOffers(new Map(products.map(p => [p.id, p])));
+    assert.equal(parent.title, 'Muse AI');
+    assert.deepEqual(parent.services.map(branch => branch.id), ['tokens', 'account']);
+    assert.deepEqual(parent.services.map(branch => branch.entries.map(entry => entry.offer.id)),
+        [['small', 'large'], ['account']]);
+    const chosen = selectCatalogOffer(parent.services[0]);
+    assert.equal(chosen.offer.id, 'large');
+    assert.equal(chosen.image, 'https://cdn.example.com/tokens.png');
+    assert.equal(catalogDetails(chosen.offer, 'ar'), 'شحن الرصيد');
+    assert.deepEqual(catalogPrices(chosen.offer), {currency: 'DZD', primary: '900', alternative: '4.20'});
+    assert.deepEqual(catalogPrices(selectCatalogOffer(parent, 'account').offer),
+        {currency: 'USDT', primary: '3.00', alternative: null});
+    assert.equal(catalogPrices(selectCatalogOffer(parent, 'small').offer).primary, null);
+    assert.equal(legacy.key, 'family:old');
+    assert.deepEqual(legacy.services, []);
+});

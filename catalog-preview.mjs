@@ -199,19 +199,69 @@ export function displayedDuration(offer, language = 'fr') {
     return n + (language === 'en' ? (n === 1 ? ' month' : ' months') : ' mois');
 }
 
-// The bot admin defines families. Never infer a group from user-visible names.
+function catalogGroup(value) {
+    if (typeof value?.id !== 'string' || !/^[a-z0-9][a-z0-9_-]{0,63}$/.test(value.id) ||
+        typeof value.title !== 'string' || /[<>]/.test(value.title)) return null;
+    const title = value.title.trim();
+    return title && title.length <= 100 ? {id: value.id, title} : null;
+}
+
+// A parent is used only when the offer also declares its service subgroup.
 export function groupCatalogOffers(offers, metadata = {}) {
     const groups = new Map();
     for (const entry of digitalOffers(offers, metadata)) {
         const {offer} = entry;
-        const family = offer.site_family;
-        const id = typeof family?.id === 'string' && /^[a-z0-9][a-z0-9_-]{0,63}$/.test(family.id) ? family.id : '';
-        const title = typeof family?.title === 'string' && family.title.trim().length <= 100 && !/[<>]/.test(family.title) ? family.title.trim() : '';
-        const key = id && title ? 'family:' + id : 'offer:' + offer.id;
-        if (!groups.has(key)) groups.set(key, {key, title: id && title ? title : offer.name, entries: []});
-        groups.get(key).entries.push(entry);
+        const parent = catalogGroup(offer.site_parent);
+        const service = parent && catalogGroup(offer.site_subgroup);
+        const family = catalogGroup(offer.site_family);
+        const key = service ? 'parent:' + parent.id : family ? 'family:' + family.id : 'offer:' + offer.id;
+        if (!groups.has(key)) groups.set(key, {
+            key, title: (service ? parent.title : family?.title) || offer.name, entries: [], services: []
+        });
+        const group = groups.get(key);
+        group.entries.push(entry);
+        if (service) {
+            let branch = group.services.find(item => item.id === service.id);
+            if (!branch) {
+                branch = {...service, entries: []};
+                group.services.push(branch);
+            }
+            branch.entries.push(entry);
+        }
     }
     return [...groups.values()];
+}
+
+export function catalogPrices(offer) {
+    const dzd = priceFor(offer, 'DZD');
+    const usdt = priceFor(offer, 'USDT');
+    return {
+        currency: dzd === null ? 'USDT' : 'DZD',
+        primary: dzd ?? usdt,
+        alternative: dzd === null ? null : usdt
+    };
+}
+
+function priceText(amount, unit, language) {
+    return amount === null ? '—' : amount + ' ' + (unit === 'DZD' ? (language === 'ar' ? 'دج' : 'DA') : unit);
+}
+
+const serviceLabels = {
+    fr: {account: 'Compte', tokens: 'Recharge de tokens', type: 'Type de service', offer: 'Choisir l’offre',
+        alternative: 'Autre devise', orderUsdt: 'Commander en USDT'},
+    en: {account: 'Account', tokens: 'Token top-up', type: 'Service type', offer: 'Choose an offer',
+        alternative: 'Alternative currency', orderUsdt: 'Order in USDT'},
+    ar: {account: 'حساب', tokens: 'شحن الرصيد', type: 'نوع الخدمة', offer: 'اختر العرض',
+        alternative: 'عملة بديلة', orderUsdt: 'اطلب بـ USDT'}
+};
+
+function serviceTitle(service, copy) {
+    return ['account', 'tokens'].includes(service.id) ? copy[service.id] : service.title;
+}
+
+export function selectCatalogOffer(group, preferredId) {
+    return group.entries.find(({offer}) => offer.id === preferredId) ||
+        group.entries.find(({offer}) => catalogPrices(offer).primary !== null) || group.entries[0];
 }
 
 export function catalogDetails(offer, language = 'fr') {
@@ -266,58 +316,89 @@ function openDetails(doc, offer, group, language, unit, source) {
     dialog.append(close); doc.body.append(dialog); dialog.showModal(); close.focus();
 }
 
-function renderedCard(doc, offer, image, fallbackImage, language, unit, onOrder, group, onVariant) {
+function renderedCard(doc, offer, image, fallbackImage, language, onOrder, group, onVariant) {
     const copy = cardLabels[language] || cardLabels.en;
     const card = doc.createElement('article');
     card.className = 'product-card catalog-live-card';
     card.dataset.category = categoryFilters.get(String(offer.category || '').trim().toLowerCase()) || (offer.id === 'ahoALYPuV0' ? 'courses' : '');
     card.dataset.catalogLiveOffer = offer.id;
+    card.lang = language; card.dir = language === 'ar' ? 'rtl' : 'ltr';
     appendCatalogImage(doc, card, offer, image, fallbackImage, group.title);
     const title = doc.createElement('h3');
-    title.textContent = group.entries.length > 1 ? group.title : offer.name;
+    title.textContent = group.services.length || group.entries.length > 1 ? group.title : offer.name;
     const description = doc.createElement('p');
     description.className = 'description';
     description.lang = language; description.dir = language === 'ar' ? 'rtl' : 'ltr';
     description.textContent = catalogDescription(offer, language);
-    const price = priceFor(offer, unit);
+    const labels = serviceLabels[language] || serviceLabels.en;
+    const {primary: price, currency: unit, alternative} = catalogPrices(offer);
+    const priceBlock = doc.createElement('div');
+    priceBlock.className = 'catalog-pricing';
     const priceLabel = doc.createElement('div');
     priceLabel.className = 'price-tag';
-    priceLabel.textContent = price === null ? '—' : price + ' ' + unit;
+    priceLabel.textContent = priceText(price, unit, language);
+    priceBlock.append(priceLabel);
+    if (alternative !== null) {
+        const secondary = doc.createElement('p');
+        secondary.className = 'catalog-alternative-price';
+        secondary.append(labels.alternative + ' · ');
+        const amount = doc.createElement('bdi');
+        amount.textContent = priceText(alternative, 'USDT', language);
+        secondary.append(amount);
+        priceBlock.append(secondary);
+    }
+
+    const service = group.services.find(branch => branch.entries.some(entry => entry.offer.id === offer.id));
+    const entries = service?.entries || group.entries;
     const durationBox = doc.createElement('div');
-    const duration = displayedDuration(offer, language);
     durationBox.className = 'product-duration-selector';
-    if (group.entries.length > 1) {
+    function choices(label, options, kind) {
         const caption = doc.createElement('p');
-        caption.textContent = language === 'fr' ? 'Choisir l’offre' : language === 'ar' ? 'اختر العرض' : 'Choose an offer';
+        caption.textContent = label;
         const holder = doc.createElement('div');
         holder.className = 'catalog-variant-list';
-        for (const {offer: variant} of group.entries) {
-            const option = doc.createElement('button'); option.type = 'button';
-            option.className = 'product-duration-btn catalog-variant' + (variant.id === offer.id ? ' active' : '');
-            option.textContent = variantChoiceLabel(variant, group, language, unit);
-            if (!variant.in_stock) option.textContent += ' · ' + copy.unavailable;
-            option.setAttribute('aria-pressed', String(variant.id === offer.id));
-            option.addEventListener('click', () => onVariant(group.key, variant.id));
+        holder.setAttribute('role', 'group');
+        holder.setAttribute('aria-label', label);
+        for (const {id, text, active, target} of options) {
+            const option = doc.createElement('button');
+            option.type = 'button';
+            option.className = 'product-duration-btn catalog-variant' + (active ? ' active' : '');
+            option.textContent = text;
+            option.dataset.catalogChoice = kind + ':' + id;
+            option.setAttribute('aria-pressed', String(active));
+            option.addEventListener('click', () => {
+                if (!active) onVariant(group.key, target, option.dataset.catalogChoice);
+            });
             holder.append(option);
         }
         durationBox.append(caption, holder);
-    } else if (duration) {
-        const caption = doc.createElement('p'); caption.textContent = copy.duration;
-        const holder = doc.createElement('div');
-        const pill = doc.createElement('span'); pill.className = 'product-duration-btn active catalog-fixed-duration'; pill.textContent = duration;
-        holder.append(pill); durationBox.append(caption, holder);
     }
-    const currencyRow = doc.createElement('div');
-    currencyRow.className = 'payment-methods-row catalog-currency-row';
-    for (const currency of ['DZD','USDT'].filter(value => value !== unit)) {
-        const amount = priceFor(offer, currency);
-        if (amount === null) continue;
-        const option = doc.createElement('button'); option.type = 'button';
-        option.className = 'payment-btn-compact catalog-buy-currency';
-        option.textContent = amount + ' ' + currency;
-        option.setAttribute('aria-label', copy.order + ' ' + offer.name + ' — ' + amount + ' ' + currency);
-        option.addEventListener('click', () => onOrder(offer, currency, amount));
-        currencyRow.append(option);
+    if (service) {
+        if (group.services.length > 1) {
+            choices(labels.type, group.services.map(branch => ({
+                id: branch.id, text: serviceTitle(branch, labels), active: branch === service,
+                target: selectCatalogOffer(branch).offer.id
+            })), 'service');
+        } else {
+            const caption = doc.createElement('p');
+            caption.textContent = labels.type + ' · ' + serviceTitle(service, labels);
+            durationBox.append(caption);
+        }
+    }
+    const duration = displayedDuration(offer, language);
+    if (entries.length > 1 || service) {
+        choices(labels.offer, entries.map(({offer: variant}) => ({
+            id: variant.id, target: variant.id, active: variant.id === offer.id,
+            text: variantChoiceLabel(variant, {entries}, language, catalogPrices(variant).currency) +
+                (catalogPrices(variant).primary === null ? ' · ' + copy.unavailable : '')
+        })), 'offer');
+    } else if (duration) {
+        const caption = doc.createElement('p');
+        caption.textContent = copy.duration;
+        const pill = doc.createElement('span');
+        pill.className = 'product-duration-btn active catalog-fixed-duration';
+        pill.textContent = duration;
+        durationBox.append(caption, pill);
     }
     const detail = doc.createElement('button'); detail.type = 'button'; detail.className = 'discover-btn catalog-details';
     detail.textContent = copy.details; detail.setAttribute('aria-haspopup','dialog');
@@ -326,13 +407,19 @@ function renderedCard(doc, offer, image, fallbackImage, language, unit, onOrder,
     const button = doc.createElement('button'); button.type = 'button'; button.className = 'order-btn';
     button.disabled = price === null; button.textContent = price === null ? copy.unavailable : copy.order;
     button.addEventListener('click', () => onOrder(offer, unit, price));
-    card.append(title, description, priceLabel, durationBox);
-    if(currencyRow.childElementCount) card.append(currencyRow);
-    card.append(detail, button);
+    card.append(title, description, priceBlock, durationBox, detail, button);
+    if (alternative !== null) {
+        const secondary = doc.createElement('button');
+        secondary.type = 'button';
+        secondary.className = 'catalog-order-alternative';
+        secondary.textContent = labels.orderUsdt;
+        secondary.addEventListener('click', () => onOrder(offer, 'USDT', alternative));
+        card.append(secondary);
+    }
     return card;
 }
 
-export function mountDigitalCatalog({ client, root, metadata, currency, onOrder, onSnapshot = () => {} }) {
+export function mountDigitalCatalog({ client, root, metadata, onOrder, onSnapshot = () => {} }) {
     const grid = root.querySelector('#products .product-grid:not(.catalog-preview-grid)');
     if (!grid) return;
     const doc = grid.ownerDocument;
@@ -357,10 +444,9 @@ export function mountDigitalCatalog({ client, root, metadata, currency, onOrder,
 
     notice.className = 'catalog-status-notice';
 
-    function paint() {
+    function paint(focusChoice) {
         const language = doc.documentElement.lang || 'en';
-        const unit = currency();
-        const key = JSON.stringify([language, unit, phase, [...selectedVariants], [...offers]]);
+        const key = JSON.stringify([language, phase, [...selectedVariants], [...offers]]);
         if (key === renderedKey) return;
         renderedKey = key;
         const unavailableText = {
@@ -372,17 +458,19 @@ export function mountDigitalCatalog({ client, root, metadata, currency, onOrder,
         notice.textContent = phase === 'loading' ? copy.loading : phase === 'error' ? copy.error : !offers.size ? copy.empty : unavailable || (requested && !offers.has(requested)) ? (unavailableText[language] || unavailableText.en) : '';
         if (phase === 'error') { const retry = doc.createElement('button'); retry.type='button'; retry.className='catalog-retry'; retry.textContent='↻'; retry.setAttribute('aria-label',copy.error); retry.addEventListener('click',refresh); notice.append(retry); }
         const fragment = doc.createDocumentFragment();
-        let requestedCard;
+        let requestedCard, nextFocus;
         for (const group of groupCatalogOffers(offers, metadata)) {
-            const chosen = group.entries.find(({offer}) => offer.id === selectedVariants.get(group.key))
-                || (!focused && group.entries.find(({offer}) => offer.id === requested))
-                || group.entries.find(({offer}) => priceFor(offer, unit) !== null)
-                || group.entries[0];
+            const chosen = selectCatalogOffer(group, selectedVariants.get(group.key) || (!focused && requested));
             const {offer, image, fallbackImage} = chosen;
             if (!selectedVariants.has(group.key) && offer.id === requested) selectedVariants.set(group.key, offer.id);
-            const card = renderedCard(doc, offer, image, fallbackImage, language, unit, onOrder, group, (key, id) => {
-                selectedVariants.set(key,id); paint();
+            const card = renderedCard(doc, offer, image, fallbackImage, language, onOrder, group, (key, id, choice) => {
+                selectedVariants.set(key, id);
+                paint({key, choice});
             });
+            if (focusChoice?.key === group.key) {
+                nextFocus = [...card.querySelectorAll('[data-catalog-choice]')].find(
+                    node => node.dataset.catalogChoice === focusChoice.choice);
+            }
             if (group.entries.some(({offer: candidate}) => candidate.id === requested)) requestedCard = card;
             const activeFilter = root.querySelector('#products [data-filter].active')?.dataset.filter;
             if (activeFilter && activeFilter !== 'all' && activeFilter !== card.dataset.category) {
@@ -392,6 +480,7 @@ export function mountDigitalCatalog({ client, root, metadata, currency, onOrder,
             fragment.append(card);
         }
         preview.replaceChildren(fragment);
+        nextFocus?.focus({preventScroll: true});
         if (!focused && requestedCard) {
             focused = true;
             requestedCard.tabIndex = -1;

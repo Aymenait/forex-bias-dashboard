@@ -361,6 +361,18 @@
         #products .catalog-preview-grid .catalog-media-placeholder::after { display:none !important; }
         .catalog-media-title { position:relative; z-index:1; max-width:90%; font-weight:750; font-size:1.1rem; line-height:1.3; padding:10px; }
         #products .catalog-preview-grid .catalog-live-card { min-width:0; }
+        #products .catalog-pricing { text-align:center; }
+        #products .catalog-alternative-price {
+            margin:2px 12px 8px; color:var(--text-secondary,#b6bfcc); font-size:.82rem;
+        }
+        #products .catalog-order-alternative {
+            align-self:center; border:0; background:none; color:inherit;
+            min-height:44px; padding:6px 12px; text-decoration:underline; cursor:pointer;
+        }
+        #products .catalog-variant-list { display:flex; flex-wrap:wrap; gap:6px; }
+        #products .catalog-variant-list button {
+            min-height:44px; min-width:0; max-width:100%; white-space:normal; overflow-wrap:anywhere;
+        }
         #products .catalog-preview-grid .catalog-details:not([hidden]) {
             box-sizing:border-box !important; width:calc(100% - 28px) !important;
             max-width:calc(100% - 28px) !important; margin-inline:14px !important;
@@ -1927,7 +1939,7 @@
     <script src="international-expansion-init.js?v=5" defer></script>
     <script src="script.js?v=perf-20261228" defer></script>
     <script src="firebase-products-loader.js?v=11-live-catalog" defer></script>
-    <script src="order-form.js?v=legacy-layout-20261228" defer></script>
+    <script src="order-form.js?v=hierarchical-offers" defer></script>
 
     <!-- Top-bar dropdown chips (language / currency) -->
     <script>
