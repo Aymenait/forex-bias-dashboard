@@ -288,3 +288,14 @@ test('geo defaults, storage precedence and delayed geo cannot override a manual 
     await fallback.detect();
     assert.equal(fallback.get(), 'DZD');
 });
+
+test('homepage mounts one currency control inside the shared desktop/mobile navigation', async () => {
+    const {readFileSync} = await import('node:fs');
+    const html = readFileSync(new URL('./index.html', import.meta.url), 'utf8');
+    const order = readFileSync(new URL('./order-form.js', import.meta.url), 'utf8');
+    assert.equal([...html.matchAll(/id="catalog-currency"/g)].length, 1);
+    assert.match(html, /id="nav-actions"[\s\S]*?<select id="catalog-currency"[^>]*>\s*<option value="DZD">[^<]+<\/option>\s*<option value="USDT">USDT<\/option>/);
+    assert.doesNotMatch(html, /<script[^>]+src="currency-manager\.js/);
+    assert.match(order, /fr: 'Devise', ar: 'العملة', en: 'Currency'/);
+    assert.match(order, /currencyPicker\.addEventListener\('change', .*currency\.select/);
+});

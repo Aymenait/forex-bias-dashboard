@@ -566,8 +566,7 @@
             }
             const updateCurrencyLabel = () => {
                 const labels = {fr: 'Devise', ar: 'العملة', en: 'Currency'};
-                const label = currencyPicker?.parentElement.querySelector('span');
-                if (label) label.textContent = labels[document.documentElement.lang] || labels.en;
+                currencyPicker?.setAttribute('aria-label', labels[document.documentElement.lang] || labels.en);
             };
             updateCurrencyLabel();
             const regionReady = currency.detect();

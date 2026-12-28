@@ -361,10 +361,8 @@
         #products .catalog-preview-grid .catalog-media-placeholder::after { display:none !important; }
         .catalog-media-title { position:relative; z-index:1; max-width:90%; font-weight:750; font-size:1.1rem; line-height:1.3; padding:10px; }
         #products .catalog-preview-grid .catalog-live-card { min-width:0; }
-        #products .catalog-currency-picker:not([hidden]) {
-            display:flex; width:fit-content; align-items:center; gap:8px; margin:0 0 14px;
-        }
-        #catalog-currency { min-height:44px; padding:6px 10px; }
+        #catalog-currency { min-height:44px; padding-inline:10px; color:inherit; }
+        #catalog-currency option { color:#f6f2e8; background:#141923; }
         #products .catalog-variant-list { display:flex; flex-wrap:wrap; gap:6px; }
         #products .catalog-variant-list button {
             min-height:44px; min-width:0; max-width:100%; white-space:normal; overflow-wrap:anywhere;
@@ -595,21 +593,11 @@
                         <button class="lang-btn" data-lang="fr">Français</button>
                     </div>
                 </div>
-                <div class="currency-selector nav-dd">
-                    <button type="button" class="nav-dd-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="Currency">
-                        <span class="nav-dd-label" data-dd-label>DZD</span>
-                        <svg class="nav-dd-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
-                    </button>
-                    <div class="nav-dd-menu" role="listbox">
-                    <button class="currency-btn active" data-currency="DZD">
-                        <span class="currency-flag" style="font-size: 0.85rem; font-weight: 800; background: rgba(0,100,0,0.2); padding: 2px 5px; border-radius: 4px; color: #4ade80;">DZ</span>
-                        <span class="currency-code">DZD</span>
-                    </button>
-                    <button class="currency-btn" data-currency="USD">
-                        <span class="currency-flag" style="font-size: 0.85rem; font-weight: 800; background: rgba(59,130,246,0.2); padding: 2px 5px; border-radius: 4px; color: #60a5fa;">US</span>
-                        <span class="currency-code">USD</span>
-                    </button>
-                    </div>
+                <div class="catalog-nav-currency" hidden>
+                    <select id="catalog-currency" class="nav-dd-trigger" aria-label="العملة">
+                        <option value="DZD">DA (DZD)</option>
+                        <option value="USDT">USDT</option>
+                    </select>
                 </div>
                 <div class="nav-buttons-row">
                     <a href="#products" class="btn ghost" data-i18n="nav.products">Ù…Ù†ØªØ¬Ø§ØªÙ†Ø§</a>
@@ -885,7 +873,6 @@
                         </article>
                     </div>
                 </section>
-                <label class="catalog-currency-picker" hidden><span>Devise / Currency</span> <select id="catalog-currency"><option value="DZD">DA (DZD)</option><option value="USDT">USDT</option></select></label>
                 <div class="product-grid">
                 </div>
 
@@ -1930,12 +1917,11 @@
     <!-- International Expansion System -->
     <script src="product-id-utils.js?v=1" type="module"></script>
     <script src="currency-config.js?v=5" defer></script>
-    <script src="currency-manager.js?v=6" defer></script>
     <script src="payment-manager.js?v=5" defer></script>
     <script src="international-expansion-init.js?v=5" defer></script>
     <script src="script.js?v=perf-20261228" defer></script>
     <script src="firebase-products-loader.js?v=11-live-catalog" defer></script>
-    <script src="order-form.js?v=single-currency" defer></script>
+    <script src="order-form.js?v=navbar-currency" defer></script>
 
     <!-- Top-bar dropdown chips (language / currency) -->
     <script>
