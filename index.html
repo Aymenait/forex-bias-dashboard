@@ -8,6 +8,19 @@
     <meta name="google" content="notranslate">
 
     <script>
+        if (new URLSearchParams(location.search).get('catalog-preview') === '1') {
+            document.documentElement.classList.add('catalog-preview-active');
+            window.MarketCatalogPreviewConfig = {
+                mode: 'preview',
+                base: 'https://threeadigi-bot.onrender.com',
+                bindings: [],
+                metadata: {
+                    ahoALYPuV0: { image: '/animation-lossless/hEiJhso.webp' }
+                }
+            };
+        }
+    </script>
+    <script>
         // Early language detection
         (function () {
             const savedLang = localStorage.getItem('preferredLanguage') || 'ar';
@@ -133,7 +146,7 @@
 
     <!-- Google Analytics -->
     <script>
-        if (!window.MarketCatalogPreviewConfig) {
+        if (!window.MarketCatalogPreviewConfig || window.MarketCatalogPreviewConfig.mode === 'production') {
             const analytics = document.createElement('script');
             analytics.async = true;
             analytics.src = 'https://www.googletagmanager.com/gtag/js?id=G-TC92T0WQ45';
@@ -180,7 +193,7 @@
     }
     </script>
     <script>
-        if (!window.MarketCatalogPreviewConfig) {
+        if (!window.MarketCatalogPreviewConfig || window.MarketCatalogPreviewConfig.mode === 'production') {
             const rules = document.createElement('script');
             rules.type = 'speculationrules';
             rules.textContent = document.getElementById('catalog-prerender-rules').textContent;
@@ -279,6 +292,13 @@
             visibility: hidden;
             min-height: 200px;
         }
+        .catalog-preview-active .hero-slider .slide-info p:not([data-catalog-offer]),
+        .catalog-preview-active .hero-slider .slide-info p[data-catalog-offer] [data-price-dzd],
+        .catalog-preview-active #products .mobile-featured-offers,
+        .catalog-preview-active #products .product-grid:not(.catalog-preview-grid) {
+            display: none !important;
+        }
+
         #products .catalog-preview-grid {
             display: grid !important;
         }
@@ -514,7 +534,7 @@
                                     <img src="/animation-lossless/hEiJhso.webp" alt="The Real World" loading="lazy">
                                     <div class="slide-info">
                                         <h4>The Real World</h4>
-                                        <p><span data-price-dzd="3500" data-price-usd="15">3500 Ø¯.Ø¬</span></p>
+                                        <p data-catalog-offer="ahoALYPuV0"><span data-price-dzd="3500" data-price-usd="15">3500 Ø¯.Ø¬</span></p>
                                     </div>
                                 </div>
                                 <div class="slide" data-hero-bg-index="1">
@@ -2107,7 +2127,7 @@
 
     <!-- Firebase SDK for Reviews -->
     <script type="module">
-        if (!window.MarketCatalogPreviewConfig) {
+        if (!window.MarketCatalogPreviewConfig || window.MarketCatalogPreviewConfig.mode === 'production') {
         const [{ initializeApp }, firestore] = await Promise.all([
             import('https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js'),
             import('https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js')

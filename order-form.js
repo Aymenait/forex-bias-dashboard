@@ -20,7 +20,7 @@
     // Anti-Duplicate Tracker
     let lastEventTime = 0;
     function canTrack() {
-        if (window.MarketCatalogPreviewConfig) return false;
+        if (window.MarketCatalogPreviewConfig && window.MarketCatalogPreviewConfig.mode !== 'production') return false;
         const now = Date.now();
         if (now - lastEventTime < 1000) return false; // Block if less than 1 second
         lastEventTime = now;
@@ -636,14 +636,16 @@
                 return;
             }
 
-            // Preview only: continue neither to Firebase nor payment/analytics.
-            form.dataset.submitting = 'false';
-            submitBtn.disabled = false;
-            submitBtn.innerHTML = originalBtnText;
-            form.dispatchEvent(new CustomEvent('catalog-preview-confirmed', {
-                bubbles: true, detail: { price: result.price, currency }
-            }));
-            return;
+            if (window.MarketCatalogPreviewConfig.mode !== 'production') {
+                // Preview only: continue neither to Firebase nor payment/analytics.
+                form.dataset.submitting = 'false';
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = originalBtnText;
+                form.dispatchEvent(new CustomEvent('catalog-preview-confirmed', {
+                    bubbles: true, detail: { price: result.price, currency }
+                }));
+                return;
+            }
         }
         const fbclid = localStorage.getItem('fbclid') || '';
 

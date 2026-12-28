@@ -11,7 +11,7 @@
  */
 (function (window, document) {
     'use strict';
-    if (window.MarketCatalogPreviewConfig) return;
+    if (window.MarketCatalogPreviewConfig && window.MarketCatalogPreviewConfig.mode !== 'production') return;
 
     var META_PIXEL_ID = '2046893892791206';
     var CAPI_ENDPOINT = '/capi';

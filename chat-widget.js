@@ -1,5 +1,5 @@
 document.addEventListener('DOMContentLoaded', () => {
-    if (window.MarketCatalogPreviewConfig) return;
+    if (window.MarketCatalogPreviewConfig && window.MarketCatalogPreviewConfig.mode !== 'production') return;
     // 🆔 Device ID Management
     function getDeviceId() {
         let deviceId = localStorage.getItem('chat_device_id');
