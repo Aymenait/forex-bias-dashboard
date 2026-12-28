@@ -219,7 +219,7 @@ test('hierarchical fixture preserves service, selected offer, and legacy fallbac
             website_details: {ar: 'شحن الرصيد'}},
         {id: 'account', name: 'Shared account', site_parent, site_subgroup: account,
             in_stock: true, price_usdt: '3.00', image_url: 'https://cdn.example.com/account.png'},
-        {id: 'legacy', name: 'Old plan', site_parent, site_subgroup: {id: 'invalid id', title: 'Bad'},
+        {id: 'legacy', name: 'Old plan', site_parent: null, site_subgroup: {id: 'invalid id', title: 'Bad'},
             site_family: {id: 'old', title: 'Old family'}}
     ];
     const [parent, legacy] = groupCatalogOffers(new Map(products.map(p => [p.id, p])));
@@ -237,4 +237,25 @@ test('hierarchical fixture preserves service, selected offer, and legacy fallbac
     assert.equal(catalogPrices(selectCatalogOffer(parent, 'small').offer).primary, null);
     assert.equal(legacy.key, 'family:old');
     assert.deepEqual(legacy.services, []);
+});
+
+
+test('mixed manual parent keeps untyped offers on the same card', async () => {
+    const {groupCatalogOffers, selectCatalogOffer, catalogPrices} = await import('./catalog-preview.mjs');
+    const site_parent = {id: 'manual', title: 'Manual'};
+    const site_family = {id: 'manual-family', title: 'Old group'};
+    const offers = [
+        {id: 'typed', name: 'Account', site_parent, site_family, site_subgroup: {id: 'account', title: 'Account'}},
+        {id: 'untyped', name: 'Bundle', site_parent, site_family, site_subgroup: null,
+            in_stock: true, price_dzd: 470},
+        {id: 'plain', name: 'Plain', site_parent: {id: 'plain', title: 'Plain'}, site_subgroup: null}
+    ];
+    const [mixed, plain] = groupCatalogOffers(new Map(offers.map(offer => [offer.id, offer])));
+    assert.equal(mixed.key, 'parent:manual');
+    assert.deepEqual(mixed.services.map(service => service.id), ['account', ':other']);
+    const chosen = selectCatalogOffer(mixed.services[1]).offer;
+    assert.equal(chosen.id, 'untyped');
+    assert.equal(catalogPrices(chosen).primary, '470');
+    assert.equal(plain.key, 'parent:plain');
+    assert.deepEqual(plain.services, []);
 });

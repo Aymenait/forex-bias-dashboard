@@ -206,7 +206,7 @@ function catalogGroup(value) {
     return title && title.length <= 100 ? {id: value.id, title} : null;
 }
 
-// A parent is used only when the offer also declares its service subgroup.
+// A declared parent owns the card even when some offers have no service type.
 export function groupCatalogOffers(offers, metadata = {}) {
     const groups = new Map();
     for (const entry of digitalOffers(offers, metadata)) {
@@ -214,9 +214,9 @@ export function groupCatalogOffers(offers, metadata = {}) {
         const parent = catalogGroup(offer.site_parent);
         const service = parent && catalogGroup(offer.site_subgroup);
         const family = catalogGroup(offer.site_family);
-        const key = service ? 'parent:' + parent.id : family ? 'family:' + family.id : 'offer:' + offer.id;
+        const key = parent ? 'parent:' + parent.id : family ? 'family:' + family.id : 'offer:' + offer.id;
         if (!groups.has(key)) groups.set(key, {
-            key, title: (service ? parent.title : family?.title) || offer.name, entries: [], services: []
+            key, title: (parent?.title || family?.title) || offer.name, entries: [], services: []
         });
         const group = groups.get(key);
         group.entries.push(entry);
@@ -228,6 +228,12 @@ export function groupCatalogOffers(offers, metadata = {}) {
             }
             branch.entries.push(entry);
         }
+    }
+    for (const group of groups.values()) {
+        if (!group.services.length) continue;
+        const typed = new Set(group.services.flatMap(branch => branch.entries));
+        const other = group.entries.filter(entry => !typed.has(entry));
+        if (other.length) group.services.push({id: ':other', entries: other});
     }
     return [...groups.values()];
 }
@@ -247,15 +253,16 @@ function priceText(amount, unit, language) {
 }
 
 const serviceLabels = {
-    fr: {account: 'Compte', tokens: 'Recharge de tokens', type: 'Type de service', offer: 'Choisir l’offre',
+    fr: {account: 'Compte', tokens: 'Recharge de tokens', other: 'Autres offres', type: 'Type de service', offer: 'Choisir l’offre',
         alternative: 'Autre devise', orderUsdt: 'Commander en USDT'},
-    en: {account: 'Account', tokens: 'Token top-up', type: 'Service type', offer: 'Choose an offer',
+    en: {account: 'Account', tokens: 'Token top-up', other: 'Other offers', type: 'Service type', offer: 'Choose an offer',
         alternative: 'Alternative currency', orderUsdt: 'Order in USDT'},
-    ar: {account: 'حساب', tokens: 'شحن الرصيد', type: 'نوع الخدمة', offer: 'اختر العرض',
+    ar: {other: 'عروض أخرى', account: 'حساب', tokens: 'شحن الرصيد', type: 'نوع الخدمة', offer: 'اختر العرض',
         alternative: 'عملة بديلة', orderUsdt: 'اطلب بـ USDT'}
 };
 
 function serviceTitle(service, copy) {
+    if (service.id === ':other') return copy.other;
     return ['account', 'tokens'].includes(service.id) ? copy[service.id] : service.title;
 }
 
