@@ -128,16 +128,34 @@ function appendCatalogImage(doc, card, offer, image, fallbackImage) {
     card.append(media);
 }
 
-export function catalogDescription(offer) {
-    const copy = typeof offer.website_description === 'string'
-        ? offer.website_description.replace(/\s+/g, ' ').trim()
-        : '';
-    // Only display the dedicated, editor-approved website copy.
-    const summary = copy.length <= 220 && !/[<>*`]|https?:\/\/|www\./i.test(copy) ? copy : '';
+const descriptionLabels = {
+    fr: {
+        duration: 'Durée', warranty: 'Garantie', none: 'Sans garantie',
+        days: n => n + (n === 1 ? ' jour' : ' jours')
+    },
+    en: {
+        duration: 'Duration', warranty: 'Warranty', none: 'Without warranty',
+        days: n => n + (n === 1 ? ' day' : ' days')
+    },
+    ar: {
+        duration: 'المدة', warranty: 'الضمان', none: 'دون ضمان',
+        days: n => n === 1 ? 'يوم واحد' : n === 2 ? 'يومان'
+            : new Intl.NumberFormat('ar').format(n) + (n <= 10 ? ' أيام' : ' يومًا')
+    }
+};
+
+export function catalogDescription(offer, language = 'fr') {
+    const locale = Object.hasOwn(descriptionLabels, language) ? language : 'fr';
+    const labels = descriptionLabels[locale];
+    const localized = offer.website_description?.[locale];
+    const copy = typeof localized === 'string' ? localized.replace(/\s+/g, ' ').trim() : '';
+    // Only the dedicated field for the selected locale can supply editorial copy.
+    const summary = [...copy].length <= 220 && !/[<>*`]|https?:\/\/|www\./i.test(copy) ? copy : '';
     const duration = Number.isSafeInteger(offer.duration_days) && offer.duration_days > 0
-        ? `Durée : ${offer.duration_days} jours.` : '';
-    const warranty = Number.isSafeInteger(offer.warranty_days) && offer.warranty_days > 0
-        ? `Garantie : ${offer.warranty_days} jours.` : '';
+        ? `${labels.duration} : ${labels.days(offer.duration_days)}.` : '';
+    const warranty = Number.isSafeInteger(offer.warranty_days) && offer.warranty_days >= 0
+        ? offer.warranty_days === 0 ? labels.none : `${labels.warranty} : ${labels.days(offer.warranty_days)}.`
+        : '';
     return [summary, duration, warranty].filter(Boolean).join(' ');
 }
 
@@ -215,10 +233,12 @@ export function mountDigitalCatalog({ client, root, metadata, currency, onOrder,
             const title = doc.createElement('h3');
             title.textContent = offer.name;
             card.append(title);
-            const summary = catalogDescription(offer);
+            const summary = catalogDescription(offer, language);
             if (summary) {
                 const description = doc.createElement('p');
                 description.className = 'description';
+                description.lang = language;
+                description.dir = language === 'ar' ? 'rtl' : 'ltr';
                 description.textContent = summary;
                 card.append(description);
             }

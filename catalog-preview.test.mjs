@@ -130,18 +130,22 @@ test('image URLs accept named HTTPS hosts and reject invalid or local input', as
     assert.equal(entry.fallbackImage, '/verified.webp');
 });
 
-test('catalog copy uses dedicated French copy and verified structured facts', async () => {
+test('catalog copy follows the selected locale and falls back to structured facts', async () => {
     const { catalogDescription } = await import('./catalog-preview.mjs');
     const raw = '**Instructions** https://supplier.example.com/login\nAsk your bot for the code';
     const offer = {
         id: 'new-product', description: raw,
-        website_description: 'Accès partagé en qualité 4K.',
+        website_description: { fr: 'Accès partagé.', ar: 'حساب مشترك.', en: 'Shared access.' },
         duration_days: 30, warranty_days: 25
     };
-    assert.equal(catalogDescription(offer),
-        'Accès partagé en qualité 4K. Durée : 30 jours. Garantie : 25 jours.');
-    assert.equal(catalogDescription({ description: raw, warranty_days: 0 }), '');
-    assert.equal(catalogDescription({ website_description: raw }), '');
-    assert.equal(catalogDescription({ website_description: 'x'.repeat(221) }), '');
-    assert.equal(catalogDescription({ duration: '1 mois', warranty_days: 30 }), 'Garantie : 30 jours.');
+    assert.equal(catalogDescription(offer, 'fr'), 'Accès partagé. Durée : 30 jours. Garantie : 25 jours.');
+    assert.equal(catalogDescription(offer, 'en'), 'Shared access. Duration : 30 days. Warranty : 25 days.');
+    assert.match(catalogDescription(offer, 'ar'), /^حساب مشترك\..*المدة.*الضمان/);
+    assert.equal(catalogDescription({ website_description: { fr: 'Accès partagé.' }, warranty_days: 0 }, 'en'),
+        'Without warranty');
+    assert.equal(catalogDescription({ warranty_days: 0 }, 'ar'), 'دون ضمان');
+    assert.equal(catalogDescription({ warranty_days: 0 }, 'fr'), 'Sans garantie');
+    assert.equal(catalogDescription({ description: raw, warranty_days: null }, 'en'), '');
+    assert.equal(catalogDescription({ website_description: { fr: raw } }), '');
+    assert.equal(catalogDescription({ website_description: { fr: 'x'.repeat(221) } }), '');
 });
