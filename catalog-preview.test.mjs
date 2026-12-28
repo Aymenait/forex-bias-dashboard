@@ -315,9 +315,9 @@ test('live hero excludes unavailable and old offers, groups live products, and o
     ];
     const snapshot = new Map(offers.map(item => [item.id, item]));
     const items = catalogHeroItems(snapshot, 'DZD');
-    assert.deepEqual(items.map(item => item.title), ['The Real World', 'Muse AI', 'Canva Teams']);
-    assert.equal(items[1].image, 'https://cdn.example.com/muse.png');
-    assert.equal(items[0].animation.src, '/assets/performance/trw-fast-v2.webp');
+    assert.deepEqual(items.map(item => item.title), ['Muse AI', 'The Real World', 'Canva Teams']);
+    assert.equal(items[0].image, 'https://cdn.example.com/muse.png');
+    assert.equal(items[1].animation, undefined);
     assert.equal(items[2].animation, undefined);
     assert.deepEqual(catalogHeroItems(snapshot, 'USDT').map(item => item.title), ['Muse AI']);
     snapshot.delete('m1');
@@ -340,6 +340,7 @@ test('verified live Canva offer starts the hero with video only when purchasable
     assert.deepEqual(catalogHeroItems(snapshot, 'USDT'), []);
     snapshot.set(canva.id, {...canva, in_stock: false});
     assert.equal(catalogHeroItems(snapshot, 'DZD')[0].key, 'offer:ahoALYPuV0');
+    assert.equal(catalogHeroItems(snapshot, 'DZD')[0].animation, undefined);
     snapshot.set(canva.id, {...canva, name: 'Slot Canva Teams 3 Years | NW'});
     assert.equal(catalogHeroItems(snapshot, 'DZD').at(-1).animation, undefined);
     const next = {id: 'next', name: 'Canva Pro 1 year', in_stock: true, price_dzd: 400,

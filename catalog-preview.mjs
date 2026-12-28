@@ -538,7 +538,6 @@ const heroCopy = {
 };
 
 const heroAnimations = new Map([
-    ['the real world', {src: '/assets/performance/trw-fast-v2.webp', video: false}],
     ['canva pro', {src: 'https://i.imgur.com/DvPmjNv.mp4', video: true, title: 'Canva Pro'}],
     ['capcut pro', {src: 'https://i.imgur.com/ZpMzFGa.mp4', video: true}]
 ]);
@@ -554,9 +553,6 @@ function heroAnimationFor(offer, groupTitle) {
     if (name === service || name.startsWith(service + ' ') || name.startsWith(service + ' |')) {
         return heroAnimations.get(service);
     }
-    if (offer.id === 'ahoALYPuV0' && name.startsWith('the real world ')) {
-        return heroAnimations.get('the real world');
-    }
     return undefined;
 }
 
@@ -568,7 +564,7 @@ export function catalogHeroItems(offers, currency) {
             const animation = heroAnimationFor(offer, group.title);
             if (animation) return [{key: group.key, title: animation.title || group.title, image, animation}];
         }
-        return [{key: group.key, title: group.title, image: available[0].image}];
+        return [{key: group.key, title: group.title, image: available[0].image?.includes('/trw-fast-v2.webp') ? null : available[0].image}];
     });
     const priority = item => item.animation?.video ? 0 : item.animation ? 1 : 2;
     return items.sort((a, b) => priority(a) - priority(b));
