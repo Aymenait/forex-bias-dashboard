@@ -543,13 +543,35 @@ const heroAnimations = new Map([
     ['capcut pro', {src: 'https://i.imgur.com/ZpMzFGa.mp4', video: true}]
 ]);
 
+function heroAnimationFor(offer, groupTitle) {
+    const name = offer.name.trim().toLowerCase();
+    if (offer.id === 'YN7h8Lsuc1' && name === 'slot canva pro 3 years | nw') {
+        return heroAnimations.get('canva pro');
+    }
+    const service = groupTitle.trim().toLowerCase();
+    // For future variants require a canonical service title and its full name
+    // in the offer, so an unrelated offer cannot borrow a branded video.
+    if (name === service || name.startsWith(service + ' ') || name.startsWith(service + ' |')) {
+        return heroAnimations.get(service);
+    }
+    if (offer.id === 'ahoALYPuV0' && name.startsWith('the real world ')) {
+        return heroAnimations.get('the real world');
+    }
+    return undefined;
+}
+
 export function catalogHeroItems(offers, currency) {
-    return groupCatalogOffers(offers).flatMap(group => {
-        const entry = group.entries.find(({offer}) => priceFor(offer, currency) !== null);
-        if (!entry) return [];
-        const animation = heroAnimations.get(group.title.trim().toLowerCase());
-        return [{key: group.key, title: group.title, image: entry.image, animation}];
+    const items = groupCatalogOffers(offers).flatMap(group => {
+        const available = group.entries.filter(({offer}) => priceFor(offer, currency) !== null);
+        if (!available.length) return [];
+        for (const {offer, image} of available) {
+            const animation = heroAnimationFor(offer, group.title);
+            if (animation) return [{key: group.key, title: group.title, image, animation}];
+        }
+        return [{key: group.key, title: group.title, image: available[0].image}];
     });
+    const priority = item => item.animation?.video ? 0 : item.animation ? 1 : 2;
+    return items.sort((a, b) => priority(a) - priority(b));
 }
 
 export function mountCatalogHero(doc, currency) {

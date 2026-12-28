@@ -315,12 +315,31 @@ test('live hero excludes unavailable and old offers, groups live products, and o
     ];
     const snapshot = new Map(offers.map(item => [item.id, item]));
     const items = catalogHeroItems(snapshot, 'DZD');
-    assert.deepEqual(items.map(item => item.title), ['Muse AI', 'The Real World', 'Canva Teams']);
-    assert.equal(items[0].image, 'https://cdn.example.com/muse.png');
-    assert.equal(items[1].animation.src, '/assets/performance/trw-fast-v2.webp');
+    assert.deepEqual(items.map(item => item.title), ['The Real World', 'Muse AI', 'Canva Teams']);
+    assert.equal(items[1].image, 'https://cdn.example.com/muse.png');
+    assert.equal(items[0].animation.src, '/assets/performance/trw-fast-v2.webp');
     assert.equal(items[2].animation, undefined);
     assert.deepEqual(catalogHeroItems(snapshot, 'USDT').map(item => item.title), ['Muse AI']);
     snapshot.delete('m1');
     snapshot.delete('m2');
     assert.deepEqual(catalogHeroItems(snapshot, 'USDT'), []);
+});
+
+
+test('verified live Canva offer starts the hero with video only when purchasable', async () => {
+    const {catalogHeroItems} = await import('./catalog-preview.mjs');
+    const trw = {id: 'ahoALYPuV0', name: 'The Real World Veteran Plan', in_stock: true, price_dzd: 3500};
+    const canva = {id: 'YN7h8Lsuc1', name: 'Slot Canva Pro 3 Years | NW', in_stock: true, price_dzd: 500};
+    const snapshot = new Map([[trw.id, trw], [canva.id, canva]]);
+    const first = catalogHeroItems(snapshot, 'DZD')[0];
+    assert.equal(first.key, 'offer:YN7h8Lsuc1');
+    assert.deepEqual(first.animation, {src: 'https://i.imgur.com/DvPmjNv.mp4', video: true});
+    assert.deepEqual(catalogHeroItems(snapshot, 'USDT'), []);
+    snapshot.set(canva.id, {...canva, in_stock: false});
+    assert.equal(catalogHeroItems(snapshot, 'DZD')[0].key, 'offer:ahoALYPuV0');
+    snapshot.set(canva.id, {...canva, name: 'Slot Canva Teams 3 Years | NW'});
+    assert.equal(catalogHeroItems(snapshot, 'DZD').at(-1).animation, undefined);
+    const next = {id: 'next', name: 'Canva Pro 1 year', in_stock: true, price_dzd: 400,
+        site_family: {id: 'canva-pro', title: 'Canva Pro'}};
+    assert.equal(catalogHeroItems(new Map([[next.id, next]]), 'DZD')[0].animation.video, true);
 });
