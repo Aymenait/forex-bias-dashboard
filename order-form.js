@@ -547,9 +547,13 @@
 
     const catalogPreview = window.MarketCatalogPreviewConfig
         ? import('./catalog-preview.mjs').then(module => {
-            const client = module.createPreview(window.MarketCatalogPreviewConfig);
+            const config = window.MarketCatalogPreviewConfig;
+            const client = module.createPreview(config);
+            const currencyPicker = document.getElementById('catalog-currency');
+            const catalogCurrency = () => currencyPicker?.value || 'DZD';
+            if (currencyPicker) currencyPicker.parentElement.hidden = false;
             module.renderPreview(client, document, () =>
-                window.currencyManager?.currentCurrency || 'DZD'
+                catalogCurrency()
             ).then(render => {
                 const observer = new MutationObserver(render);
                 observer.observe(document.documentElement, {
@@ -564,7 +568,7 @@
                 client,
                 root: document,
                 metadata: window.MarketCatalogPreviewConfig.metadata || {},
-                currency: () => window.currencyManager?.currentCurrency || 'DZD',
+                currency: catalogCurrency,
                 onOrder(offer, currency, price) {
                     previewOfferId = offer.id;
                     showOrderForm(offer.name, price, currency);

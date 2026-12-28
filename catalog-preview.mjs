@@ -88,6 +88,11 @@ export function digitalOffers(offers, metadata = {}) {
         });
 }
 
+const categoryFilters = new Map([
+    ['streaming', 'entertainment'], ['amazon prime', 'entertainment'],
+    ['ai & outils', 'ai'], ['design', 'design'], ['courses', 'courses']
+]);
+
 export function mountDigitalCatalog({ client, root, metadata, currency, onOrder }) {
     const grid = root.querySelector('#products .product-grid');
     if (!grid) return;
@@ -99,8 +104,15 @@ export function mountDigitalCatalog({ client, root, metadata, currency, onOrder 
     }
     grid.before(preview);
     grid.style.setProperty('display', 'none', 'important');
+    const params = new URLSearchParams(doc.location.search);
+    const requested = params.get('offer');
+    const unavailable = params.has('legacy-unavailable');
+    const notice = doc.createElement('p');
+    notice.setAttribute('role', 'status');
+    preview.before(notice);
     let offers = new Map();
     let renderedKey;
+    let focused = false;
     const labels = {
         ar: ['اطلب الآن', 'غير متاح'], fr: ['Commander', 'Indisponible'],
         en: ['Order now', 'Unavailable']
@@ -112,11 +124,22 @@ export function mountDigitalCatalog({ client, root, metadata, currency, onOrder 
         const key = JSON.stringify([language, unit, [...offers]]);
         if (key === renderedKey) return;
         renderedKey = key;
+        const unavailableText = {
+            ar: 'العرض القديم غير متاح. شوف العروض الحالية أدناه.',
+            fr: 'Cette offre a été retirée. Retrouvez les offres actuelles ci-dessous.',
+            en: 'This offer is unavailable. Browse the current offers below.'
+        };
+        notice.textContent = unavailable || (requested && !offers.has(requested))
+            ? (unavailableText[language] || unavailableText.en) : '';
         const fragment = doc.createDocumentFragment();
+        let requestedCard;
         for (const { offer, image, duration } of digitalOffers(offers, metadata)) {
             const card = doc.createElement('article');
             card.className = 'product-card';
-            card.dataset.category = offer.category || '';
+            card.dataset.category = categoryFilters.get(
+                String(offer.category || '').trim().toLowerCase()
+            ) || (offer.id === 'ahoALYPuV0' ? 'courses' : '');
+            if (offer.id === requested) requestedCard = card;
             const activeFilter = root.querySelector('#products [data-filter].active')?.dataset.filter;
             if (activeFilter && activeFilter !== 'all' && activeFilter !== card.dataset.category) {
                 card.style.display = 'none';
@@ -146,6 +169,11 @@ export function mountDigitalCatalog({ client, root, metadata, currency, onOrder 
             fragment.append(card);
         }
         preview.replaceChildren(fragment);
+        if (!focused && requestedCard) {
+            focused = true;
+            requestedCard.tabIndex = -1;
+            requestedCard.focus();
+        }
     }
 
     let requestPending = false;

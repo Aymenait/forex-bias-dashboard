@@ -1,9 +1,31 @@
 # Redirect the old netlify subdomain to the new custom domain
 https://marketalgeriaa.netlify.app/*  https://marketalgeria.store/:splat  301!
 
-# Perplexity is no longer offered; keep old shared/search links from opening an order page.
-/perplexity_landing      /                         301!
-/perplexity_landing.html /                         301!
+# Digital catalog migration: retire stale direct offer URLs.
+/adobe_landing /?catalog-preview=1&legacy-unavailable=1#products 302
+/adobe_landing.html /?catalog-preview=1&legacy-unavailable=1#products 302
+/canva_landing /?catalog-preview=1&legacy-unavailable=1#products 302
+/canva_landing.html /?catalog-preview=1&legacy-unavailable=1#products 302
+/capcut_landing /?catalog-preview=1&legacy-unavailable=1#products 302
+/capcut_landing.html /?catalog-preview=1&legacy-unavailable=1#products 302
+/chatgpt_landing /?catalog-preview=1&legacy-unavailable=1#products 302
+/chatgpt_landing.html /?catalog-preview=1&legacy-unavailable=1#products 302
+/claude_landing /?catalog-preview=1&legacy-unavailable=1#products 302
+/claude_landing.html /?catalog-preview=1&legacy-unavailable=1#products 302
+/duolingo_landing /?catalog-preview=1&legacy-unavailable=1#products 302
+/duolingo_landing.html /?catalog-preview=1&legacy-unavailable=1#products 302
+/gamma_landing /?catalog-preview=1&legacy-unavailable=1#products 302
+/gamma_landing.html /?catalog-preview=1&legacy-unavailable=1#products 302
+/google_ai_landing /?catalog-preview=1&legacy-unavailable=1#products 302
+/google_ai_landing.html /?catalog-preview=1&legacy-unavailable=1#products 302
+/netflix_landing /?catalog-preview=1&legacy-unavailable=1#products 302
+/netflix_landing.html /?catalog-preview=1&legacy-unavailable=1#products 302
+/perplexity_landing /?catalog-preview=1&legacy-unavailable=1#products 302
+/perplexity_landing.html /?catalog-preview=1&legacy-unavailable=1#products 302
+/tradingview_landing /?catalog-preview=1&legacy-unavailable=1#products 302
+/tradingview_landing.html /?catalog-preview=1&legacy-unavailable=1#products 302
+/trw_landing /?catalog-preview=1&offer=ahoALYPuV0#products 302
+/trw_landing.html /?catalog-preview=1&offer=ahoALYPuV0#products 302
 
 # Ensure extensionless URLs work (Cloudflare handles this by default, but good to have)
 # /page -> /page.html
