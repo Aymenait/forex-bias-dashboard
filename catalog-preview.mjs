@@ -17,11 +17,15 @@ function normalizeDecimal(value) {
 export function createPreview({ base, bindings, fetcher = fetch }) {
     const catalog = new URL('/api/catalog/v1', base);
     async function read(url, cache) {
-        const response = await fetcher(url, {
-            cache, credentials: 'omit', signal: AbortSignal.timeout(8000)
-        });
-        if (!response.ok) throw new Error('Catalog request failed');
-        return response.json();
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 8000);
+        try {
+            const response = await fetcher(url, {
+                cache, credentials: 'omit', signal: controller.signal
+            });
+            if (!response.ok) throw new Error('Catalog request failed');
+            return await response.json();
+        } finally { clearTimeout(timeout); }
     }
     return {
         async list() {
@@ -37,6 +41,32 @@ export function createPreview({ base, bindings, fetcher = fetch }) {
                 offers.set(offer.id, offer);
             }
             return offers;
+        },
+        // Payment handoff: a quote for this exact currency must come from the
+        // server, including its canonical Telegram deep-link. Never synthesize
+        // a payment link from browser data or accept a redirect to another bot.
+        async checkout({ offerId, currency, shownPrice }) {
+            if (typeof offerId !== 'string' || !/^[A-Za-z0-9]{4,32}$/.test(offerId) ||
+                !['DZD', 'USDT'].includes(currency)) return { status: 'unavailable' };
+            const url = new URL(catalog.href + '/quote');
+            url.searchParams.set('id', offerId);
+            url.searchParams.set('currency', currency);
+            try {
+                const quote = await read(url, 'no-store');
+                const price = quote.id === offerId && quote.currency === currency
+                    ? priceFor(quote, currency) : null;
+                if (price === null || quote.payment_available !== true) return { status: 'unavailable' };
+                const expected = 'https://t.me/ThreeAdigiBot?start=p_' + offerId + '-site_' + currency.toLowerCase();
+                if (typeof quote.checkout_url !== 'string' || quote.checkout_url !== expected) {
+                    return { status: 'unavailable' };
+                }
+                if (normalizeDecimal(price) !== normalizeDecimal(shownPrice)) {
+                    return { status: 'changed', price };
+                }
+                return { status: 'ok', price, checkoutUrl: quote.checkout_url };
+            } catch {
+                return { status: 'unavailable' };
+            }
         },
         async check({ path, name, currency, shownPrice, offerId }) {
             const matches = bindings.filter(entry => entry.path === path && entry.name === name);
