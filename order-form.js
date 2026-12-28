@@ -20,6 +20,7 @@
     // Anti-Duplicate Tracker
     let lastEventTime = 0;
     function canTrack() {
+        if (window.MarketCatalogPreviewConfig) return false;
         const now = Date.now();
         if (now - lastEventTime < 1000) return false; // Block if less than 1 second
         lastEventTime = now;
@@ -323,7 +324,7 @@
         const productName = document.getElementById('order-product-name')?.value;
         const price = document.getElementById('order-product-price')?.value;
         const currency = document.getElementById('order-product-currency')?.value || 'DZD';
-        const currSym = currency === 'USD' ? '$' : 'DA';
+        const currSym = currency === 'USD' ? '$' : currency === 'USDT' ? 'USDT' : 'DA';
 
         const summaryEl = document.getElementById('product-summary');
         if (summaryEl && productName && productName !== '') {
@@ -336,10 +337,12 @@
     }
 
     // Intercept original order functions
+    let previewOfferId = null;
     const originalOrderProduct = window.orderProduct;
     const originalRedirectToWhatsApp = window.redirectToWhatsApp;
 
     window.orderProduct = function (arg1) {
+        previewOfferId = null;
         console.log('🚀 Intercepted orderProduct with:', arg1);
 
         let productName = '';
@@ -419,6 +422,10 @@
             console.log(`🎯 Meta Pixel InitiateCheckout: $${usdValue} USD (from ${price} ${currency})`);
         }
 
+        showOrderForm(productName, price, currency);
+    };
+
+    function showOrderForm(productName, price, currency) {
         // 2. Populate and Show Modal
         document.getElementById('order-product-name').value = productName;
         document.getElementById('order-product-price').value = price;
@@ -432,7 +439,7 @@
 
         translateForm(); // Refresh translation + populate product summary
         document.getElementById('order-form-modal').classList.add('show');
-    };
+    }
 
     // 3. Global Interceptor for direct WhatsApp links
     document.addEventListener('click', function (e) {
@@ -471,6 +478,7 @@
                 window[funcName] = function () {
                     const originalRedirect = window.redirectToWhatsApp;
                     window.redirectToWhatsApp = function (name, price, currency) {
+                        previewOfferId = null;
                         document.getElementById('order-product-name').value = name;
                         document.getElementById('order-product-price').value = price;
                         document.getElementById('order-product-currency').value = currency;
@@ -537,6 +545,35 @@
         return originalOpen.apply(window, arguments);
     };
 
+    const catalogPreview = window.MarketCatalogPreviewConfig
+        ? import('./catalog-preview.mjs').then(module => {
+            const client = module.createPreview(window.MarketCatalogPreviewConfig);
+            module.renderPreview(client, document, () =>
+                window.currencyManager?.currentCurrency || 'DZD'
+            ).then(render => {
+                const observer = new MutationObserver(render);
+                observer.observe(document.documentElement, {
+                    subtree: true, childList: true, attributes: true,
+                    attributeFilter: ['lang', 'data-catalog-offer', 'data-catalog-currency']
+                });
+                document.addEventListener('click', () => setTimeout(render, 0));
+                document.addEventListener('change', render);
+                render();
+            });
+            module.mountDigitalCatalog({
+                client,
+                root: document,
+                metadata: window.MarketCatalogPreviewConfig.metadata || {},
+                currency: () => window.currencyManager?.currentCurrency || 'DZD',
+                onOrder(offer, currency, price) {
+                    previewOfferId = offer.id;
+                    showOrderForm(offer.name, price, currency);
+                }
+            });
+            return client;
+        }).catch(() => null)
+        : null;
+
     async function handleOrderSubmit(e) {
         e.preventDefault();
         const form = e.target;
@@ -575,6 +612,39 @@
         const productName = document.getElementById('order-product-name').value;
         const price = document.getElementById('order-product-price').value;
         const currency = document.getElementById('order-product-currency').value;
+        if (catalogPreview) {
+            const client = await catalogPreview;
+            const result = client ? await client.check({
+                path: location.pathname, name: productName, currency, shownPrice: price, offerId: previewOfferId
+            }) : { status: 'unavailable' };
+
+            if (result.status !== 'ok') {
+                const changed = result.status === 'changed';
+                if (changed) {
+                    document.getElementById('order-product-price').value = result.price;
+                    translateForm();
+                }
+                const messages = {
+                    ar: ['العرض غير متاح أو تعذّر التحقق من السعر.', 'تغيّر السعر. راجع السعر الجديد ثم أكّد مرة أخرى.'],
+                    fr: ['Offre indisponible ou prix non vérifiable.', 'Le prix a changé. Vérifiez-le, puis confirmez à nouveau.'],
+                    en: ['Offer unavailable or price could not be verified.', 'The price changed. Review it and confirm again.']
+                };
+                form.dataset.submitting = 'false';
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = originalBtnText;
+                alert((messages[document.documentElement.lang] || messages.en)[changed ? 1 : 0]);
+                return;
+            }
+
+            // Preview only: continue neither to Firebase nor payment/analytics.
+            form.dataset.submitting = 'false';
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = originalBtnText;
+            form.dispatchEvent(new CustomEvent('catalog-preview-confirmed', {
+                bubbles: true, detail: { price: result.price, currency }
+            }));
+            return;
+        }
         const fbclid = localStorage.getItem('fbclid') || '';
 
         // 💾 Save to localStorage for next auto-fill

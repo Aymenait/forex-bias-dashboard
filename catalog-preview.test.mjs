@@ -1,0 +1,97 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createPreview, renderPreview } from './catalog-preview.mjs';
+
+const offer = { id: 'test-month', in_stock: true, price_dzd: 1200, price_usdt: '4.50' };
+const request = { path: '/', name: 'Synthetic monthly plan', currency: 'DZD', shownPrice: 1000 };
+
+function fixture(quote = offer) {
+    return createPreview({
+        base: 'https://catalog.example.test',
+        bindings: [{ path: request.path, name: request.name, id: offer.id }],
+        async fetcher(url, options) {
+            assert.equal(options.credentials, 'omit');
+            if (url.pathname.endsWith('/quote')) {
+                assert.equal(options.cache, 'no-store');
+                assert.equal(url.searchParams.get('id'), offer.id);
+                return { ok: quote !== null, json: async () => quote };
+            }
+            assert.equal(url.pathname, '/api/catalog/v1');
+            return { ok: true, json: async () => ({ version: 1, products: [offer] }) };
+        }
+    });
+}
+
+test('render uses matching offer IDs only', async () => {
+    const prices = [offer.id, 'unmapped'].map(id => ({ dataset: { catalogOffer: id } }));
+    await renderPreview(fixture(), { querySelectorAll: () => prices });
+    assert.deepEqual(prices.map(el => el.textContent), ['1,200 DZD', '—']);
+});
+
+test('changed price requires confirmation with current quote', async () => {
+    const client = fixture();
+    assert.deepEqual(await client.check(request), { status: 'changed', price: '1200' });
+    assert.deepEqual(await client.check({ ...request, shownPrice: 1200 }), {
+        status: 'ok', price: '1200'
+    });
+});
+
+test('fails closed for unmatched, unavailable, wrong ID, and USD', async () => {
+    const cases = [
+        [offer, { ...request, name: 'Unmapped' }],
+        [null, request],
+        [{ ...offer, in_stock: false }, request],
+        [{ ...offer, id: 'other' }, request],
+        [offer, { ...request, currency: 'USD' }]
+    ];
+    for (const [quote, input] of cases) {
+        assert.deepEqual(await fixture(quote).check(input), { status: 'unavailable' });
+    }
+    assert.deepEqual(await fixture().check({ ...request, currency: 'USDT', shownPrice: '4.5' }),
+        { status: 'ok', price: '4.50' });
+});
+
+test('duplicate catalog IDs fail closed', async () => {
+    const client = createPreview({
+        base: 'https://catalog.example.test', bindings: [],
+        fetcher: async () => ({ ok: true, json: async () => ({
+            version: 1, products: [offer, offer]
+        }) })
+    });
+    await assert.rejects(client.list(), /duplicate/);
+});
+
+test('repaints added mobile price and changes currency or language', async () => {
+    const prices = [];
+    const root = { documentElement: { lang: 'en' }, querySelectorAll: () => prices };
+    let currency = 'DZD';
+    const render = await renderPreview(fixture(), root, () => currency);
+    const mobile = { dataset: { catalogOffer: offer.id } };
+    prices.push(mobile);
+    render();
+    assert.equal(mobile.textContent, '1,200 DZD');
+    currency = 'USDT';
+    root.documentElement.lang = 'fr';
+    render();
+    assert.equal(mobile.textContent, '4,5 USDT');
+});
+
+test('digital lifecycle follows catalog snapshots and keeps confirmed image only', async () => {
+    const { digitalOffers } = await import('./catalog-preview.mjs');
+    const metadata = { [offer.id]: { image: '/existing.webp' } };
+    const added = { ...offer, id: 'new-opaque-id', price_dzd: 1400 };
+    const first = digitalOffers(new Map([[offer.id, offer], [added.id, added]]), metadata);
+    assert.deepEqual(first.map(entry => [entry.offer.id, entry.image, entry.duration]), [
+        [offer.id, '/existing.webp', null], [added.id, null, null]
+    ]);
+    const next = digitalOffers(new Map([
+        [added.id, { ...added, price_dzd: 1500, in_stock: false }],
+        [offer.id, { ...offer, paused: true }]
+    ]), metadata);
+    assert.deepEqual(next.map(entry => [entry.offer.id, entry.offer.price_dzd, entry.offer.in_stock]),
+        [[added.id, 1500, false]]);
+    assert.deepEqual(digitalOffers(new Map(), metadata), []);
+    const client = fixture();
+    assert.deepEqual(await client.check({ ...request, offerId: offer.id, name: 'Other label', shownPrice: 1200 }),
+        { status: 'ok', price: '1200' });
+});
