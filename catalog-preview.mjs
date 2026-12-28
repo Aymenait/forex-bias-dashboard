@@ -91,7 +91,7 @@ export function catalogImageUrl(value) {
         const host = url.hostname.toLowerCase().replace(/\.$/, '');
         const labels = host.split('.');
         const authority = value.slice(8).split(/[/?#]/, 1)[0];
-        if (authority.includes('@') || url.username || url.password || host.length > 253 || labels.length < 2 ||
+        if (!/^[a-z0-9.-]+(?::[0-9]+)?$/i.test(authority) || url.username || url.password || host.length > 253 || labels.length < 2 ||
             !labels.every(label => /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(label)) ||
             !/[a-z]/.test(labels.at(-1)) ||
             /\.(localhost|local|internal|home|lan|corp|test|invalid|example|onion)$/.test(host)) {

@@ -113,7 +113,7 @@ test('image URLs accept named HTTPS hosts and reject invalid or local input', as
     for (const url of [null, '', 'http://cdn.example.com/logo.png', 'https://127.0.0.1/logo',
         'https://[::1]/logo', 'https://[2606:4700::1111]/logo', 'https://8.8.8.8/logo',
         'https://0x08080808/logo', 'https://134744072/logo', 'https://001.001.001.001/logo', 'https://myhost.local/logo', 'https://x:y@cdn.example.com/logo',
-        'https://@cdn.example.com/logo', 'https://cdn.example.com/a b',
+        'https://@cdn.example.com/logo', 'https:///cdn.example.com/logo', 'https://%63dn.example.com/logo', 'https://cdn.example.com/a b',
         'https://cdn.example.com/a\tb', 'https://cdn.example.com/a\u007fb',
         'https://cdn.example.com\\logo', ' https://cdn.example.com/logo',
         'https://img.home/a', 'https://img.lan/a', 'https://img.corp/a',
