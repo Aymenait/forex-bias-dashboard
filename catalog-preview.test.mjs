@@ -111,10 +111,18 @@ test('hero repaints from the same refreshed snapshot as Digital', async () => {
 test('image URLs accept named HTTPS hosts and reject invalid or local input', async () => {
     const { catalogImageUrl, digitalOffers } = await import('./catalog-preview.mjs');
     for (const url of [null, '', 'http://cdn.example.com/logo.png', 'https://127.0.0.1/logo',
-        'https://[::1]/logo', 'https://myhost.local/logo', 'https://x:y@cdn.example.com/logo',
+        'https://[::1]/logo', 'https://[2606:4700::1111]/logo', 'https://8.8.8.8/logo',
+        'https://0x08080808/logo', 'https://134744072/logo', 'https://001.001.001.001/logo', 'https://myhost.local/logo', 'https://x:y@cdn.example.com/logo',
+        'https://@cdn.example.com/logo', 'https://cdn.example.com/a b',
+        'https://cdn.example.com/a\tb', 'https://cdn.example.com/a\u007fb',
+        'https://cdn.example.com\\logo', ' https://cdn.example.com/logo',
+        'https://img.home/a', 'https://img.lan/a', 'https://img.corp/a',
+        'https://-bad.example.com/a', 'https://cdn.example.com/' + 'a'.repeat(2048),
         'data:image/png;base64,aa', 'javascript:alert(1)']) {
         assert.equal(catalogImageUrl(url), null);
     }
+    assert.equal(catalogImageUrl('https://example.com/photo%20name.png?size=large'),
+        'https://example.com/photo%20name.png?size=large');
     const image = 'https://cdn.example.com/logo.png';
     const entry = digitalOffers(new Map([[offer.id, { ...offer, image_url: image }]]),
         { [offer.id]: { image: '/verified.webp' } })[0];

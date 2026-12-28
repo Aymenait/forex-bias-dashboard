@@ -82,13 +82,19 @@ export async function renderPreview(client, root = document, getCurrency = () =>
     return render;
 }
 export function catalogImageUrl(value) {
-    if (typeof value !== 'string' || !value.trim()) return null;
+    if (typeof value !== 'string' || value.length > 2048 ||
+        !/^https:\/\//i.test(value) || /[\\\s\p{Cc}]/u.test(value)) {
+        return null;
+    }
     try {
-        const url = new URL(value.trim());
+        const url = new URL(value);
         const host = url.hostname.toLowerCase().replace(/\.$/, '');
-        if (url.protocol !== 'https:' || url.username || url.password ||
-            !host.includes('.') || /^\d+(\.\d+){3}$/.test(host) ||
-            /\.(localhost|local|internal|test|invalid|example|onion)$/.test(host)) {
+        const labels = host.split('.');
+        const authority = value.slice(8).split(/[/?#]/, 1)[0];
+        if (authority.includes('@') || url.username || url.password || host.length > 253 || labels.length < 2 ||
+            !labels.every(label => /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(label)) ||
+            !/[a-z]/.test(labels.at(-1)) ||
+            /\.(localhost|local|internal|home|lan|corp|test|invalid|example|onion)$/.test(host)) {
             return null;
         }
         return url.href;
