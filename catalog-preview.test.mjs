@@ -333,7 +333,10 @@ test('verified live Canva offer starts the hero with video only when purchasable
     const snapshot = new Map([[trw.id, trw], [canva.id, canva]]);
     const first = catalogHeroItems(snapshot, 'DZD')[0];
     assert.equal(first.key, 'offer:YN7h8Lsuc1');
-    assert.deepEqual(first.animation, {src: 'https://i.imgur.com/DvPmjNv.mp4', video: true});
+    assert.equal(first.title, 'Canva Pro');
+    assert.equal(first.animation.src, 'https://i.imgur.com/DvPmjNv.mp4');
+    assert.equal(first.animation.video, true);
+    assert.equal(snapshot.get(canva.id).name, 'Slot Canva Pro 3 Years | NW');
     assert.deepEqual(catalogHeroItems(snapshot, 'USDT'), []);
     snapshot.set(canva.id, {...canva, in_stock: false});
     assert.equal(catalogHeroItems(snapshot, 'DZD')[0].key, 'offer:ahoALYPuV0');

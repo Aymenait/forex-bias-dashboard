@@ -539,7 +539,7 @@ const heroCopy = {
 
 const heroAnimations = new Map([
     ['the real world', {src: '/assets/performance/trw-fast-v2.webp', video: false}],
-    ['canva pro', {src: 'https://i.imgur.com/DvPmjNv.mp4', video: true}],
+    ['canva pro', {src: 'https://i.imgur.com/DvPmjNv.mp4', video: true, title: 'Canva Pro'}],
     ['capcut pro', {src: 'https://i.imgur.com/ZpMzFGa.mp4', video: true}]
 ]);
 
@@ -566,7 +566,7 @@ export function catalogHeroItems(offers, currency) {
         if (!available.length) return [];
         for (const {offer, image} of available) {
             const animation = heroAnimationFor(offer, group.title);
-            if (animation) return [{key: group.key, title: group.title, image, animation}];
+            if (animation) return [{key: group.key, title: animation.title || group.title, image, animation}];
         }
         return [{key: group.key, title: group.title, image: available[0].image}];
     });
