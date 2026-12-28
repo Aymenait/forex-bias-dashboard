@@ -123,7 +123,7 @@
         #products .catalog-preview-grid .catalog-card-media img { object-fit: contain; }
         #products .catalog-preview-grid .catalog-card-media img.catalog-banner-image { object-fit: cover; }
         .catalog-details-modal {
-            width:min(560px, calc(100vw - 32px)); max-height:85dvh; overflow:auto;
+            width:min(560px, calc(100vw - 32px)); max-height:85dvh; overflow-y:auto; overflow-x:hidden; box-sizing:border-box;
             background:#141923; color:#f6f2e8; border:1px solid rgba(255,213,111,.45);
             border-radius:18px; padding:24px; margin:auto; box-shadow:0 22px 80px rgba(0,0,0,.6);
         }
@@ -131,7 +131,7 @@
         .catalog-details-modal h2 { margin:0 0 12px; color:#ffd56f; font-size:1.45rem; }
         .catalog-detail-variant { color:#ffd56f; font-weight:700; margin-bottom:16px; }
         .catalog-detail-copy { white-space:pre-wrap; overflow-wrap:anywhere; line-height:1.7; margin:0 0 18px; }
-        .catalog-details-modal .discover-btn { width:100%; min-height:44px; }
+        .catalog-details-modal .discover-btn { width:100%; min-height:44px; margin:0 !important; box-sizing:border-box; }
         #products .catalog-preview-grid .catalog-fixed-duration {
             display: flex; align-items: center; justify-content: center;
         }
