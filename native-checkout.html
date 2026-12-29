@@ -17,7 +17,15 @@ header select{width:auto}h1{margin-block:1.25rem 1rem}
 summary{cursor:pointer;font-weight:700;padding-block:.3rem}
 ol{padding-inline-start:1.5rem}li+li{margin-block-start:.7rem}li::marker{font-weight:700;color:#e7ba62}
 figure{margin:1rem 0 0;padding:.85rem;background:#151411;border:1px dashed #6e5b39;border-radius:.65rem;overflow-wrap:anywhere}
-figcaption{color:#ffdc94;font-size:.875rem;margin-block-end:.5rem}figure p{margin:.25rem 0}figure p+p{border-top:1px solid #474033;padding-block-start:.25rem}
+figcaption{color:#ffdc94;font-size:.875rem;margin-block-end:.65rem}
+.guide-diagram{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr));gap:.75rem;align-items:start}
+.guide-phone{display:grid;gap:.55rem;border:2px solid #75674f;border-radius:1.15rem;padding:.65rem;background:#24211c;font-size:.875rem}
+.guide-phone::before{content:"";width:2rem;height:.22rem;border-radius:1rem;background:#75674f;justify-self:center}
+.guide-field{display:grid;gap:.15rem;background:#151411;border-radius:.45rem;padding:.45rem .55rem}
+.guide-field span{color:#ded5c4}.guide-action{background:#e7ba62;color:#151411;border-radius:.5rem;text-align:center;padding:.4rem;font-weight:700}
+.guide-result{display:grid;gap:.5rem;border:1px solid #75674f;border-radius:.75rem;padding:.65rem;font-size:.875rem}
+.guide-result p{margin:0}.guide-result .guide-target{display:flex;align-items:baseline;gap:.45rem;border:1px solid #e7ba62;border-radius:.45rem;padding:.4rem;color:#ffe1a0}
+.guide-pointer{font-weight:800}.guide-pointer::before{content:"→"}[dir=rtl] .guide-pointer::before{content:"←"}
 #recovery{margin-block-start:1rem}#recover{padding-inline:0}#recovery-help,#order-private p{margin:.5rem 0;color:#d9d2c2}
 input,select,button{min-height:44px}#refresh,#telegram-option,#copy-order-key{background:transparent;color:#ffdc94}
 </style>
@@ -43,7 +51,18 @@ input,select,button{min-height:44px}#refresh,#telegram-option,#copy-order-key{ba
 </div>
 <div id="payment-guide" hidden>
 <ol id="payment-steps"></ol>
-<details><summary id="guide-title"></summary><figure><figcaption id="guide-example"></figcaption><div id="guide-rows"></div></figure></details>
+<details><summary id="guide-title"></summary>
+<figure><figcaption id="guide-example"></figcaption>
+<div class="guide-diagram">
+<div class="guide-phone">
+<strong id="guide-method"></strong>
+<div class="guide-field"><span data-copy="destination"></span><bdi>DEMO-123</bdi></div>
+<div class="guide-field"><span id="guide-amount-title"></span><bdi id="guide-demo-amount"></bdi></div>
+<div class="guide-action" id="guide-send"></div>
+</div>
+<div class="guide-result" id="guide-rows"></div>
+</div>
+</figure></details>
 </div>
 <form id="proof">
 <label id="payment-ref-label"><span data-copy="proof" id="proof-label"></span><input name="proof" maxlength="128" autocomplete="off"></label>

@@ -84,23 +84,41 @@ export async function mount(doc, catalog, service) {
         feedback[get('lang').value][networkLabels.indexOf(key)] ??
         liveCopy[get('lang').value][liveLabels.indexOf(key)];
     const guideText = () => guide[get('lang').value];
-    function renderGuide(method, state) {
+    function renderGuide(method, state, network) {
         const type = method === 'binance_pay' ? 'binance' :
             method === 'baridimob' ? 'baridi' : method.startsWith('usdt_') ? 'chain' : '';
         const panel = get('payment-guide');
         panel.hidden = !live || state !== 'pending' || !type;
         if (panel.hidden) return;
         const content = guideText();
-        for (const [id, tag, lines] of [
-            ['payment-steps', 'li', content[type]],
-            ['guide-rows', 'p', content.examples[type]]
-        ]) {
-            get(id).replaceChildren(...lines.map(text => {
-                const row = doc.createElement(tag);
-                row.textContent = text;
-                return row;
-            }));
-        }
+        get('guide-method').textContent = checkoutMethodName(method);
+        get('guide-amount-title').textContent = content.amount;
+        get('guide-demo-amount').textContent = type === 'baridi' ? '1 500 DZD' : '5.00 USDT';
+        get('guide-send').textContent = type === 'baridi' ? content.transfer : content.send;
+        get('payment-steps').replaceChildren(...content[type].map(text => {
+            const step = doc.createElement('li');
+            step.textContent = text;
+            return step;
+        }));
+        const [title, ...examples] = content.examples[type];
+        const heading = doc.createElement('strong');
+        heading.textContent = title;
+        const rows = examples.map((text, index) => {
+            const row = doc.createElement('p');
+            if (type !== 'chain' || index !== 0) {
+                row.className = 'guide-target';
+                const pointer = doc.createElement('span');
+                pointer.className = 'guide-pointer';
+                pointer.setAttribute('aria-hidden', 'true');
+                row.append(pointer);
+            }
+            const label = doc.createElement('bdi');
+            label.textContent = type === 'chain' && index === 0 && network
+                ? content.network + ' · ' + network : text;
+            row.append(label);
+            return row;
+        });
+        get('guide-rows').replaceChildren(heading, ...rows);
     }
     const say = key => { status = key; message.textContent = key ? t(key) : ''; };
     const selected = () => offers.get(offer.value);
@@ -154,7 +172,7 @@ export async function mount(doc, catalog, service) {
             state === 'pending' && expiresAt ? t('expiry') + ' · ' +
                 new Date(expiresAt * 1000).toLocaleString(get('lang').value) : '',
             delivery].filter(Boolean).join('\n');
-        renderGuide(method, state);
+        renderGuide(method, state, instructions?.network);
     }
     function translate() {
         doc.documentElement.lang = get('lang').value;

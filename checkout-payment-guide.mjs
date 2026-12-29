@@ -1,5 +1,6 @@
 export const guide = {
     fr: {
+        send: 'Envoyer', transfer: 'Valider le virement', network: 'Réseau',
         how: 'Comment payer ?', example: 'Exemple illustré', amount: 'Montant exact',
         copy: 'Copier', copied: 'Copié', copyFailed: 'Copie impossible. Réessayez.',
         copyKey: 'Copier la clé privée', recovery: 'Retrouver ma commande',
@@ -17,6 +18,7 @@ export const guide = {
             baridi: ['Virement → Reçu', 'Bénéficiaire · Montant · Référence', 'Joindre une image du reçu']}
     },
     en: {
+        send: 'Send', transfer: 'Confirm transfer', network: 'Network',
         how: 'How do I pay?', example: 'Illustrated example', amount: 'Exact amount',
         copy: 'Copy', copied: 'Copied', copyFailed: 'Could not copy. Try again.',
         copyKey: 'Copy private access key', recovery: 'Recover my order',
@@ -34,6 +36,7 @@ export const guide = {
             baridi: ['Transfer → Receipt', 'Recipient · Amount · Reference', 'Upload the receipt image']}
     },
     ar: {
+        send: 'إرسال', transfer: 'تأكيد التحويل', network: 'الشبكة',
         how: 'كيف أدفع؟', example: 'مثال توضيحي', amount: 'المبلغ المطلوب',
         copy: 'نسخ', copied: 'تم النسخ', copyFailed: 'تعذّر النسخ. حاول مجددًا.',
         copyKey: 'نسخ مفتاح المتابعة الخاص', recovery: 'استرجاع طلبي',
