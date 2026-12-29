@@ -20,7 +20,7 @@ export function createLiveCheckout(api) {
         },
         async status(key, reference) { return adapt(await session.recover(reference, key), key); },
         reset() { session.reset(); },
-        async submit(key, {reference, method, proof, receipt, payerHint}) {
+        async submit(key, {reference, method, proof, receipt}) {
             if (method === 'baridimob') {
                 const types = ['image/jpeg', 'image/png', 'image/webp'];
                 if (!receipt?.size || receipt.size > 2 * 1024 * 1024 || !types.includes(receipt.type)) throw new Error('invalid');
@@ -33,8 +33,7 @@ export function createLiveCheckout(api) {
                     content_type: receipt.type, data_base64: btoa(binary)}), key);
             }
             if (!proof || (method !== 'binance_pay' && !method?.startsWith('usdt_'))) throw new Error('invalid');
-            return view(await api.proof(reference, key, {payment_ref: proof,
-                ...(method === 'binance_pay' && payerHint ? {payer_hint: payerHint} : {})}), key);
+            return view(await api.proof(reference, key, {payment_ref: proof}), key);
         },
         async submitInput(key, reference, value) {
             return view(await api.customerInput(reference, key, value), key);

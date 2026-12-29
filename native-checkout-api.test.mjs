@@ -108,7 +108,7 @@ test('USDT uses proof only, preserves retry credentials and resets after a compl
             proofCalls++;
             assert.equal(ref, order.order_ref);
             assert.equal(secret, creates.at(-1).secret);
-            assert.deepEqual(body, {payment_ref: 'binance-order-id', payer_hint: 'payer-id'});
+            assert.deepEqual(body, {payment_ref: 'binance-order-id'});
             return {...order, status: 'awaiting_confirmation'};
         },
         async receipt() { assert.fail('USDT must never call /receipt'); }
@@ -120,7 +120,7 @@ test('USDT uses proof only, preserves retry credentials and resets after a compl
     assert.deepEqual(creates[0], creates[1]);
     const submission = {reference: pending.reference, method: pending.method};
     await assert.rejects(client.submit(pending.key, submission), /invalid/);
-    const review = await client.submit(pending.key, {...submission, proof: 'binance-order-id', payerHint: 'payer-id',
+    const review = await client.submit(pending.key, {...submission, proof: 'binance-order-id',
         receipt: new File(['unused'], 'unused.png', {type: 'image/png'})});
     assert.equal(proofCalls, 1);
     assert.equal(review.state, 'review');

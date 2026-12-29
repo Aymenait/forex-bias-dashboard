@@ -55,11 +55,11 @@ const feedback = {
 const networkLabels = ['loading', 'busy', 'network', 'retry', 'demoRecovery'];
 const labels = 'title demo offer currency method create proof receipt send refresh key recover pending verified delivered changed unavailable missing invalid instructions submitted'.split(' ');
 
-const liveLabels = 'review rejected expired payer reference privateRecovery customerInput sendInput binance txid destination expiry proofError newOrder manualCheck chainCheck autoCheck telegram support supportPrivacy'.split(' ');
+const liveLabels = 'review rejected expired reference privateRecovery customerInput sendInput binance txid destination expiry proofError newOrder manualCheck chainCheck autoCheck telegram support supportPrivacy'.split(' ');
 const liveCopy = {
-    fr: ['En cours de vérification', 'Preuve refusée', 'Commande expirée', 'Identifiant du payeur Binance (requis pour la vérification automatique)', 'Référence de commande', 'Conservez votre référence et votre clé en privé pour retrouver la commande.', 'Information requise pour la livraison', 'Envoyer', 'Order ID Binance Pay', 'Identifiant de transaction (TxID)', 'Destinataire', 'Expire le', 'Le serveur n’a pas accepté cette opération. Actualisez la commande avant de réessayer.', 'Nouvelle commande', 'Votre reçu sera vérifié manuellement sur le site.', 'Votre transaction sera vérifiée manuellement sur le site. Telegram propose aussi une vérification automatique pour cette offre.', 'Binance Pay est vérifié automatiquement si les données correspondent. Sinon, le paiement est examiné manuellement.', 'Continuer sur Telegram (facultatif)', 'Besoin d’aide ?', 'Pour le suivi, communiquez votre référence de commande et gardez votre clé privée.'],
-    ar: ['قيد المراجعة', 'رُفض الإثبات', 'انتهت صلاحية الطلب', 'معرّف الدافع في Binance (مطلوب للتحقق التلقائي)', 'مرجع الطلب', 'احتفظ بمرجع الطلب ومفتاحه بشكل خاص لاسترجاعه.', 'معلومات مطلوبة للتسليم', 'إرسال', 'رقم طلب Binance Pay', 'معرّف المعاملة (TxID)', 'المستفيد', 'ينتهي في', 'لم يقبل الخادم العملية. حدّث الطلب قبل المحاولة مرة أخرى.', 'طلب جديد', 'ستتم مراجعة إيصالك يدويًا على الموقع.', 'ستتم مراجعة معاملتك يدويًا على الموقع. يتوفر أيضًا التحقق التلقائي لهذا العرض عبر Telegram.', 'يتم التحقق من Binance Pay تلقائيًا عند تطابق البيانات. وفي الحالات الأخرى تتم المراجعة يدويًا.', 'المتابعة عبر Telegram (اختياري)', 'تحتاج مساعدة؟', 'لمتابعة الطلب، شارك مرجع الطلب واحتفظ بمفتاح الاسترجاع لنفسك.'],
-    en: ['Under review', 'Proof rejected', 'Order expired', 'Binance payer ID (required for automatic verification)', 'Order reference', 'Keep the order reference and access key private so you can recover your order.', 'Information required for delivery', 'Send', 'Binance Pay Order ID', 'Transaction ID (TxID)', 'Recipient', 'Expires', 'The server rejected this operation. Refresh your order before retrying.', 'New order', 'Your receipt will be reviewed manually on this website.', 'Your transaction will be reviewed manually on this website. Telegram also offers automatic verification for this offer.', 'Binance Pay is verified automatically when the payment details match. Otherwise, it is reviewed manually.', 'Continue on Telegram (optional)', 'Need help?', 'For order support, share your order reference and keep your access key private.']
+    fr: ['En cours de vérification', 'Preuve refusée', 'Commande expirée', 'Référence de commande', 'Conservez votre référence et votre clé en privé pour retrouver la commande.', 'Information requise pour la livraison', 'Envoyer', 'Order ID Binance Pay', 'Identifiant de transaction (TxID)', 'Destinataire', 'Expire le', 'Le serveur n’a pas accepté cette opération. Actualisez la commande avant de réessayer.', 'Nouvelle commande', 'Votre reçu sera vérifié manuellement sur le site.', 'Votre transaction sera vérifiée manuellement sur le site. Telegram propose aussi une vérification automatique pour cette offre.', 'Binance Pay est vérifié automatiquement si les données correspondent. Sinon, le paiement est examiné manuellement.', 'Continuer sur Telegram (facultatif)', 'Besoin d’aide ?', 'Pour le suivi, communiquez votre référence de commande et gardez votre clé privée.'],
+    ar: ['قيد المراجعة', 'رُفض الإثبات', 'انتهت صلاحية الطلب', 'مرجع الطلب', 'احتفظ بمرجع الطلب ومفتاحه بشكل خاص لاسترجاعه.', 'معلومات مطلوبة للتسليم', 'إرسال', 'رقم طلب Binance Pay (Order ID)', 'معرّف المعاملة (TxID)', 'المستفيد', 'ينتهي في', 'لم يقبل الخادم العملية. حدّث الطلب قبل المحاولة مرة أخرى.', 'طلب جديد', 'ستتم مراجعة إيصالك يدويًا على الموقع.', 'ستتم مراجعة معاملتك يدويًا على الموقع. يتوفر أيضًا التحقق التلقائي لهذا العرض عبر Telegram.', 'يتم التحقق من Binance Pay تلقائيًا عند تطابق البيانات. وفي الحالات الأخرى تتم المراجعة يدويًا.', 'المتابعة عبر Telegram (اختياري)', 'تحتاج مساعدة؟', 'لمتابعة الطلب، شارك مرجع الطلب واحتفظ بمفتاح الاسترجاع لنفسك.'],
+    en: ['Under review', 'Proof rejected', 'Order expired', 'Order reference', 'Keep the order reference and access key private so you can recover your order.', 'Information required for delivery', 'Send', 'Binance Pay Order ID', 'Transaction ID (TxID)', 'Recipient', 'Expires', 'The server rejected this operation. Refresh your order before retrying.', 'New order', 'Your receipt will be reviewed manually on this website.', 'Your transaction will be reviewed manually on this website. Telegram also offers automatic verification for this offer.', 'Binance Pay is verified automatically when the payment details match. Otherwise, it is reviewed manually.', 'Continue on Telegram (optional)', 'Need help?', 'For order support, share your order reference and keep your access key private.']
 };
 export async function mount(doc, catalog, service) {
     const get = id => doc.getElementById(id);
@@ -159,7 +159,6 @@ export async function mount(doc, catalog, service) {
         get('proof').hidden = state !== 'pending' || (!live && submitted);
         get('proof-label').textContent = t(method === 'binance_pay' ? 'binance' :
             method.startsWith('usdt_') ? 'txid' : 'proof');
-        get('payer-label').hidden = method !== 'binance_pay';
         get('customer-input').hidden = !needsInput;
         get('input-label').textContent = inputLabel || t('customerInput');
         get('input-instructions').textContent = inputInstructions || '';
@@ -185,7 +184,7 @@ export async function mount(doc, catalog, service) {
         for (const [id, key] of Object.entries({
             'amount-title': 'amount', 'copy-amount': 'copy', 'copy-recipient': 'copy',
             'copy-order-key': 'copyKey', 'recovery-title': 'recovery',
-            'guide-title': 'how', 'guide-example': 'example', 'payer-copy': 'payer'
+            'guide-title': 'how', 'guide-example': 'example'
         })) get(id).textContent = content[key];
         say(status);
         updatePrice();
@@ -310,7 +309,7 @@ export async function mount(doc, catalog, service) {
         run(proofForm.querySelector('button'), async () => {
             currentOrder = await service.submit(currentOrder.key, {
                 reference: currentOrder.reference, method: currentOrder.method, proof: proofForm.elements.proof.value.trim(),
-                payerHint: proofForm.elements.payer.value.trim(), receipt: proofForm.elements.receipt.files[0]});
+                receipt: proofForm.elements.receipt.files[0]});
             proofForm.reset();
             renderOrder();
         });
