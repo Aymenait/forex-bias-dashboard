@@ -1,6 +1,7 @@
 import {createCheckoutApi} from './native-checkout-api.mjs';
 import {checkoutMethodName, createLiveCheckout} from './native-checkout-live.mjs';
 import {createPreview, priceFor, createCatalogCurrency} from './catalog-preview.mjs';
+import {guide} from './checkout-payment-guide.mjs';
 
 export const methods = {DZD: ['BaridiMob'], USDT: ['Binance Pay', 'USDT']};
 const maxReceipt = 2 * 1024 * 1024;
@@ -82,6 +83,25 @@ export async function mount(doc, catalog, service) {
     const t = key => copy[get('lang').value][labels.indexOf(key)] ??
         feedback[get('lang').value][networkLabels.indexOf(key)] ??
         liveCopy[get('lang').value][liveLabels.indexOf(key)];
+    const guideText = () => guide[get('lang').value];
+    function renderGuide(method, state) {
+        const type = method === 'binance_pay' ? 'binance' :
+            method === 'baridimob' ? 'baridi' : method.startsWith('usdt_') ? 'chain' : '';
+        const panel = get('payment-guide');
+        panel.hidden = !live || state !== 'pending' || !type;
+        if (panel.hidden) return;
+        const content = guideText();
+        for (const [id, tag, lines] of [
+            ['payment-steps', 'li', content[type]],
+            ['guide-rows', 'p', content.examples[type]]
+        ]) {
+            get(id).replaceChildren(...lines.map(text => {
+                const row = doc.createElement(tag);
+                row.textContent = text;
+                return row;
+            }));
+        }
+    }
     const say = key => { status = key; message.textContent = key ? t(key) : ''; };
     const selected = () => offers.get(offer.value);
     const price = () => live ? serverQuote?.amount : revisedPrice === undefined ? priceFor(selected(), currency.value) : revisedPrice;
@@ -105,7 +125,7 @@ export async function mount(doc, catalog, service) {
     };
     function renderOrder() {
         if (!currentOrder) return;
-        const {reference, price, currency, method, state, key, submitted, instructions,
+        const {reference, price, currency, method, state, submitted, instructions,
             expiresAt, delivery, needsInput, inputLabel, inputInstructions} = currentOrder;
         get('order').hidden = false;
         form.hidden = live;
@@ -122,20 +142,30 @@ export async function mount(doc, catalog, service) {
         get('customer-input').hidden = !needsInput;
         get('input-label').textContent = inputLabel || t('customerInput');
         get('input-instructions').textContent = inputInstructions || '';
-        get('details').textContent = [reference, price + ' ' + currency, checkoutMethodName(method), t(state),
+        get('order-state').textContent = t(state);
+        get('order-amount').textContent = price + ' ' + currency;
+        get('recipient-row').hidden = !instructions?.destination || state !== 'pending';
+        get('order-recipient').textContent = instructions?.destination || '';
+        get('details').textContent = [t('reference') + ' · ' + reference, checkoutMethodName(method),
             submitted && state === 'pending' ? t('submitted') : '',
             live ? '' : t('instructions'),
-            instructions?.destination ? t('destination') + ' · ' + instructions.destination : '',
             instructions?.network, instructions?.beneficiary_name,
             state === 'pending' && live ? methodReview(method) : '',
             state === 'pending' && expiresAt ? t('expiry') + ' · ' +
                 new Date(expiresAt * 1000).toLocaleString(get('lang').value) : '',
-            t('key') + ' · ' + key, delivery].filter(Boolean).join('\n');
+            delivery].filter(Boolean).join('\n');
+        renderGuide(method, state);
     }
     function translate() {
         doc.documentElement.lang = get('lang').value;
         doc.documentElement.dir = get('lang').value === 'ar' ? 'rtl' : 'ltr';
         for (const element of doc.querySelectorAll('[data-copy]')) element.textContent = t(element.dataset.copy);
+        const content = guideText();
+        for (const [id, key] of Object.entries({
+            'amount-title': 'amount', 'copy-amount': 'copy', 'copy-recipient': 'copy',
+            'copy-order-key': 'copyKey', 'recovery-title': 'recovery',
+            'guide-title': 'how', 'guide-example': 'example'
+        })) get(id).textContent = content[key];
         say(status);
         updatePrice();
         renderOrder();
@@ -193,6 +223,20 @@ export async function mount(doc, catalog, service) {
     const language = entry.get('lang') || localStorage.getItem('language');
     get('lang').value = Object.hasOwn(copy, language) ? language : 'fr';
     get('lang').onchange = translate;
+    for (const [id, value] of [
+        ['copy-amount', () => String(currentOrder.price)],
+        ['copy-recipient', () => currentOrder.instructions?.destination],
+        ['copy-order-key', () => currentOrder.key]
+    ]) {
+        get(id).onclick = async () => {
+            try {
+                await navigator.clipboard.writeText(value());
+                get('copy-status').textContent = guideText().copied;
+            } catch {
+                get('copy-status').textContent = guideText().copyFailed;
+            }
+        };
+    }
     const selection = createCatalogCurrency({storage: localStorage, onChange(unit) {
         currency.value = unit;
         updateSelection();
@@ -257,6 +301,8 @@ export async function mount(doc, catalog, service) {
         proofForm.reset();
         get('customer-input').reset();
         get('details').textContent = '';
+        get('copy-status').textContent = '';
+        get('order-private').open = false;
         get('order').hidden = true;
         form.hidden = false;
         offer.focus();
@@ -273,6 +319,7 @@ export async function mount(doc, catalog, service) {
             currentOrder = await service.status(recovery.elements.key.value.trim(),
                 recovery.elements.reference.value.trim());
             recovery.reset();
+            get('recovery').open = false;
             renderOrder();
         });
     };

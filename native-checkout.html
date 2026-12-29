@@ -7,10 +7,25 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:#111111;color:#f3f0e8;font:1rem/1.5 system-ui}main{max-width:42rem;margin:auto;padding:clamp(1rem,5vw,3rem)}header{display:flex;justify-content:space-between;align-items:center}label[hidden],form[hidden],section[hidden],p[hidden],button[hidden]{display:none}section,form{display:grid;gap:1rem}form{padding:1.25rem;background:#1d1c19;border-radius:1rem}label{display:grid;gap:.35rem}input,select,button{font:inherit;padding:.65rem;border:1px solid #6e5b39;border-radius:.5rem;background:#151411;color:inherit;width:100%;min-width:0}button{background:#e7ba62;color:#151411;font-weight:bold;cursor:pointer}button:disabled{opacity:.55}[hidden]{display:none}output{overflow-wrap:anywhere;white-space:pre-wrap}a{color:#e7ba62}
 </style>
+<style>
+header select{width:auto}h1{margin-block:1.25rem 1rem}
+.order-summary,details{background:#1d1c19;border:1px solid #474033;border-radius:1rem;padding:1rem}
+.order-summary{display:grid;gap:.8rem}#order-state{justify-self:start;background:#332a19;color:#ffdc94;border-radius:1rem;padding:.25rem .75rem;font-weight:700}
+.summary-row{display:flex;align-items:center;justify-content:space-between;gap:.75rem}
+.summary-row div{min-width:0}.summary-row button{width:auto;flex:none}
+.summary-row output{display:block;font-weight:700}#order-amount{font-size:1.35rem}
+summary{cursor:pointer;font-weight:700;padding-block:.3rem}
+ol{padding-inline-start:1.5rem}li+li{margin-block-start:.7rem}li::marker{font-weight:700;color:#e7ba62}
+figure{margin:1rem 0 0;padding:.85rem;background:#151411;border:1px dashed #6e5b39;border-radius:.65rem;overflow-wrap:anywhere}
+figcaption{color:#ffdc94;font-size:.875rem;margin-block-end:.5rem}figure p{margin:.25rem 0}figure p+p{border-top:1px solid #474033;padding-block-start:.25rem}
+#recovery{margin-block-start:1rem}#recover{padding-inline:0}#recovery-help,#order-private p{margin:.5rem 0;color:#d9d2c2}
+input,select,button{min-height:44px}#refresh,#telegram-option,#copy-order-key{background:transparent;color:#ffdc94}
+</style>
 <main>
 <header><a href="/">3Ahub</a><select id="lang" aria-label="Language"><option value="fr">Français</option><option value="ar">العربية</option><option value="en">English</option></select></header>
 <h1 data-copy="title"></h1>
 <p data-copy="demo" id="demo" hidden></p>
+<p id="status" role="status"></p>
 <form id="checkout">
 <label><span data-copy="offer"></span><select name="offer" required></select></label>
 <label><span data-copy="currency"></span><select name="currency"><option>DZD</option><option>USDT</option></select></label>
@@ -20,7 +35,16 @@
 <button type="button" id="telegram-option" data-copy="telegram" hidden></button>
 </form>
 <section id="order" hidden>
+<div class="order-summary">
+<output id="order-state" aria-live="polite"></output>
+<div class="summary-row"><div><span id="amount-title"></span><output id="order-amount" dir="ltr"></output></div><button type="button" id="copy-amount"></button></div>
+<div class="summary-row" id="recipient-row" hidden><div><span data-copy="destination"></span><output id="order-recipient" dir="ltr"></output></div><button type="button" id="copy-recipient"></button></div>
 <output id="details" aria-live="polite"></output>
+</div>
+<div id="payment-guide" hidden>
+<ol id="payment-steps"></ol>
+<details><summary id="guide-title"></summary><figure><figcaption id="guide-example"></figcaption><div id="guide-rows"></div></figure></details>
+</div>
 <form id="proof">
 <label id="payment-ref-label"><span data-copy="proof" id="proof-label"></span><input name="proof" maxlength="128" autocomplete="off"></label>
 <label id="payer-label" hidden><span data-copy="payer"></span><input name="payer" maxlength="128" autocomplete="off"></label>
@@ -32,21 +56,24 @@
 <p id="input-instructions"></p><button data-copy="sendInput"></button>
 </form>
 <button id="refresh" data-copy="refresh"></button>
+<details id="order-private"><summary data-copy="key"></summary><p data-copy="privateRecovery"></p><button type="button" id="copy-order-key"></button></details>
+<output id="copy-status" aria-live="polite"></output>
 <button id="new-order" data-copy="newOrder" hidden></button>
 </section>
+<details id="recovery"><summary id="recovery-title"></summary>
 <form id="recover">
 <label id="reference-label"><span data-copy="reference"></span><input name="reference" maxlength="100" required autocomplete="off"></label>
 <label><span data-copy="key"></span><input name="key" type="password" required autocomplete="off"></label>
 <button data-copy="recover"></button>
 </form>
 <p id="recovery-help" data-copy="privateRecovery"></p>
+</details>
 <p>
     <span data-copy="support"></span>
     <a href="https://t.me/Redikma2" target="_blank" rel="noopener noreferrer">Telegram</a>
 </p>
 <p data-copy="supportPrivacy"></p>
-<p id="status" role="status"></p>
 <button id="retry" data-copy="retry" hidden></button>
 </main>
-<script type="module" src="./native-checkout.mjs?v=telegram-support"></script>
+<script type="module" src="./native-checkout.mjs?v=payment-guide"></script>
 </html>

@@ -1,0 +1,53 @@
+export const guide = {
+    fr: {
+        how: 'Comment payer ?', example: 'Exemple illustré', amount: 'Montant exact',
+        copy: 'Copier', copied: 'Copié', copyFailed: 'Copie impossible. Réessayez.',
+        copyKey: 'Copier la clé privée', recovery: 'Retrouver ma commande',
+        binance: ['Ouvrez Binance Pay et envoyez le montant exact au destinataire affiché.',
+            'Ouvrez le paiement dans l’historique Binance Pay et relevez son Order ID. Relevez aussi votre propre identifiant Binance (Payer ID).',
+            'Saisissez les deux identifiants ci-dessous. La référence de la boutique sert au suivi de la commande.'],
+        chain: ['Dans votre portefeuille, choisissez USDT et le réseau indiqué ci-dessus.',
+            'Vérifiez le réseau, le montant exact et l’adresse du destinataire avant de confirmer.',
+            'Ouvrez le transfert terminé dans l’historique, copiez le TxID (hash de transaction) et envoyez-le ci-dessous.'],
+        baridi: ['Dans BaridiMob, ouvrez Virement et saisissez le bénéficiaire et le montant indiqués.',
+            'Vérifiez les données, confirmez le virement et enregistrez le reçu.',
+            'Ajoutez une image lisible du reçu ci-dessous pour la vérification.'],
+        examples: {binance: ['Historique Binance Pay → Détails du paiement', 'Order ID : EXEMPLE-123', 'Votre Payer ID : 000000'],
+            chain: ['Historique → Détails du transfert', 'Réseau : celui indiqué ci-dessus', 'TxID : a1b2…c3d4'],
+            baridi: ['Virement → Reçu', 'Bénéficiaire · Montant · Référence', 'Joindre une image du reçu']}
+    },
+    en: {
+        how: 'How do I pay?', example: 'Illustrated example', amount: 'Exact amount',
+        copy: 'Copy', copied: 'Copied', copyFailed: 'Could not copy. Try again.',
+        copyKey: 'Copy private access key', recovery: 'Recover my order',
+        binance: ['Open Binance Pay and send the exact amount to the recipient shown above.',
+            'Open the payment in your Binance Pay history and find its Order ID. Find your own Binance user ID (Payer ID) too.',
+            'Enter both IDs below. Use the store reference to track your order.'],
+        chain: ['In your wallet, choose USDT and the network shown above.',
+            'Check the network, exact amount and recipient address before confirming.',
+            'Open the completed transfer in your history, copy the TxID (transaction hash) and submit it below.'],
+        baridi: ['In BaridiMob, open Transfer and enter the recipient and amount shown above.',
+            'Check the details, confirm the transfer and save the receipt.',
+            'Upload a clear image of that receipt below for verification.'],
+        examples: {binance: ['Binance Pay history → Payment details', 'Order ID: EXAMPLE-123', 'Your Payer ID: 000000'],
+            chain: ['History → Transfer details', 'Network: as shown above', 'TxID: a1b2…c3d4'],
+            baridi: ['Transfer → Receipt', 'Recipient · Amount · Reference', 'Upload the receipt image']}
+    },
+    ar: {
+        how: 'كيف أدفع؟', example: 'مثال توضيحي', amount: 'المبلغ المطلوب',
+        copy: 'نسخ', copied: 'تم النسخ', copyFailed: 'تعذّر النسخ. حاول مجددًا.',
+        copyKey: 'نسخ مفتاح المتابعة الخاص', recovery: 'استرجاع طلبي',
+        binance: ['افتح Binance Pay وأرسل المبلغ المطلوب إلى المستفيد الظاهر أعلاه.',
+            'افتح تفاصيل الدفع في سجل Binance Pay وخذ رقم عملية الدفع (Order ID). خذ أيضًا معرّف حسابك أنت في Binance (Payer ID).',
+            'أدخل الرقمين أدناه. مرجع المتجر يُستخدم لمتابعة طلبك.'],
+        chain: ['اختر USDT في محفظتك واختر نفس الشبكة الظاهرة أعلاه.',
+            'راجع الشبكة والمبلغ وعنوان المستفيد قبل تأكيد التحويل.',
+            'افتح التحويل المكتمل في السجل وانسخ معرّف المعاملة (TxID) وأرسله أدناه.'],
+        baridi: ['افتح التحويل في BaridiMob وأدخل المستفيد والمبلغ الظاهرين أعلاه.',
+            'راجع المعلومات، أكّد التحويل واحفظ الوصل.',
+            'أرفق صورة واضحة للوصل أدناه للتحقق.'],
+        examples: {binance: ['سجل Binance Pay ← تفاصيل الدفع', 'Order ID: EXAMPLE-123', 'معرّف الدافع: 000000'],
+            chain: ['السجل ← تفاصيل التحويل', 'الشبكة: كما تظهر أعلاه', 'TxID: a1b2…c3d4'],
+            baridi: ['التحويل ← الوصل', 'المستفيد · المبلغ · المرجع', 'إرفاق صورة الوصل']}
+    }
+};
