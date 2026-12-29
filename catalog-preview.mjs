@@ -390,6 +390,7 @@ const searchLabels = {
     fr: {label: 'Rechercher un produit ou une offre', empty: 'Aucun résultat. Essayez une autre recherche ou catégorie.', clear: 'Effacer', stock: 'En stock'},
     en: {label: 'Search products or offers', empty: 'No matches. Try another search or category.', clear: 'Clear search', stock: 'In stock'}
 };
+const publicLinkHeading = {ar: 'روابط مفيدة', fr: 'Liens utiles', en: 'Useful links'};
 
 const offerCategory = offer => categoryFilters.get(String(offer.category || '').trim().toLowerCase())
     || (offer.id === 'ahoALYPuV0' ? 'courses' : '');
@@ -426,6 +427,8 @@ function openDetails(doc, offer, group, language, unit, source) {
     if (details.textContent) dialog.append(details);
     const links = catalogLinks(offer, language);
     if (links.length) {
+        const linkHeading = doc.createElement('h3');
+        linkHeading.textContent = publicLinkHeading[language] || publicLinkHeading.en;
         const list = doc.createElement('ul');
         list.className = 'catalog-detail-copy';
         for (const {url, label} of links) {
@@ -438,7 +441,7 @@ function openDetails(doc, offer, group, language, unit, source) {
             item.append(link);
             list.append(item);
         }
-        dialog.append(list);
+        dialog.append(linkHeading, list);
     }
     dialog.append(close); doc.body.append(dialog); dialog.showModal(); close.focus();
 }

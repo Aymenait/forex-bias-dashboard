@@ -252,7 +252,7 @@
         });
         render();
         if (!window.MarketCatalogPreviewConfig) return;
-        catalogClient = import('./catalog-preview.mjs?v=public-catalog-links').then(module => {
+        catalogClient = import('./catalog-preview.mjs?v=durable-catalog-links').then(module => {
             const config = window.MarketCatalogPreviewConfig;
             const client = module.createPreview(config);
             const currencyPicker = $('catalog-currency');
