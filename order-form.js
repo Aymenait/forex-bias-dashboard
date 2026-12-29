@@ -229,7 +229,10 @@
                     </form>
                     <p class="modal-footer-text" id="checkout-note"></p>
                     <p style="text-align:center; margin:15px 0 3px; font-size:.85rem;">
+                        <span id="checkout-support-label"></span>
                         <a id="checkout-support" href="https://wa.me/213782125821" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline"></a>
+                        <span aria-hidden="true"> · </span>
+                        <a id="checkout-telegram-support" href="https://t.me/Redikma2" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline">Telegram</a>
                     </p>
                 </div>
             </div>
