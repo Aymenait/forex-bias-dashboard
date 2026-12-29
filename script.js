@@ -4265,6 +4265,7 @@ window.currentLang = currentLang;
 window.changeLanguage = changeLanguage;
 
 function changeLanguage(lang) {
+    if (!Object.hasOwn(translations, lang)) lang = 'ar';
     currentLang = lang;
     window.currentLang = lang; // Update global state
     document.documentElement.lang = lang;
@@ -4742,6 +4743,8 @@ async function loadAllReviews() {
 
 // Display reviews on homepage
 async function displayHomepageReviews() {
+    const rating = document.getElementById('average-rating-display');
+    if (rating) rating.hidden = true;
     try {
         const reviews = await loadAllReviews();
         const reviewsGrid = document.getElementById('reviews-grid');
@@ -4767,6 +4770,7 @@ async function displayHomepageReviews() {
         if (avgRatingElement) avgRatingElement.textContent = avgRating.toFixed(1);
         if (totalReviewsElement) totalReviewsElement.textContent = totalReviews;
         updateStars('average-stars', avgRating);
+        if (rating && Number.isFinite(avgRating)) rating.hidden = false;
 
         // Display first 6 reviews
         const displayReviews = reviews.slice(0, 6);
@@ -6393,7 +6397,7 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 
     window.applyProductCategoryFilter = function(filter = 'all') {
-        document.querySelectorAll('.product-card').forEach(card => {
+        document.querySelectorAll('.product-card:not(.catalog-live-card)').forEach(card => {
             const category = normalizeCardCategory(card);
             card.setAttribute('data-category', category);
 
@@ -6410,6 +6414,7 @@ document.addEventListener('DOMContentLoaded', function() {
         if (typeof window.applyMobileCategoryFilter === 'function') {
             window.applyMobileCategoryFilter(filter);
         }
+        document.dispatchEvent(new Event('catalog-category-change'));
     };
 
     // Filter functionality

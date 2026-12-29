@@ -164,6 +164,8 @@ test('fixed duration is derived only from explicit current offer metadata/name',
   assert.equal(displayedDuration({name:'Claude API – 10M Tokens | 30-Days'},'en'),'30 days');
   assert.equal(displayedDuration({name:'Claude API – 10M Tokens'},'en'),'');
   assert.equal(displayedDuration({name:'Amazon Prime 1M'},'fr'),'1 mois');
+  assert.equal(displayedDuration({name:'Canva Pro 3 Years | 1 Year warranty'},'en'),'3 years');
+  assert.equal(displayedDuration({name:'Canva Pro | 1 Year warranty'},'en'),'');
   assert.equal(displayedDuration({name:'Muse AI 1 Billion Tokens'},'en'),'');
   assert.equal(displayedDuration({name:'Unspecified',duration_days:7},'fr'),'7 jours');
 });

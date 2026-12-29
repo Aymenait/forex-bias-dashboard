@@ -252,7 +252,7 @@
         });
         render();
         if (!window.MarketCatalogPreviewConfig) return;
-        catalogClient = import('./catalog-preview.mjs?v=checkout-handoff-v1').then(module => {
+        catalogClient = import('./catalog-preview.mjs?v=catalog-usability').then(module => {
             const config = window.MarketCatalogPreviewConfig;
             const client = module.createPreview(config);
             const currencyPicker = $('catalog-currency');

@@ -36,7 +36,7 @@
 .live-hero {
     isolation: isolate;
     position: relative;
-    min-height: clamp(360px, 62svh, 620px);
+    min-height: clamp(245px, 42svh, 410px);
     display: grid;
     place-items: center;
     overflow: hidden;
@@ -205,9 +205,9 @@
     .homepage-redesign .mobile-bottom-nav .nav-item { min-height: 44px; }
 
     .live-hero {
-        min-height: clamp(340px, calc(100vw - 10px), 420px);
+        min-height: clamp(210px, 58vw, 260px);
         margin-top: 6px;
-        padding: 28px 16px 58px;
+        padding: 18px 16px 48px;
     }
     .live-hero-media {
         mask-image: radial-gradient(ellipse 75% 66% at center, #000 39%, transparent 85%);
@@ -232,3 +232,29 @@
     .live-hero-enter { animation: none; }
     .live-hero-media > :is(img, video) { transition: none; }
 }
+
+#average-rating-display[hidden] { display: none !important; }
+#products { padding-block-start: clamp(18px, 4vw, 36px); }
+#products .section-header { margin-block-end: 1rem; }
+#products .catalog-search {
+    display: flex; align-items: end; gap: .55rem;
+    max-width: 42rem; margin: 0 auto 1rem;
+}
+.catalog-search label { display: grid; flex: 1; min-width: 0; gap: .35rem; }
+.catalog-search input, .catalog-search button, .catalog-select select {
+    min-height: 44px; min-width: 0; border: 1px solid #82704c;
+    border-radius: .55rem; background: #171410; color: #f9edd4;
+    padding: .5rem .7rem; font: inherit;
+}
+.catalog-search button:disabled { opacity: .6; }
+#products .catalog-preview-grid .catalog-live-card { gap: .55rem; padding: .85rem; }
+#products .catalog-preview-grid .catalog-card-media { height: 108px !important; min-height: 108px !important; }
+#products .catalog-live-card :is(h3, p, .price-tag) { margin-block: 0; }
+#products .catalog-live-card .description { min-height: 0; font-size: .82rem; }
+#products .catalog-live-card .catalog-excerpt {
+    color: #ddd4c4; font-size: .85rem; overflow: hidden;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+}
+.catalog-select { display: grid; gap: .22rem; font-size: .85rem; }
+.catalog-select select { width: 100%; }
+#products .catalog-live-card :is(.order-btn, .catalog-details) { min-height: 44px; }

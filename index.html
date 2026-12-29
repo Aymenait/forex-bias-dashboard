@@ -23,19 +23,23 @@
     <script>
         // Early language detection
         (function () {
-            const savedLang = localStorage.getItem('preferredLanguage') || 'ar';
+            const supported = ['ar', 'fr', 'en'];
+            const preferred = localStorage.getItem('preferredLanguage');
+            const browser = navigator.language?.split('-')[0];
+            const savedLang = supported.includes(preferred) ? preferred :
+                supported.includes(browser) ? browser : 'ar';
             document.documentElement.lang = savedLang;
             document.documentElement.dir = (savedLang === 'ar') ? 'rtl' : 'ltr';
         })();
     </script>
 
     <!-- Primary Meta Tags -->
-    <title>3Ahub | Ù…ØªØ¬Ø±Ùƒ Ø§Ù„Ø±Ù‚Ù…ÙŠ Ø§Ù„Ø£ÙˆÙ„ ÙÙŠ Ø§Ù„Ø¬Ø²Ø§Ø¦Ø±</title>
-    <meta name="title" content="3Ahub | Ù…ØªØ¬Ø±Ùƒ Ø§Ù„Ø±Ù‚Ù…ÙŠ Ø§Ù„Ø£ÙˆÙ„ ÙÙŠ Ø§Ù„Ø¬Ø²Ø§Ø¦Ø± ðŸ‡©ðŸ‡¿">
+    <title>3Ahub | متجرك الرقمي الأول في الجزائر</title>
+    <meta name="title" content="3Ahub | متجرك الرقمي الأول في الجزائر 🇩🇿">
     <meta name="description"
-        content="Ø§Ø´ØªØ±Ø§ÙƒØ§Øª NetflixØŒ Adobe Creative CloudØŒ ChatGPT ÙˆØ§Ù„Ù…Ø²ÙŠØ¯ Ø¨Ø£ÙØ¶Ù„ Ø§Ù„Ø£Ø³Ø¹Ø§Ø± ÙÙŠ Ø§Ù„Ø¬Ø²Ø§Ø¦Ø±. ØªØ³Ù„ÙŠÙ… ÙÙˆØ±ÙŠØŒ Ø¯Ø¹Ù… ÙÙ†ÙŠ 24/7 ÙˆØ¶Ù…Ø§Ù† ÙƒØ§Ù…Ù„. Ø§Ø¨Ø¯Ø£ Ø§Ù„Ø¢Ù†!">
+        content="تصفّح الاشتراكات والمنتجات الرقمية على 3Ahub. راجع السعر وتفاصيل كل عرض قبل الطلب.">
     <meta name="keywords"
-        content="3Ahub, 3Ahub, Algerie Market, Ù…Ø§Ø±ÙƒØª Ø§Ù„Ø¬ÙŠØ±ÙŠØ§, Ù†ÙŠØªÙÙ„ÙƒØ³ Ø§Ù„Ø¬Ø²Ø§Ø¦Ø±, Netflix Algeria, Adobe Creative Cloud Algeria, ChatGPT Plus Algeria, Ø§Ø´ØªØ±Ø§ÙƒØ§Øª Ø±Ù‚Ù…ÙŠØ© Ø§Ù„Ø¬Ø²Ø§Ø¦Ø±, Ø¨Ø±Ø§Ù…Ø¬ Ø£ØµÙ„ÙŠØ©, Ø¨Ø·Ø§Ù‚Ø§Øª Ù‡Ø¯Ø§ÙŠØ§, BaridiMob, CCP, ÙÙ„ÙŠÙƒØ³ÙŠ, Ø§Ø´ØªØ±Ø§Ùƒ ÙƒØ§Ù†ÙØ§, Ø§Ø´ØªØ±Ø§Ùƒ ÙƒØ§Ø¨ ÙƒØ§Øª, Digital Subscriptions, Premium Accounts, Software License, Streaming Services, AI Tools, Services NumÃ©riques, Comptes Premium, Logiciels Originaux, Abonnements Streaming, Outils IA, Ø§Ø´ØªØ±Ø§Ùƒ Ø¨Ø±ÙŠÙ…ÙŠÙˆÙ…, Ø­Ø³Ø§Ø¨Ø§Øª Ø£ØµÙ„ÙŠØ©, Ø®Ø¯Ù…Ø§Øª Ø±Ù‚Ù…ÙŠØ©, Ù…ØªØ¬Ø± ØªØ·Ø¨ÙŠÙ‚Ø§Øª">
+        content="3Ahub, 3Ahub, Algerie Market, ماركت الجيريا, نيتفلكس الجزائر, Netflix Algeria, Adobe Creative Cloud Algeria, ChatGPT Plus Algeria, اشتراكات رقمية الجزائر, برامج أصلية, بطاقات هدايا, BaridiMob, CCP, فليكسي, اشتراك كانفا, اشتراك كاب كات, Digital Subscriptions, Premium Accounts, Software License, Streaming Services, AI Tools, Services Numériques, Comptes Premium, Logiciels Originaux, Abonnements Streaming, Outils IA, اشتراك بريميوم, حسابات أصلية, خدمات رقمية, متجر تطبيقات">
     <meta name="author" content="3Ahub">
     <meta name="robots" content="index, follow">
     <meta name="theme-color" content="#000000">
@@ -428,120 +432,12 @@
         @keyframes product-spin {
             to { transform: rotate(360deg); }
         }
-        .site-gate {
-            position: fixed !important;
-            inset: 0 !important;
-            z-index: 2147483646 !important;
-            display: block !important;
-            min-height: 100dvh !important;
-            background: #020309 !important;
-        }
-
-        body.gate-open,
-        html.gate-open {
-            overflow: hidden !important;
-        }
     </style>
-    <link rel="stylesheet" href="site-gate.css?v=7">
     <link rel="stylesheet" href="order-form.css">
-    <link rel="stylesheet" href="catalog-hero.css?v=3">
+    <link rel="stylesheet" href="catalog-hero.css?v=4">
 </head>
 
 <body class="homepage-redesign">
-    <section class="site-gate is-ready" aria-label="3Ahub entry screen">
-        <div class="site-gate-nebula"></div>
-        <div class="site-gate-stars"></div>
-        <div class="site-gate-vignette"></div>
-        <div class="site-gate-wall" aria-hidden="true">
-            <div class="site-gate-rail site-gate-games-rail">
-                <span class="site-gate-rail-label">Steam Offline games</span>
-                <div class="site-gate-track">
-                    <div class="site-gate-tile site-gate-tile-wide"><img decoding="async" fetchpriority="low" src="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3768760/dbe86ebd2edb4c77d113e9e2feefeb90189fabc9/header.jpg?t=1780705646" alt=""><span>Steam offline</span></div>
-                    <div class="site-gate-tile"><img decoding="async" fetchpriority="low" src="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2215200/a07a9a6c0c9c1225f5b260b4f29fe40e6f099f6b/header.jpg?t=1780591479" alt=""><span>PC games</span></div>
-                    <div class="site-gate-tile"><img decoding="async" fetchpriority="low" src="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3764200/ce5437442768e38eb575f205ab9397d0264017b0/header.jpg?t=1779840172" alt=""><span>Action titles</span></div>
-                    <div class="site-gate-tile"><img decoding="async" fetchpriority="low" src="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1962700/header.jpg?t=1780372044" alt=""><span>Adventure titles</span></div>
-                    <div class="site-gate-tile"><img decoding="async" fetchpriority="low" src="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3751260/a7062f3b59d491c2678e3fd7ce2672858e480641/header.jpg?t=1780740503" alt=""><span>New releases</span></div>
-                    <div class="site-gate-tile"><img decoding="async" fetchpriority="low" src="https://i.pinimg.com/736x/71/8b/41/718b41945aab84bd2276c762266931d0.jpg" alt=""><span>Gaming deals</span></div>
-                </div>
-            </div>
-        </div>
-        <div class="site-gate-center">
-            <div>
-                <img class="site-gate-logo" src="/assets/performance/logo-fast.webp" alt="3Ahub">
-                <h1 class="site-gate-title">Entrez <em>3Ahub</em></h1>
-                <p class="site-gate-subtitle">Choose your section</p>
-                <div class="site-gate-progress" aria-hidden="true">
-                    <span></span>
-                </div>
-                <div class="site-gate-actions" aria-label="Choose catalog">
-                    <button class="site-gate-enter site-gate-choice site-gate-products" type="button" data-gate-target="products" data-ready-label="Digital products">
-                        <span class="site-gate-choice-kicker">Catalog</span>
-                        <span class="site-gate-choice-title">Digital products</span>
-                        <span class="site-gate-choice-note">AI, streaming, design and software</span>
-                    </button>
-                    <button class="site-gate-choice site-gate-games" type="button" data-gate-target="games" data-ready-label="Steam Offline games">
-                        <span class="site-gate-choice-kicker">Gaming</span>
-                        <span class="site-gate-choice-title">Steam Offline games</span>
-                        <span class="site-gate-choice-note">New and trending PC games</span>
-                    </button>
-                </div>
-            </div>
-        </div>
-    </section>
-    <script>
-(() => {
-    function initSiteGate() {
-        const gate = document.querySelector('.site-gate');
-        if (!gate || gate.dataset.initialized === 'true') return;
-        gate.dataset.initialized = 'true';
-        const choices = Array.from(gate.querySelectorAll('.site-gate-choice'));
-        const subtitle = gate.querySelector('.site-gate-subtitle');
-        const showPage = () => {
-            document.documentElement.classList.remove('gate-open');
-            document.body.classList.remove('gate-open');
-            document.body.classList.add('gate-passed');
-            window.dispatchEvent(new Event('siteGatePassed'));
-        };
-        let passed = false;
-        try { passed = sessionStorage.getItem('siteGatePassed') === 'true'; } catch {}
-        if (passed || window.location.hash) {
-            gate.remove(); showPage(); return;
-        }
-        document.documentElement.classList.add('gate-open');
-        document.body.classList.add('gate-open');
-        gate.classList.remove('is-loading');
-        gate.classList.add('is-ready');
-        choices.forEach(button => { button.disabled = false; });
-        if (subtitle) subtitle.textContent = 'Choose your section';
-        const passGate = (target = 'products') => {
-            if (!gate.isConnected) return;
-            try { sessionStorage.setItem('siteGatePassed', 'true'); } catch {}
-            if (target === 'games') {
-                window.location.href = 'games_landing.html'; return;
-            }
-            gate.querySelectorAll('video').forEach(video => video.pause());
-            showPage();
-            window.setTimeout(() => gate.remove(), 350);
-        };
-        choices.forEach(button => button.addEventListener('click', () => passGate(button.dataset.gateTarget || 'products')));
-        document.addEventListener('keydown', event => {
-            if (event.key === 'Enter' && gate.isConnected && document.body.classList.contains('gate-open') && !event.target.closest?.('button,a,input,textarea,select')) passGate();
-        });
-        // Decorative videos should not contend with content. A quick visitor can leave before they download.
-        const loadDecoration = () => {
-            if (!gate.isConnected || !document.body.classList.contains('gate-open')) return;
-            gate.querySelectorAll('video[data-gate-src]').forEach(video => {
-                video.src = video.dataset.gateSrc;
-                video.play().catch(() => {});
-            });
-        };
-        if ('requestIdleCallback' in window) requestIdleCallback(loadDecoration, {timeout:1000});
-        else window.setTimeout(loadDecoration, 350);
-    }
-    if (document.querySelector('.site-gate')) initSiteGate();
-    else document.addEventListener('DOMContentLoaded', initSiteGate, {once:true});
-})();
-    </script>
     <!-- Particles Background -->
     <div id="particles-js"></div>
 
@@ -577,9 +473,9 @@
                     </select>
                 </div>
                 <div class="nav-buttons-row">
-                    <a href="#products" class="btn ghost" data-i18n="nav.products">Ù…Ù†ØªØ¬Ø§ØªÙ†Ø§</a>
-                    <a href="reviews.html" class="btn ghost" data-i18n="nav.reviews"><svg width="14" height="14" viewBox="0 0 24 24" fill="#fbbf24" style="vertical-align: -1px; margin-inline-end: 4px;"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>Ø¢Ø±Ø§Ø¡ Ø§Ù„Ø¹Ù…Ù„Ø§Ø¡</a>
-                    <a href="games_landing.html" class="btn ghost" style="color: #66c0f4; font-weight: bold;"><span data-i18n="nav.games"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" style="vertical-align: -1px; margin-inline-end: 4px;"><path d="M21 6H3c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-10 7H8v3H6v-3H3v-2h3V8h2v3h3v2zm4.5 2c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm4-3c-.83 0-1.5-.67-1.5-1.5S18.67 9 19.5 9s1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/></svg> Ø£Ù„Ø¹Ø§Ø¨</span></a>
+                    <a href="#products" class="btn ghost" data-i18n="nav.products">منتجاتنا</a>
+                    <a href="reviews.html" class="btn ghost" data-i18n="nav.reviews"><svg width="14" height="14" viewBox="0 0 24 24" fill="#fbbf24" style="vertical-align: -1px; margin-inline-end: 4px;"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>آراء العملاء</a>
+                    <a href="games_landing.html" class="btn ghost" style="color: #66c0f4; font-weight: bold;"><span data-i18n="nav.games"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" style="vertical-align: -1px; margin-inline-end: 4px;"><path d="M21 6H3c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-10 7H8v3H6v-3H3v-2h3V8h2v3h3v2zm4.5 2c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm4-3c-.83 0-1.5-.67-1.5-1.5S18.67 9 19.5 9s1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/></svg> ألعاب</span></a>
                     <a href="#contact" class="btn ghost" data-i18n="nav.contact">Contact</a>
                 </div>
             </div>
@@ -598,22 +494,22 @@
     </header>
 
     <main>
-        <section class="section" id="products" style="padding-top: 40px;">
+        <section class="section" id="products">
             <div class="container">
                 <div class="section-header">
-                    <span class="section-badge" data-i18n="products.badge">Ø¹Ø±ÙˆØ¶ Ù…Ù…ÙŠØ²Ø©</span>
-                    <h2 data-i18n="products.title">Ø§Ø®ØªØ± Ø§Ù„Ø¨Ø§Ù‚Ø© Ø§Ù„Ø£Ù†Ø³Ø¨ Ù„Ø§Ø­ØªÙŠØ§Ø¬Ø§ØªÙƒ</h2>
-                    <p data-i18n="products.subtitle">Ù…Ù†ØªØ¬Ø§Øª Ø±Ù‚Ù…ÙŠØ© Ù…Ø®ØªØ§Ø±Ø© Ø¨Ø¹Ù†Ø§ÙŠØ© Ù„Ù…Ø³Ø§Ø¹Ø¯ØªÙƒ Ø¹Ù„Ù‰ Ø§Ù„ØªØ¹Ù„Ù…ØŒ Ø§Ù„ØªØµÙ…ÙŠÙ…ØŒ ÙˆØªÙ†Ù…ÙŠØ©
-                        Ø¹Ù…Ù„Ùƒ Ø¨Ù…Ø±ÙˆÙ†Ø© ÙˆØ§Ø­ØªØ±Ø§ÙÙŠØ©.</p>
+                    <span class="section-badge" data-i18n="products.badge">عروض مميزة</span>
+                    <h2 data-i18n="products.title">اختر الباقة الأنسب لاحتياجاتك</h2>
+                    <p data-i18n="products.subtitle">منتجات رقمية مختارة بعناية لمساعدتك على التعلم، التصميم، وتنمية
+                        عملك بمرونة واحترافية.</p>
                 </div>
                 <!-- Category Pills (Foxy Store Style) -->
                 <div class="category-pills-container">
                     <div class="category-pills">
-                        <button class="category-pill active" data-filter="all" data-i18n="filter.all">Ø§Ù„ÙƒÙ„</button>
-                        <button class="category-pill" data-filter="ai" data-i18n="filter.ai">Ø°ÙƒØ§Ø¡ Ø§ØµØ·Ù†Ø§Ø¹ÙŠ</button>
-                        <button class="category-pill" data-filter="design" data-i18n="filter.design">ØªØµÙ…ÙŠÙ… ÙˆÙ…ÙˆÙ†ØªØ§Ø¬</button>
-                        <button class="category-pill" data-filter="courses" data-i18n="filter.courses">Ø­Ø³Ø§Ø¨Ø§Øª ÙˆÙƒÙˆØ±Ø³Ø§Øª</button>
-                        <button class="category-pill" data-filter="entertainment" data-i18n="filter.entertainment">ØªØ±ÙÙŠÙ‡</button>
+                        <button class="category-pill active" data-filter="all" data-i18n="filter.all">الكل</button>
+                        <button class="category-pill" data-filter="ai" data-i18n="filter.ai">ذكاء اصطناعي</button>
+                        <button class="category-pill" data-filter="design" data-i18n="filter.design">تصميم ومونتاج</button>
+                        <button class="category-pill" data-filter="courses" data-i18n="filter.courses">حسابات وكورسات</button>
+                        <button class="category-pill" data-filter="entertainment" data-i18n="filter.entertainment">ترفيه</button>
                     </div>
                 </div>
                 <section class="mobile-featured-offers" aria-label="Most Popular Offers" data-i18n-aria-label="mobile.featuredOffers">
@@ -1353,22 +1249,22 @@
                         data-i18n="reviews.subtitle">Ù…Ø§Ø°Ø§ ÙŠÙ‚ÙˆÙ„ Ø¹Ù…Ù„Ø§Ø¤Ù†Ø§ Ø¹Ù† Ø®Ø¯Ù…Ø§ØªÙ†Ø§</p>
 
                     <!-- Average Rating Display -->
-                    <div id="average-rating-display"
+                    <div id="average-rating-display" hidden
                         style="display: flex; align-items: center; justify-content: center; gap: 15px; margin-top: 20px;">
                         <div style="display: flex; gap: 5px;" id="average-stars">
-                            <span style="color: #ffd56f; font-size: 28px;">â˜…</span>
-                            <span style="color: #ffd56f; font-size: 28px;">â˜…</span>
-                            <span style="color: #ffd56f; font-size: 28px;">â˜…</span>
-                            <span style="color: #ffd56f; font-size: 28px;">â˜…</span>
-                            <span style="color: #ffd56f; font-size: 28px;">â˜…</span>
+                            <span style="color: #ffd56f; font-size: 28px;">★</span>
+                            <span style="color: #ffd56f; font-size: 28px;">★</span>
+                            <span style="color: #ffd56f; font-size: 28px;">★</span>
+                            <span style="color: #ffd56f; font-size: 28px;">★</span>
+                            <span style="color: #ffd56f; font-size: 28px;">★</span>
                         </div>
                         <div style="font-size: 1.5rem; font-weight: bold; color: var(--text-primary);">
-                            <span id="average-rating-number">5.0</span>
+                            <span id="average-rating-number"></span>
                             <span style="color: var(--text-secondary); font-size: 1rem; margin-right: 5px;">/ 5</span>
                         </div>
                         <span style="color: var(--text-secondary); font-size: 1rem;">(<span
                                 id="total-reviews-count">0</span> <span
-                                data-i18n="reviews.reviewsCount">ØªÙ‚ÙŠÙŠÙ…</span>)</span>
+                                data-i18n="reviews.reviewsCount">تقييم</span>)</span>
                     </div>
                 </div>
 
@@ -1380,9 +1276,9 @@
 
                 <div
                     style="text-align: center; margin-top: 40px; display: flex; gap: 15px; justify-content: center; flex-wrap: wrap;">
-                <a href="reviews.html" class="btn primary" data-i18n="reviews.viewAll">Ø¹Ø±Ø¶ Ø¬Ù…ÙŠØ¹ Ø§Ù„ØªÙ‚ÙŠÙŠÙ…Ø§Øª</a>
+                <a href="reviews.html" class="btn primary" data-i18n="reviews.viewAll">عرض جميع التقييمات</a>
                     <button onclick="openAddReviewModal()" class="btn secondary" data-i18n="reviews.addReview"
-                        style="background: linear-gradient(135deg, #667eea, #764ba2); border: none;">Ø£Ø¶Ù ØªÙ‚ÙŠÙŠÙ…Ùƒ</button>
+                        style="background: linear-gradient(135deg, #667eea, #764ba2); border: none;">أضف تقييمك</button>
                 </div>
             </div>
         </section>
@@ -1391,16 +1287,16 @@
         <div id="add-review-modal" class="modal">
             <div class="modal-content review-modal-content">
                 <span class="close-btn" onclick="closeAddReviewModal()">&times;</span>
-                <h2 class="modal-title" data-i18n="reviews.modal.title">Ø£Ø¶Ù ØªÙ‚ÙŠÙŠÙ…Ùƒ</h2>
+                <h2 class="modal-title" data-i18n="reviews.modal.title">أضف تقييمك</h2>
 
                 <form id="add-review-form" class="review-form">
                     <div>
-                        <label data-i18n="reviews.modal.name">Ø§Ù„Ø§Ø³Ù…:</label>
+                        <label data-i18n="reviews.modal.name">الاسم:</label>
                         <input type="text" id="review-name" required>
                     </div>
 
                     <div>
-                        <label data-i18n="reviews.modal.product">Ø§Ù„Ù…Ù†ØªØ¬:</label>
+                        <label data-i18n="reviews.modal.product">المنتج:</label>
                         <select id="review-product" required>
                             <option value="The Real World">The Real World</option>
                             <option value="ChatGPT">ChatGPT</option>
@@ -1416,40 +1312,40 @@
                     </div>
 
                     <div>
-                        <label data-i18n="reviews.modal.source">Ù…Ù† Ø£ÙŠÙ† Ø¹Ø±ÙØª Ø¹Ù†Ø§ØŸ</label>
+                        <label data-i18n="reviews.modal.source">من أين عرفت عنا؟</label>
                         <select id="review-source" required>
-                            <option value="" data-i18n="reviews.modal.selectSource">Ø§Ø®ØªØ± Ø§Ù„Ù…ØµØ¯Ø±</option>
-                            <option value="Instagram">ðŸ“¸ Instagram</option>
-                            <option value="Facebook">ðŸ‘¥ Facebook</option>
-                            <option value="Twitter">ðŸ¦ Twitter/X</option>
-                            <option value="TikTok">ðŸŽµ TikTok</option>
+                            <option value="" data-i18n="reviews.modal.selectSource">اختر المصدر</option>
+                            <option value="Instagram">📸 Instagram</option>
+                            <option value="Facebook">👥 Facebook</option>
+                            <option value="Twitter">🐦 Twitter/X</option>
+                            <option value="TikTok">🎵 TikTok</option>
                             <option value="WhatsApp"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" style="vertical-align: -1px; margin-inline-end: 4px;"><path d="M20 2H4c-1.1 0-1.99.9-1.99 2L2 22l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-2 12H6v-2h12v2zm0-3H6V9h12v2zm0-3H6V6h12v2z"/></svg>WhatsApp</option>
-                            <option value="YouTube">ðŸ“º YouTube</option>
-                            <option value="Google">ðŸ” Google</option>
-                            <option value="Friend" data-i18n="reviews.modal.friend">ðŸ‘¤ ØµØ¯ÙŠÙ‚</option>
-                            <option value="Other" data-i18n="reviews.modal.other">ðŸŒ Ø£Ø®Ø±Ù‰</option>
+                            <option value="YouTube">📺 YouTube</option>
+                            <option value="Google">🔍 Google</option>
+                            <option value="Friend" data-i18n="reviews.modal.friend">👤 صديق</option>
+                            <option value="Other" data-i18n="reviews.modal.other">🌐 أخرى</option>
                         </select>
                     </div>
 
                     <div>
-                        <label data-i18n="reviews.modal.rating">Ø§Ù„ØªÙ‚ÙŠÙŠÙ…:</label>
+                        <label data-i18n="reviews.modal.rating">التقييم:</label>
                         <div id="star-rating" class="star-rating">
-                            <span class="star-input" data-rating="1">â˜†</span>
-                            <span class="star-input" data-rating="2">â˜†</span>
-                            <span class="star-input" data-rating="3">â˜†</span>
-                            <span class="star-input" data-rating="4">â˜†</span>
-                            <span class="star-input" data-rating="5">â˜†</span>
+                            <span class="star-input" data-rating="1">☆</span>
+                            <span class="star-input" data-rating="2">☆</span>
+                            <span class="star-input" data-rating="3">☆</span>
+                            <span class="star-input" data-rating="4">☆</span>
+                            <span class="star-input" data-rating="5">☆</span>
                         </div>
                         <input type="hidden" id="review-rating" required>
                     </div>
 
                     <div>
-                        <label data-i18n="reviews.modal.comment">Ø§Ù„ØªØ¹Ù„ÙŠÙ‚:</label>
+                        <label data-i18n="reviews.modal.comment">التعليق:</label>
                         <textarea id="review-comment" required rows="3"></textarea>
                     </div>
 
                     <div class="image-upload-section">
-                        <label data-i18n="reviews.modal.image">Ø£Ø¶Ù ØµÙˆØ±Ø© (Ø§Ø®ØªÙŠØ§Ø±ÙŠ):</label>
+                        <label data-i18n="reviews.modal.image">أضف صورة (اختياري):</label>
                         <div class="image-upload-wrapper">
                             <label for="review-image" class="image-upload-btn">
                                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -1458,23 +1354,23 @@
                                     <circle cx="8.5" cy="8.5" r="1.5"></circle>
                                     <polyline points="21 15 16 10 5 21"></polyline>
                                 </svg>
-                                <span data-i18n="reviews.modal.chooseImage">Ø§Ø®ØªØ± ØµÙˆØ±Ø©</span>
+                                <span data-i18n="reviews.modal.chooseImage">اختر صورة</span>
                             </label>
                             <input type="file" id="review-image" accept="image/jpeg,image/jpg,image/png,image/webp">
                             <span id="image-name" class="image-name"></span>
                             <div id="image-preview" class="image-preview">
                                 <img id="preview-img">
                                 <button type="button" id="remove-image" class="remove-image-btn">
-                                    âœ• <span data-i18n="reviews.modal.removeImage">Ø¥Ø²Ø§Ù„Ø© Ø§Ù„ØµÙˆØ±Ø©</span>
+                                    ✕ <span data-i18n="reviews.modal.removeImage">إزالة الصورة</span>
                                 </button>
                             </div>
                         </div>
-                        <p class="image-note" data-i18n="reviews.modal.imageNote">ÙŠÙ…ÙƒÙ†Ùƒ Ø¥Ø¶Ø§ÙØ© ØµÙˆØ±Ø© Ù„Ù„Ù…Ù†ØªØ¬ Ø£Ùˆ Ù„Ù‚Ø·Ø© Ø´Ø§Ø´Ø©
-                            (Ø§Ø®ØªÙŠØ§Ø±ÙŠ)</p>
+                        <p class="image-note" data-i18n="reviews.modal.imageNote">يمكنك إضافة صورة للمنتج أو لقطة شاشة
+                            (اختياري)</p>
                     </div>
 
-                    <button type="submit" class="btn primary submit-review-btn" data-i18n="reviews.modal.submit">Ø¥Ø±Ø³Ø§Ù„
-                        Ø§Ù„ØªÙ‚ÙŠÙŠÙ…</button>
+                    <button type="submit" class="btn primary submit-review-btn" data-i18n="reviews.modal.submit">إرسال
+                        التقييم</button>
                 </form>
             </div>
         </div>
@@ -1482,38 +1378,38 @@
         <section class="section light" id="contact" style="padding: 60px 0;">
             <div class="container contact-card">
                 <div class="contact-text">
-                    <h2 data-i18n="contact.title">Ø¬Ø§Ù‡Ø²ÙˆÙ† Ù„Ø¨Ø¯Ø¡ Ù…Ø´Ø±ÙˆØ¹Ùƒ Ø§Ù„Ù‚Ø§Ø¯Ù…</h2>
-                    <p data-i18n="contact.description">ØªÙˆØ§ØµÙ„ Ù…Ø¹Ù†Ø§ Ø§Ù„Ø¢Ù† Ø¹Ø¨Ø± Ø§Ù„Ù‚Ù†ÙˆØ§Øª Ø§Ù„Ù…ØªØ§Ø­Ø© Ù„Ù„Ø­ØµÙˆÙ„ Ø¹Ù„Ù‰ Ø§Ø³ØªØ´Ø§Ø±Ø© Ù…Ø¬Ø§Ù†ÙŠØ©
-                        ÙˆØªØ­Ø¯ÙŠØ¯ Ø§Ù„Ø¨Ø§Ù‚Ø© Ø§Ù„Ø£Ù†Ø³Ø¨ Ù„Ùƒ.</p>
+                    <h2 data-i18n="contact.title">جاهزون لبدء مشروعك القادم</h2>
+                    <p data-i18n="contact.description">تواصل معنا الآن عبر القنوات المتاحة للحصول على استشارة مجانية
+                        وتحديد الباقة الأنسب لك.</p>
                     <div
                         style="margin: 20px 0; padding: 15px; background: rgba(255, 213, 111, 0.1); border-radius: 8px; border-left: 4px solid var(--accent);">
                         <p style="margin: 0 0 8px 0; font-weight: 600; color: var(--accent);">
-                            <span data-i18n="service.international">Ø®Ø¯Ù…Ø§ØªÙ†Ø§ Ù…ØªØ§Ø­Ø© Ø¯ÙˆÙ„ÙŠØ§Ù‹</span> ðŸŒ
+                            <span data-i18n="service.international">خدماتنا متاحة دولياً</span> 🌍
                         </p>
                         <p style="margin: 0; color: var(--text-secondary); font-size: 0.95rem;">
-                            <span data-i18n="service.instant.delivery">ØªØ³Ù„ÙŠÙ… ÙÙˆØ±ÙŠ Ù„Ù„Ù…Ù†ØªØ¬Ø§Øª Ø§Ù„Ø±Ù‚Ù…ÙŠØ©</span> âš¡
+                            <span data-i18n="service.instant.delivery">تسليم فوري للمنتجات الرقمية</span> ⚡
                         </p>
                     </div>
                     <div class="contact-actions">
                         <a href="https://t.me/Redikma2" target="_blank" rel="noopener noreferrer" class="btn primary"
                             style="background: linear-gradient(135deg, #0088cc, #229ED9);"
-                            data-i18n="contact.telegram">ØªÙˆØ§ØµÙ„ Ø¹Ø¨Ø± ØªÙŠÙ„ÙŠØ¬Ø±Ø§Ù…</a>
+                            data-i18n="contact.telegram">تواصل عبر تيليجرام</a>
                         <a href="https://www.instagram.com/market_algeriaa" target="_blank" class="btn secondary"
-                            data-i18n="contact.instagram">ØªØ§Ø¨Ø¹Ù†Ø§ Ø¹Ù„Ù‰ Ø¥Ù†Ø³ØªØºØ±Ø§Ù…</a>
+                            data-i18n="contact.instagram">تابعنا على إنستغرام</a>
                     </div>
                 </div>
                 <div class="contact-info">
                     <div class="info-item">
-                        <span class="info-label" data-i18n="contact.email">Ø§Ù„Ø¨Ø±ÙŠØ¯ Ø§Ù„Ø¥Ù„ÙƒØªØ±ÙˆÙ†ÙŠ</span>
+                        <span class="info-label" data-i18n="contact.email">البريد الإلكتروني</span>
                         <a href="mailto:aymenait0119@gmail.com">aymenait0119@gmail.com</a>
                     </div>
                     <div class="info-item">
-                        <span class="info-label" data-i18n="contact.hours">Ø£ÙˆÙ‚Ø§Øª Ø§Ù„Ø¹Ù…Ù„</span>
-                        <span data-i18n="contact.hoursText">Ø·ÙˆØ§Ù„ Ø£ÙŠØ§Ù… Ø§Ù„Ø£Ø³Ø¨ÙˆØ¹ - 24/7</span>
+                        <span class="info-label" data-i18n="contact.hours">أوقات العمل</span>
+                        <span data-i18n="contact.hoursText">طوال أيام الأسبوع - 24/7</span>
                     </div>
                     <div class="info-item">
-                        <span class="info-label" data-i18n="contact.social">ÙˆØ³Ø§Ø¦Ù„ Ø§Ù„ØªÙˆØ§ØµÙ„</span>
-                        <span data-i18n="contact.socialText">ÙˆØ§ØªØ³Ø§Ø¨ØŒ Ø¥Ù†Ø³ØªØºØ±Ø§Ù…ØŒ Ø¨Ø±ÙŠØ¯ Ø¥Ù„ÙƒØªØ±ÙˆÙ†ÙŠ</span>
+                        <span class="info-label" data-i18n="contact.social">وسائل التواصل</span>
+                        <span data-i18n="contact.socialText">واتساب، إنستغرام، بريد إلكتروني</span>
                     </div>
                 </div>
             </div>
@@ -1522,12 +1418,12 @@
 
     <footer class="site-footer">
         <div class="container footer-content">
-            <p data-i18n="footer.rightsText">Â© 2026 3Ahub - Ø´Ø±ÙŠÙƒÙƒ Ø§Ù„Ù…ÙˆØ«ÙˆÙ‚ ÙÙŠ Ø§Ù„Ø­Ù„ÙˆÙ„ Ø§Ù„Ø±Ù‚Ù…ÙŠØ©</p>
+            <p data-i18n="footer.rightsText">© 2026 3Ahub - شريكك الموثوق في الحلول الرقمية</p>
             <div class="social-links">
                 <a href="https://www.instagram.com/market_algeriaa" target="_blank"
-                    data-i18n="footer.instagram">Ø¥Ù†Ø³ØªØºØ±Ø§Ù…</a>
+                    data-i18n="footer.instagram">إنستغرام</a>
                 <span class="divider">|</span>
-                <a href="https://t.me/Redikma2" target="_blank" rel="noopener noreferrer" data-i18n="footer.telegram">ØªÙŠÙ„ÙŠØ¬Ø±Ø§Ù…</a>
+                <a href="https://t.me/Redikma2" target="_blank" rel="noopener noreferrer" data-i18n="footer.telegram">تيليجرام</a>
             </div>
         </div>
     </footer>
@@ -1774,9 +1670,9 @@
     <script src="currency-config.js?v=5" defer></script>
     <script src="payment-manager.js?v=5" defer></script>
     <script src="international-expansion-init.js?v=5" defer></script>
-    <script src="script.js?v=telegram-support-labels" defer></script>
+    <script src="script.js?v=catalog-usability" defer></script>
     <script src="firebase-products-loader.js?v=11-live-catalog" defer></script>
-    <script src="order-form.js?v=telegram-only-support" defer></script>
+    <script src="order-form.js?v=catalog-usability" defer></script>
 
     <!-- Top-bar dropdown chips (language / currency) -->
     <script>
@@ -1789,7 +1685,8 @@
                 var labelEl = dd.querySelector('[data-dd-label]');
                 var menu = dd.querySelector('.nav-dd-menu');
                 if (!labelEl || !menu) return;
-                var active = menu.querySelector('.active') || menu.querySelector('button');
+                var active = menu.querySelector('[data-lang="' + document.documentElement.lang + '"]')
+                    || menu.querySelector('.active') || menu.querySelector('button');
                 if (!active) return;
                 var code = active.querySelector('.currency-code');
                 labelEl.textContent = (code ? code.textContent : active.textContent).trim();
@@ -1811,6 +1708,9 @@
                 if (!trigger || !menu) return;
 
                 syncLabel(dd);
+                new MutationObserver(() => syncLabel(dd)).observe(document.documentElement, {
+                    attributes: true, attributeFilter: ['lang']
+                });
 
                 trigger.addEventListener('click', function (e) {
                     e.stopPropagation();
@@ -2273,6 +2173,10 @@
             <span data-i18n="nav.reviews">التقييمات</span>
         </a>
         <a href="games_landing.html" class="nav-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <rect x="3" y="6" width="18" height="12" rx="4" />
+                <path d="M7 12h6m-3-3v6m6-4h2m-2 3h2" />
+            </svg>
             <span data-i18n="nav.games">ألعاب</span>
         </a>
         <a href="#contact" class="nav-item">
