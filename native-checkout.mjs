@@ -91,10 +91,13 @@ export async function mount(doc, catalog, service) {
         panel.hidden = !live || state !== 'pending' || !type;
         if (panel.hidden) return;
         const content = guideText();
-        get('guide-method').textContent = checkoutMethodName(method);
-        get('guide-amount-title').textContent = content.amount;
+        get('guide-method').textContent = type === 'binance'
+            ? 'Pay → Send → USDT → Send to Binance users' : checkoutMethodName(method);
+        get('guide-recipient-title').textContent = type === 'binance' ? 'Binance ID' : t('destination');
+        get('guide-amount-title').textContent = type === 'binance' ? 'Payee will Receive' : content.amount;
         get('guide-demo-amount').textContent = type === 'baridi' ? '1 500 DZD' : '5.00 USDT';
-        get('guide-send').textContent = type === 'baridi' ? content.transfer : content.send;
+        get('guide-send').textContent = type === 'baridi' ? content.transfer :
+            type === 'binance' ? 'Send' : content.send;
         get('payment-steps').replaceChildren(...content[type].map(text => {
             const step = doc.createElement('li');
             step.textContent = text;
@@ -182,7 +185,7 @@ export async function mount(doc, catalog, service) {
         for (const [id, key] of Object.entries({
             'amount-title': 'amount', 'copy-amount': 'copy', 'copy-recipient': 'copy',
             'copy-order-key': 'copyKey', 'recovery-title': 'recovery',
-            'guide-title': 'how', 'guide-example': 'example'
+            'guide-title': 'how', 'guide-example': 'example', 'payer-copy': 'payer'
         })) get(id).textContent = content[key];
         say(status);
         updatePrice();
