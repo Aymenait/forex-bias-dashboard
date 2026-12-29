@@ -56,3 +56,32 @@ test('delivery is only projected for an authenticated delivered order', async ()
     await assert.rejects(client.recover('other-ref', 'f'.repeat(64)), /missing/);
     assert.equal((await client.recover('demo-ref', 'f'.repeat(64))).delivery, 'demo item');
 });
+
+test('live adapter accepts integer DZD and sends image proof and delivery on authenticated routes', async () => {
+    const {createLiveCheckout} = await import('./native-checkout-live.mjs');
+    const order = {order_ref: '3AW-0123456789AB', status: 'pending_payment', amount: 1500,
+        currency: 'DZD', method: 'baridimob', payment_instructions: {destination: 'demo'}};
+    const requests = [];
+    const client = createLiveCheckout(createCheckoutApi('https://checkout.invalid', async (url, opts) => {
+        requests.push({url, opts, body: opts.body && JSON.parse(opts.body)});
+        if (url.pathname.endsWith('/proof')) return Response.json({...order, status: 'awaiting_confirmation'});
+        if (opts.method === 'GET') return Response.json({...order, status: 'delivered', delivery: {content: 'demo'}});
+        return Response.json(order);
+    }));
+    const quote = {id: 'demo', amount: 1500, currency: 'DZD', in_stock: true,
+        methods: [{id: 'baridimob', currency: 'DZD', available: true}]};
+    const pending = await client.create({method: 'baridimob', quote});
+    const receipt = new File([new Uint8Array([1, 2, 3])], 'test.png', {type: 'image/png'});
+    const review = await client.submit(pending.key, {reference: pending.reference, proof: 'demo-ref', receipt});
+    assert.equal(review.state, 'review');
+    assert.equal(review.delivery, undefined);
+    const delivered = await client.status(pending.key, pending.reference);
+    assert.equal(delivered.delivery, 'demo');
+    assert.equal(requests[0].body.expected_amount, '1500');
+    assert.deepEqual(requests[1].body, {filename: 'test.png', content_type: 'image/png', data_base64: 'AQID'});
+    assert.deepEqual(requests[2].body, {payment_ref: 'demo-ref'});
+    for (const {url, opts} of requests) {
+        assert.equal(opts.headers.Authorization, 'Bearer ' + pending.key);
+        assert.equal(url.search, '');
+    }
+});

@@ -5,12 +5,12 @@
 <meta name="referrer" content="no-referrer">
 <title>3Ahub · Checkout</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#101322;color:#eef0fa;font:1rem/1.5 system-ui}main{max-width:42rem;margin:auto;padding:clamp(1rem,5vw,3rem)}header{display:flex;justify-content:space-between;align-items:center}section,form{display:grid;gap:1rem}form{padding:1.25rem;background:#1a2035;border-radius:1rem}label{display:grid;gap:.35rem}input,select,button{font:inherit;padding:.65rem;border:1px solid #68728d;border-radius:.5rem;background:#111729;color:inherit;width:100%;min-width:0}button{background:#bfcaff;color:#111729;font-weight:bold;cursor:pointer}button:disabled{opacity:.55}[hidden]{display:none}output{overflow-wrap:anywhere;white-space:pre-wrap}a{color:#c6d0ff}
+*{box-sizing:border-box}body{margin:0;background:#101322;color:#eef0fa;font:1rem/1.5 system-ui}main{max-width:42rem;margin:auto;padding:clamp(1rem,5vw,3rem)}header{display:flex;justify-content:space-between;align-items:center}label[hidden],form[hidden],section[hidden],p[hidden],button[hidden]{display:none}section,form{display:grid;gap:1rem}form{padding:1.25rem;background:#1a2035;border-radius:1rem}label{display:grid;gap:.35rem}input,select,button{font:inherit;padding:.65rem;border:1px solid #68728d;border-radius:.5rem;background:#111729;color:inherit;width:100%;min-width:0}button{background:#bfcaff;color:#111729;font-weight:bold;cursor:pointer}button:disabled{opacity:.55}[hidden]{display:none}output{overflow-wrap:anywhere;white-space:pre-wrap}a{color:#c6d0ff}
 </style>
 <main>
 <header><a href="/">3Ahub</a><select id="lang" aria-label="Language"><option value="fr">Français</option><option value="ar">العربية</option><option value="en">English</option></select></header>
 <h1 data-copy="title"></h1>
-<p data-copy="demo"></p>
+<p data-copy="demo" id="demo" hidden></p>
 <form id="checkout">
 <label><span data-copy="offer"></span><select name="offer" required></select></label>
 <label><span data-copy="currency"></span><select name="currency"><option>DZD</option><option>USDT</option></select></label>
@@ -20,17 +20,23 @@
 <section id="order" hidden>
 <output id="details" aria-live="polite"></output>
 <form id="proof">
-<label><span data-copy="proof"></span><input name="proof" maxlength="160" autocomplete="off"></label>
-<label><span data-copy="receipt"></span><input name="receipt" type="file" accept="image/png,image/jpeg,application/pdf"></label>
+<label><span data-copy="proof" id="proof-label"></span><input name="proof" maxlength="128" autocomplete="off"></label>
+<label id="payer-label" hidden><span data-copy="payer"></span><input name="payer" maxlength="128" autocomplete="off"></label>
+<label><span data-copy="receipt"></span><input name="receipt" type="file" accept="image/png,image/jpeg,image/webp"></label>
 <button data-copy="send"></button>
+</form>
+<form id="customer-input" hidden>
+<label><span id="input-label" data-copy="customerInput"></span><input name="value" maxlength="500" required autocomplete="off"></label>
+<p id="input-instructions"></p><button data-copy="sendInput"></button>
 </form>
 <button id="refresh" data-copy="refresh"></button>
 </section>
 <form id="recover">
+<label id="reference-label"><span data-copy="reference"></span><input name="reference" maxlength="100" required autocomplete="off"></label>
 <label><span data-copy="key"></span><input name="key" type="password" required autocomplete="off"></label>
 <button data-copy="recover"></button>
 </form>
-<p data-copy="demoRecovery"></p>
+<p id="recovery-help" data-copy="privateRecovery"></p>
 <p id="status" role="status"></p>
 <button id="retry" data-copy="retry" hidden></button>
 </main>

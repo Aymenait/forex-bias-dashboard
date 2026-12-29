@@ -1,3 +1,5 @@
+import {createCheckoutApi} from './native-checkout-api.mjs';
+import {checkoutMethodName, createLiveCheckout} from './native-checkout-live.mjs';
 import {createPreview, priceFor, createCatalogCurrency} from './catalog-preview.mjs';
 
 export const methods = {DZD: ['BaridiMob'], USDT: ['Binance Pay', 'USDT']};
@@ -52,6 +54,12 @@ const feedback = {
 const networkLabels = ['loading', 'busy', 'network', 'retry', 'demoRecovery'];
 const labels = 'title demo offer currency method create proof receipt send refresh key recover pending verified delivered changed unavailable missing invalid instructions submitted'.split(' ');
 
+const liveLabels = 'review rejected expired payer reference privateRecovery customerInput sendInput binance txid destination expiry proofError'.split(' ');
+const liveCopy = {
+    fr: ['En cours de vérification', 'Preuve refusée', 'Commande expirée', 'Identifiant du payeur Binance (facultatif)', 'Référence de commande', 'Conservez votre référence et votre clé en privé pour retrouver la commande.', 'Information requise pour la livraison', 'Envoyer', 'Order ID Binance Pay', 'Identifiant de transaction (TxID)', 'Destinataire', 'Expire le', 'Le serveur n’a pas accepté cette opération. Actualisez la commande avant de réessayer.'],
+    ar: ['قيد المراجعة', 'رُفض الإثبات', 'انتهت صلاحية الطلب', 'معرّف الدافع في Binance (اختياري)', 'مرجع الطلب', 'احتفظ بمرجع الطلب ومفتاحه بشكل خاص لاسترجاعه.', 'معلومات مطلوبة للتسليم', 'إرسال', 'رقم طلب Binance Pay', 'معرّف المعاملة (TxID)', 'المستفيد', 'ينتهي في', 'لم يقبل الخادم العملية. حدّث الطلب قبل المحاولة مرة أخرى.'],
+    en: ['Under review', 'Proof rejected', 'Order expired', 'Binance payer ID (optional)', 'Order reference', 'Keep the order reference and access key private so you can recover your order.', 'Information required for delivery', 'Send', 'Binance Pay Order ID', 'Transaction ID (TxID)', 'Recipient', 'Expires', 'The server rejected this operation. Refresh your order before retrying.']
+};
 export async function mount(doc, catalog, service) {
     const get = id => doc.getElementById(id);
     const form = get('checkout');
@@ -63,23 +71,43 @@ export async function mount(doc, catalog, service) {
     let attempt;
     let status;
     let busy = false;
+    const live = Boolean(service.quote);
+    let serverQuote;
+    let quoteSequence = 0;
+    get('demo').hidden = live;
+    get('reference-label').hidden = !live;
+    get('recover').elements.reference.required = live;
+    if (!live) get('recovery-help').dataset.copy = 'demoRecovery';
     const t = key => copy[get('lang').value][labels.indexOf(key)] ??
-        feedback[get('lang').value][networkLabels.indexOf(key)];
+        feedback[get('lang').value][networkLabels.indexOf(key)] ??
+        liveCopy[get('lang').value][liveLabels.indexOf(key)];
     const say = key => { status = key; message.textContent = key ? t(key) : ''; };
     const selected = () => offers.get(offer.value);
-    const price = () => revisedPrice === undefined ? priceFor(selected(), currency.value) : revisedPrice;
+    const price = () => live ? serverQuote?.amount : revisedPrice === undefined ? priceFor(selected(), currency.value) : revisedPrice;
     const updatePrice = () => {
         get('price').textContent = price() ? price() + ' ' + currency.value : t('unavailable');
         form.querySelector('button').disabled = busy || !price() || !method.value;
     };
     function renderOrder() {
         if (!currentOrder) return;
-        const {reference, price, currency, method, state, key, submitted} = currentOrder;
+        const {reference, price, currency, method, state, key, submitted, instructions,
+            expiresAt, delivery, needsInput, inputLabel, inputInstructions} = currentOrder;
         get('order').hidden = false;
-        get('proof').hidden = state !== 'pending' || submitted;
-        get('details').textContent = [reference, price + ' ' + currency, method, t(state),
-            submitted && state === 'pending' ? t('submitted') : '', t('instructions'),
-            t('key') + ' · ' + key].filter(Boolean).join('\n');
+        get('proof').hidden = state !== 'pending' || (!live && submitted);
+        get('proof-label').textContent = t(method === 'binance_pay' ? 'binance' :
+            method.startsWith('usdt_') ? 'txid' : 'proof');
+        get('payer-label').hidden = method !== 'binance_pay';
+        get('customer-input').hidden = !needsInput;
+        get('input-label').textContent = inputLabel || t('customerInput');
+        get('input-instructions').textContent = inputInstructions || '';
+        get('details').textContent = [reference, price + ' ' + currency, checkoutMethodName(method), t(state),
+            submitted && state === 'pending' ? t('submitted') : '',
+            live ? '' : t('instructions'),
+            instructions?.destination ? t('destination') + ' · ' + instructions.destination : '',
+            instructions?.network, instructions?.beneficiary_name,
+            state === 'pending' && expiresAt ? t('expiry') + ' · ' +
+                new Date(expiresAt * 1000).toLocaleString(get('lang').value) : '',
+            t('key') + ' · ' + key, delivery].filter(Boolean).join('\n');
     }
     function translate() {
         doc.documentElement.lang = get('lang').value;
@@ -89,13 +117,31 @@ export async function mount(doc, catalog, service) {
         updatePrice();
         renderOrder();
     }
-    function updateSelection() {
+    function renderMethods() {
         const previous = method.value;
-        method.replaceChildren(...service.methodsFor(currency.value).map(name => new Option(name, name)));
+        method.replaceChildren(...service.methodsFor(currency.value, serverQuote).map(name =>
+            new Option(checkoutMethodName(name), name)));
         if ([...method.options].some(option => option.value === previous)) method.value = previous;
         revisedPrice = undefined;
         attempt = undefined;
         updatePrice();
+    }
+    async function updateSelection() {
+        const sequence = ++quoteSequence;
+        serverQuote = undefined;
+        renderMethods();
+        if (!live || !offer.value) return;
+        say('loading');
+        try {
+            const quote = await service.quote(offer.value, currency.value);
+            if (sequence !== quoteSequence) return;
+            if (quote.id !== offer.value || quote.currency !== currency.value) throw Error('unavailable');
+            serverQuote = quote;
+            renderMethods();
+            say(method.value ? undefined : 'unavailable');
+        } catch (error) {
+            if (sequence === quoteSequence) say(error.message === 'unavailable' ? 'unavailable' : 'network');
+        }
     }
     async function run(button, action) {
         if (busy || button.disabled) return;
@@ -108,7 +154,10 @@ export async function mount(doc, catalog, service) {
             await action();
             if (status === 'busy') say();
         }
-        catch (error) { say(['missing', 'invalid', 'unavailable'].includes(error.message) ? error.message : 'network'); }
+        catch (error) {
+            say(error.message === 'not_found' ? 'missing' : error.httpStatus && error.httpStatus < 500 ?
+                'proofError' : ['missing', 'invalid', 'unavailable'].includes(error.message) ? error.message : 'network');
+        }
         finally {
             controls.forEach(control => { control.disabled = false; });
             busy = false;
@@ -116,12 +165,15 @@ export async function mount(doc, catalog, service) {
             updatePrice();
         }
     }
-    get('lang').value = copy[localStorage.getItem('language')] ? localStorage.getItem('language') : 'fr';
+    const entry = new URLSearchParams(location.search);
+    const language = entry.get('lang') || localStorage.getItem('language');
+    get('lang').value = Object.hasOwn(copy, language) ? language : 'fr';
     get('lang').onchange = translate;
     const selection = createCatalogCurrency({storage: localStorage, onChange(unit) {
         currency.value = unit;
         updateSelection();
     }});
+    if (['DZD', 'USDT'].includes(entry.get('currency'))) selection.select(entry.get('currency'));
     currency.value = selection.get();
     currency.onchange = () => { selection.select(currency.value); updateSelection(); };
     offer.onchange = updateSelection;
@@ -130,8 +182,12 @@ export async function mount(doc, catalog, service) {
         event.preventDefault();
         run(form.querySelector('button'), async () => {
             const result = await service.create({offer: selected(), currency: currency.value,
-                method: method.value, price: price(), attempt: attempt ??= crypto.randomUUID()});
+                method: method.value, price: price(), quote: serverQuote, attempt: attempt ??= crypto.randomUUID()});
             if (result.status === 'changed') {
+                if (live) {
+                    serverQuote = result.quote;
+                    renderMethods();
+                }
                 revisedPrice = result.price;
                 attempt = undefined;
                 say('changed');
@@ -149,24 +205,37 @@ export async function mount(doc, catalog, service) {
         event.preventDefault();
         run(proofForm.querySelector('button'), async () => {
             currentOrder = await service.submit(currentOrder.key, {
-                proof: proofForm.elements.proof.value.trim(), receipt: proofForm.elements.receipt.files[0]});
+                reference: currentOrder.reference, proof: proofForm.elements.proof.value.trim(),
+                payerHint: proofForm.elements.payer.value.trim(), receipt: proofForm.elements.receipt.files[0]});
             proofForm.reset();
             renderOrder();
         });
     };
     get('refresh').onclick = () => run(get('refresh'), async () => {
-        currentOrder = await service.status(currentOrder.key);
+        currentOrder = await service.status(currentOrder.key, currentOrder.reference);
         renderOrder();
     });
     const recovery = get('recover');
     recovery.onsubmit = event => {
         event.preventDefault();
         run(recovery.querySelector('button'), async () => {
-            currentOrder = await service.status(recovery.elements.key.value.trim());
+            currentOrder = await service.status(recovery.elements.key.value.trim(),
+                recovery.elements.reference.value.trim());
             recovery.reset();
             renderOrder();
         });
     };
+    const customerInput = get('customer-input');
+    customerInput.onsubmit = event => {
+        event.preventDefault();
+        run(customerInput.querySelector('button'), async () => {
+            currentOrder = await service.submitInput(currentOrder.key, currentOrder.reference,
+                customerInput.elements.value.value.trim());
+            customerInput.reset();
+            renderOrder();
+        });
+    };
+    let loaded = false;
     async function loadOffers() {
         say('loading');
         get('retry').hidden = true;
@@ -174,8 +243,11 @@ export async function mount(doc, catalog, service) {
             offers = await catalog.list();
             offer.replaceChildren(...Array.from(offers.values()).filter(item => item.in_stock)
                 .map(item => new Option(item.name, item.id)));
-            updateSelection();
-            say(offers.size ? undefined : 'unavailable');
+            if (offers.get(entry.get('offer'))?.in_stock && !loaded) offer.value = entry.get('offer');
+            loaded = true;
+            await updateSelection();
+            if (!offer.value) say('unavailable');
+            else if (!live) say();
         } catch {
             get('retry').hidden = false;
             say('network');
@@ -190,5 +262,8 @@ export async function mount(doc, catalog, service) {
 
 if (typeof document !== 'undefined') {
     const catalog = createPreview({base: 'https://threeadigi-bot.onrender.com', bindings: [], reportNetworkErrors: true});
-    mount(document, catalog, createMockCheckout({quote: catalog.check}));
+    const demo = ['localhost', '127.0.0.1'].includes(location.hostname) &&
+        new URLSearchParams(location.search).get('demo') === '1';
+    mount(document, catalog, demo ? createMockCheckout({quote: catalog.check}) :
+        createLiveCheckout(createCheckoutApi('https://threeadigi-bot.onrender.com')));
 }

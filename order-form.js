@@ -66,6 +66,23 @@
         $('checkout-submit-label').textContent = pending ? t.loading : t.submit;
         $('checkout-continue').disabled = pending || !selected;
         $('checkout-status').textContent = message ? t[message] : '';
+        const web = $('checkout-web');
+        if (web) {
+            web.hidden = !selected || window.MarketCatalogPreviewConfig?.nativeCheckout !== true;
+            if (!web.hidden) {
+                const lang = document.documentElement.lang;
+                web.textContent = {ar: 'الدفع على الموقع', fr: 'Payer sur le site', en: 'Pay on the website'}[lang] || 'Pay on the website';
+                web.href = '/native-checkout.html?' + new URLSearchParams({
+                    offer: selected.id, currency: selected.currency, lang
+                });
+                $('order-form-subtitle').textContent = {
+                    ar: 'راجع العرض والسعر واختر طريقة المتابعة.',
+                    fr: 'Vérifiez votre offre et son prix, puis choisissez comment continuer.',
+                    en: 'Review the offer and price, then choose how to continue.'
+                }[lang] || 'Review the offer and price, then choose how to continue.';
+            }
+            $('checkout-note').hidden = !web.hidden;
+        }
         $('checkout-note').textContent = t.note;
         $('checkout-support').textContent = t.support;
         $('summary-product').textContent = selected ? '📦 ' + selected.name : '';
@@ -206,6 +223,7 @@
                             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
                         </button>
                     </form>
+                    <p style="text-align:center"><a id="checkout-web" hidden style="color:inherit;text-decoration:underline"></a></p>
                     <p class="modal-footer-text" id="checkout-note"></p>
                     <p style="text-align:center; margin:15px 0 3px; font-size:.85rem;">
                         <a id="checkout-support" href="https://wa.me/213782125821" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline"></a>

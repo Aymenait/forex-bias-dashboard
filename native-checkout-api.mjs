@@ -1,4 +1,4 @@
-﻿export function checkoutCredentials() {
+export function checkoutCredentials() {
     return {
         secret: Array.from(crypto.getRandomValues(new Uint8Array(32)),
             byte => byte.toString(16).padStart(2, '0')).join(''),
@@ -20,6 +20,7 @@ export function createCheckoutApi(base, fetcher = fetch) {
         const data = await response.json();
         if (!response.ok) {
             const error = new Error(typeof data.error === 'string' ? data.error : 'unavailable');
+            error.httpStatus = response.status;
             if (response.status === 409 && data.error === 'price_changed') error.quote = data.quote;
             throw error;
         }
