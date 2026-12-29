@@ -75,7 +75,7 @@
                 web.href = '/native-checkout.html?' + new URLSearchParams({
                     offer: selected.id, currency: selected.currency, lang
                 });
-                $('checkout-submit-label').textContent = pending ? t.loading : ({ar: 'الدفع الآلي عبر Telegram', fr: 'Paiement automatique via Telegram', en: 'Automatic payment via Telegram'}[lang] || 'Automatic payment via Telegram');
+                $('checkout-submit-label').textContent = pending ? t.loading : selected.currency === 'DZD' ? t.submit : ({ar: 'الدفع الآلي عبر Telegram', fr: 'Paiement automatique via Telegram', en: 'Automatic payment via Telegram'}[lang] || 'Automatic payment via Telegram');
                 $('order-form-subtitle').textContent = {
                     ar: 'راجع العرض والسعر واختر طريقة المتابعة.',
                     fr: 'Vérifiez votre offre et son prix, puis choisissez comment continuer.',
@@ -84,6 +84,7 @@
             }
             web.style.display = web.hidden ? 'none' : 'flex';
             $('checkout-note').hidden = !web.hidden;
+            $('checkout-note').style.display = web.hidden ? '' : 'none';
         }
         $('checkout-note').textContent = t.note;
         $('checkout-support').textContent = web && !web.hidden ? ({ar:'تحتاج مساعدة؟ تواصل معنا على WhatsApp.',fr:'Besoin d’aide ? Contactez-nous sur WhatsApp.',en:'Need help? Contact us on WhatsApp.'}[document.documentElement.lang] || 'Need help? Contact us on WhatsApp.') : t.support;
