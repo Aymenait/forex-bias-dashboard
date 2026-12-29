@@ -1,32 +1,187 @@
-﻿<!doctype html>
-<html lang="en"><meta charset="utf-8">
+<!doctype html>
+<html lang="ar" dir="rtl"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://telegram.org/js/telegram-web-app.js; connect-src 'self'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
-<title>3Ahub · Telegram</title>
-<body style="background:#0d0e11;color:#ffcf70;text-align:center;padding-top:20vh;font:16px system-ui">
-<p id="status">Telegram · …</p>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://telegram.org/js/telegram-web-app.js; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>3Ahub · معاينة المتجر</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:540px;background:#0d0e11;color:#faf8f3;font:16px/1.5 "Segoe UI",sans-serif;--gold:#ffcf70;--tone:#553b17;color-scheme:dark}
+#app{height:100vh;height:100dvh;display:flex;flex-direction:column;background:radial-gradient(ellipse 95% 43% at 90% 0,var(--tone),transparent);padding-top:env(safe-area-inset-top)}
+header,footer,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:8px}header{padding:16px}strong{font:bold 25px Arial;letter-spacing:-1px}em{color:var(--gold);font-style:normal}small{font-size:13px;color:#c5c6cf}header small{color:var(--gold);background:#ffcf7012;padding:4px 10px;border-radius:20px}
+button,input{font:inherit;color:inherit;background:#202127;border:1px solid #ffffff15;border-radius:14px;min-height:44px;padding:8px 12px;cursor:pointer}button:active{transform:scale(.97)}button:disabled{opacity:.45;cursor:default}button.on{border-color:var(--gold);color:var(--gold);background:#ffcd6614}
+main{overflow:auto;flex:1;padding:0 16px 18px;overscroll-behavior:contain;animation:enter .22s ease-out}
+@keyframes enter{from{opacity:.3;transform:translateY(6px)}}@media(prefers-reduced-motion:reduce){main{animation:none}}
+#filters{padding:0 16px 12px}input{width:100%;cursor:text;background:#131419df}#chips{display:flex;gap:5px;margin-top:10px}#chips button{font-size:14px;flex:auto;padding:5px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.card,.panel{padding:10px;text-align:start;border-radius:19px;background:#191a20;min-width:0}.panel{padding:18px;margin:12px 0}
+.art{display:grid;place-items:center;overflow:hidden;border-radius:13px;background:radial-gradient(ellipse at 30% 110%,var(--ink),transparent 80%),#101116;height:105px;color:var(--ink)}
+svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}.art svg{width:92px;height:92px;filter:drop-shadow(0 5px 12px #0008)}
+.card b{display:block;margin:10px 0 3px;text-align:match-parent;font:600 16px Arial}.card small{display:block;margin-bottom:6px}.card em{font-weight:bold}
+nav,footer{margin:8px 12px calc(10px + env(safe-area-inset-bottom));border:1px solid #ffffff1f;border-radius:24px;background:#27282ae8;backdrop-filter:blur(18px);padding:6px;box-shadow:0 0 25px #0005}nav button{flex:1;background:none;border:none;padding:6px 0;font-size:13px;color:#c4c5cb}nav svg{display:block;margin:auto auto 3px}
+.cta{background:var(--gold);color:#171410;font-weight:bold;width:100%;min-height:50px;border-radius:18px}
+h1{font-size:24px;margin:12px 0}h2{font-size:18px;margin:10px 0}p{color:#cccdd4}.choice{flex:1}.choice small{display:block}.count button{width:44px}.count{margin:20px 0}.empty{text-align:center;padding:35px 12px}
+select{font:bold 14px Arial;background:#232329;border:1px solid #ffffff24;border-radius:12px;padding:0 6px;height:44px}
+header small{font-size:12px;text-align:center;padding:4px 6px}
+.picks{display:flex;gap:8px;overflow:auto;scroll-snap-type:x mandatory;padding-bottom:14px}
+.picks button{display:grid;grid-template-columns:52px auto;text-align:start;gap:1px 10px;min-width:72%;scroll-snap-align:start}
+.picks .art{grid-row:span 2;height:52px}.picks svg{width:48px;height:48px}
+.picks span{text-align:match-parent;font-weight:600}.picks em{font-size:14px}
+nav button{font-size:12px}nav{background:linear-gradient(125deg,#393939ee,#1c1c23eb)}
+#chips button{font-size:13px}
+@media(max-width:350px){header{padding:10px}header small{font-size:10px}nav button{font-size:11px}}
+
+[dir=rtl] .card b{text-align:right}
+#app{height:var(--stable,100dvh)}
+.languages{display:flex;gap:3px;direction:ltr}
+.languages button{font-size:12px;padding:4px 6px;min-width:44px}
+header{flex-wrap:wrap;gap:4px;padding:8px 16px}
+header small{order:3;flex-basis:100%}
+.wallet{padding:0 16px 8px}.wallet button{border-radius:24px;padding:4px 12px;font-size:13px}
+.wallet button:disabled{opacity:1;color:#ffcf70;background:#322916}
+.panel .languages{margin:8px 0}.panel .languages button{flex:1}
+details summary{cursor:pointer;min-height:44px;padding:10px 0}
+@media(max-height:550px){.wallet{display:none}header small{padding:0}}
+</style>
+<div id="app"></div>
 <script>
-(async()=>{
- const deny=()=>document.getElementById('status').textContent='Accès refusé · Access denied · الدخول مرفوض'
- try{
-  const args=new URLSearchParams(location.hash.slice(1))
-  const raw=args.get('tgWebAppData')
-  args.delete('tgWebAppData')
-  history.replaceState(null,'',location.pathname+location.search+'#'+args)
-  if(location.protocol!=='https:'||!raw||!args.get('tgWebAppVersion'))return deny()
-  const response=await fetch('/api/miniapp-preview/session',{
-   headers:{'X-Telegram-Init-Data':raw},credentials:'omit',cache:'no-store',
-   redirect:'error',signal:AbortSignal.timeout(16000)
-  })
-  if(response.status!==200||!response.headers.get('content-type')?.startsWith('text/plain'))return deny()
-  const page=await response.text()
-  if(!page.startsWith('<!doctype html>'))return deny()
-  // Only the fixed, first-party HTML returned by the authenticated Pages Function.
-  document.open()
-  document.write(page)
-  document.close()
- }catch{deny()}
-})()
-</script></body></html>
+const words={"معاينة المتجر": ["معاينة المتجر", "Aperçu boutique", "Store preview"],
+"المتجر": ["المتجر", "Boutique", "Store"],
+"طلباتي": ["طلباتي", "Commandes", "Orders"],
+"الرصيد": ["الرصيد", "Solde", "Balance"],
+"حسابي": ["حسابي", "Profil", "Profile"],
+"متوفر": ["متوفر", "En stock", "In stock"],
+"نفد المخزون": ["نفد المخزون", "Épuisé", "Sold out"],
+"معاينة · بيانات تجريبية": ["معاينة · بيانات تجريبية", "Démo · Données fictives", "Demo · Sample data"],
+"→ رجوع": ["→ رجوع", "← Retour", "← Back"],
+"مراجعة الاختيار": ["مراجعة الاختيار", "Récapitulatif", "Review selection"],
+"٣ أشهر": ["٣ أشهر", "3 mois", "3 months"],
+"شهر واحد": ["شهر واحد", "1 mois", "1 month"],
+"المجموع": ["المجموع", "Total", "Total"],
+"معاينة فقط. لم يُنشأ طلب ولا يتوفر الدفع.": ["معاينة فقط. لم يُنشأ طلب ولا يتوفر الدفع.", "Démo uniquement. Aucune commande créée. Paiement indisponible.", "Preview only. No order created. Payments unavailable."],
+"مدة الاشتراك": ["مدة الاشتراك", "Durée de l’abonnement", "Subscription length"],
+"الكمية": ["الكمية", "Quantité", "Quantity"],
+"المتوفر": ["المتوفر", "Stock", "Stock"],
+"إنقاص": ["إنقاص", "Diminuer", "Decrease"],
+"زيادة": ["زيادة", "Augmenter", "Increase"],
+"العودة للمتجر": ["العودة للمتجر", "Retour à la boutique", "Back to store"],
+"راجع الاختيار": ["راجع الاختيار", "Vérifier", "Review"],
+"غير متوفر": ["غير متوفر", "Indisponible", "Unavailable"],
+"لا توجد طلبات تجريبية": ["لا توجد طلبات تجريبية", "Aucune commande démo", "No demo orders yet"],
+"المحفظة غير مفعّلة": ["المحفظة غير مفعّلة", "Portefeuille désactivé", "Wallet disabled"],
+"زائر · العربية": ["زائر · العربية", "Invité · Français", "Guest · English"],
+"تصفّح الخدمات وجرّب خيارات الاشتراك.": ["تصفّح الخدمات وجرّب خيارات الاشتراك.", "Explorez les services et les abonnements.", "Browse services and try subscription options."],
+"الشحن والدفع غير متاحين في المعاينة.": ["الشحن والدفع غير متاحين في المعاينة.", "Recharge et paiement désactivés dans la démo.", "Top-ups and payments are disabled in this preview."],
+"هذه المعاينة لا تقرأ بيانات حسابك.": ["هذه المعاينة لا تقرأ بيانات حسابك.", "Cette démo ne lit pas vos données de compte.", "This preview does not read your account data."],
+"تصفّح المتجر": ["تصفّح المتجر", "Voir la boutique", "Browse store"],
+"بحث": ["بحث", "Rechercher", "Search"],
+"ابحث عن خدمة…": ["ابحث عن خدمة…", "Rechercher un service…", "Search services…"],
+"الكل": ["الكل", "Tout", "All"],
+"ذكاء اصطناعي": ["ذكاء اصطناعي", "IA", "AI"],
+"تصميم": ["تصميم", "Design", "Design"],
+"إنتاجية": ["إنتاجية", "Productivité", "Productivity"],
+"لا توجد نتائج": ["لا توجد نتائج", "Aucun résultat", "No results"],
+"عرض الكل": ["عرض الكل", "Tout afficher", "Show all"],
+"اللغة": ["اللغة", "Langue", "Language"],
+"مختارات اليوم": ["مختارات اليوم", "Sélection du jour", "Today’s picks"],
+"رصيد تجريبي": ["رصيد تجريبي", "Solde fictif", "Demo balance"],
+"لا توجد عمليات": ["لا توجد عمليات", "Aucune transaction", "No transactions"]}
+let tg=null,haptic=false
+const extra={
+ settings:['الإعدادات','Paramètres','Settings'],help:['المساعدة','Aide','Help'],
+ yes:['مفعّل','Activé','On'],no:['متوقف','Désactivé','Off'],
+ haptic:['اهتزاز تيليغرام','Retour haptique','Haptic feedback'],
+ delivery:['تسليم فوري · مثال','Livraison immédiate · Démo','Instant delivery · Demo'],
+ sold:words['نفد المخزون'],top:['شحن غير متاح','Recharge inactive','Top-up disabled']
+}
+const copy=k=>extra[k][['ar','fr','en'].indexOf(lang)]
+function languages(){
+ return '<div class="languages" role="group" aria-label="'+tr('اللغة')+'">'+['ar','fr','en'].map(code=>`<button aria-pressed="${lang===code}" class="${lang===code?'on':''}" onclick="switchLang('${code}')">${code.toUpperCase()}</button>`).join('')+'</div>'
+}
+let lang='ar'
+try{const saved=localStorage.getItem('3ahub.preview.lang'); if(['ar','fr','en'].includes(saved))lang=saved}catch{}
+function tr(key){return words[key][['ar','fr','en'].indexOf(lang)]}
+function switchLang(value){
+ const offset=$('main').scrollTop
+ lang=value
+ try{localStorage.setItem('3ahub.preview.lang',lang)}catch{}
+ render()
+ $('main').scrollTop=offset
+}
+function render(){
+ document.documentElement.lang=lang
+ document.documentElement.dir=lang==='ar'?'rtl':'ltr'
+ document.title='3Ahub · '+tr('معاينة المتجر')
+ paint()
+ if(tg?.isVersionAtLeast('6.1'))tg.BackButton[item>=0?'show':'hide']()
+ if(item>=0&&!review)$('.count').insertAdjacentHTML('afterend','<small>'+copy(products[item][3]?'delivery':'sold')+'</small>')
+ if(tab===3)$('main').innerHTML='<h1>'+tabs()[3]+'</h1><section class="panel"><h2>'+copy('settings')+'</h2>'+tr('اللغة')+languages()+'<button role="switch" aria-checked="'+haptic+'" onclick="haptic=!haptic;render()">'+copy('haptic')+' · '+copy(haptic?'yes':'no')+'</button></section><details class="panel"><summary>'+copy('help')+'</summary>'+tr('هذه المعاينة لا تقرأ بيانات حسابك.')+' '+tr('الشحن والدفع غير متاحين في المعاينة.')+'</details>'
+ if(!tab&&item<0)$('#filters').insertAdjacentHTML('beforebegin','<div class="row wallet"><button onclick="go(2)">'+tr('رصيد تجريبي')+' · '+money(0)+'</button><button disabled>'+copy('top')+'</button></div>')
+}
+
+const app=document.querySelector('#app'), $=s=>app.querySelector(s)
+const products=[
+ ['ChatGPT Plus',1,2200,7,'#5fe1ba'],['Canva Pro',2,950,5,'#9b95ff'],['CapCut Pro',2,900,8,'#69ccff'],['Gemini Pro',1,1800,3,'#ffb15e'],['Notion Plus',3,1200,2,'#ef90bd'],['Workspace',3,1600,0,'#a5cb73']]
+const tabs=()=>[''+tr('المتجر')+'',''+tr('طلباتي')+'',''+tr('الرصيد')+'',''+tr('حسابي')+''],icons=['M4 10v11h16V10M2 10l3-7h14l3 7q-2 4-5 0-5 4-10 0-3 4-5 0M10 21v-6h4v6','M5 3h14v18l-4-2-3 2-3-2-4 2zM9 8h6M9 13h5','M20 8H4V5l14-2v5M4 8v12h17V8zM21 12h-6v4h6','M3 21a9 8 0 0118 0M12 3a4 4 0 100 8 4 4 0 000-8']
+let tab=0,cat=0,q='',pos=0,item=-1,v=0,n=1,review=false
+const money=x=>x.toLocaleString(lang==='fr'?'fr-FR':'en-US')+(lang==='ar'?' دج':' DZD')
+function art(i){
+ let pattern=''
+ for(let k=0;k<12;k++)pattern+='<rect x="34" y="'+(5+i*2)+'" width="'+(22+i*3)+'" height="46" rx="'+[11,2,6,0,16,5][i]+'" transform="rotate('+k*30+' 50 50)" opacity="'+(.44+k*.045)+'"/>'
+ return '<div class="art" style="--ink:'+products[i][4]+'"><svg aria-hidden="true" viewBox="0 0 100 100">'+pattern+'</svg></div>'
+}
+function showProducts(){
+ $('aside').hidden=!!(cat||q.trim())
+ $('.picks').innerHTML=products.slice(0,3).map(([name,c,p],i)=>'<button onclick="openItem('+i+')">'+art(i)+'<span dir="ltr">'+name+'</span><em>'+money(p)+'</em></button>').join('')
+ $('#cards').innerHTML=products.map(([name,c,p,s],i)=>(!cat||cat===c)&&name.toLowerCase().includes(q.trim().toLowerCase())?
+ '<button class="card" onclick="openItem('+i+')">'+art(i)+'<b dir="ltr">'+name+'</b><small>'+(s?''+tr('متوفر')+' · '+s:''+tr('نفد المخزون')+'')+'</small><em>'+money(p)+'</em></button>':'').join('')
+ $('#empty').hidden=!!$('#cards').children.length
+}
+function openItem(i){pos=$('main').scrollTop;item=i;n=1;v=0;render()}
+function go(t){if(!tab&&item<0)pos=$('main').scrollTop;tab=t;item=-1;review=false;render()}
+function back(){if(review)review=false;else item=-1;render()}
+function paint(){
+ app.style.setProperty('--tone',['#573b15','#103d45','#143c32','#472638'][tab])
+ app.innerHTML='<header><strong dir="ltr"><em>3A</em>hub</strong><small>'+tr('معاينة · بيانات تجريبية')+'</small>'+languages()+'</header>'
+ if(item>=0){
+ const [name,c,p,s]=products[item],stock=s,total=money(n*(v?Math.round(p*2.7):p))
+ app.innerHTML+='<main><button onclick="back()">'+tr('→ رجوع')+'</button><h1>'+(review?''+tr('مراجعة الاختيار')+'':name)+'</h1>'+art(item)+
+ (review?'<section class="panel"><b>'+name+'</b><p>'+(v?''+tr('٣ أشهر')+'':''+tr('شهر واحد')+'')+' × '+n+'</p><em>'+tr('المجموع')+' '+total+'</em></section><p>'+tr('معاينة فقط. لم يُنشأ طلب ولا يتوفر الدفع.')+'</p>':
+ '<h2>'+tr('مدة الاشتراك')+'</h2><div class="row">'+[''+tr('شهر واحد')+'',''+tr('٣ أشهر')+''].map((a,i)=>'<button class="choice '+(i===v?'on':'')+'" onclick="v='+i+';n=1;render()">'+(i===v?'✓ ':'')+a+'<small>'+money(i?Math.round(p*2.7):p)+'</small></button>').join('')+'</div><div class="row count"><div>'+tr('الكمية')+'<br><small>'+tr('المتوفر')+' '+stock+'</small></div><div dir="ltr" class="row"><button aria-label="'+tr('إنقاص')+'" onclick="n--;render()" '+(n<=1?'disabled':'')+'>−</button>'+ (stock?n:0)+'<button aria-label="'+tr('زيادة')+'" onclick="n++;render()" '+(n>=stock?'disabled':'')+'>+</button></div></div>')+
+ '</main><footer>'+(review?'<button class="cta" onclick="go(0)">'+tr('العودة للمتجر')+'</button>':'<button class="cta" onclick="review=true;render()" '+(!stock?'disabled':'')+'>'+(stock?''+tr('راجع الاختيار')+' · '+total:''+tr('غير متوفر')+'')+'</button>')+'</footer>'
+ return
+ }
+ const nav='<nav>'+tabs().map((a,i)=>'<button '+(tab===i?'class="on" aria-current="page"':'')+' onclick="go('+i+')"><svg viewBox="0 0 24 24"><path d="'+icons[i]+'"/></svg>'+a+'</button>').join('')+'</nav>'
+ if(tab){app.innerHTML+='<main><h1>'+tabs()[tab]+'</h1>'+(tab===2?'<div class="empty">'+tr('رصيد تجريبي')+'<h1>'+money(0)+'</h1><small>'+tr('لا توجد عمليات')+'</small></div>':'')+'<section class="panel empty">'+['',''+tr('لا توجد طلبات تجريبية')+'',''+tr('المحفظة غير مفعّلة')+'',''+tr('زائر · العربية')+''][tab]+'<p>'+['',''+tr('تصفّح الخدمات وجرّب خيارات الاشتراك.')+'',''+tr('الشحن والدفع غير متاحين في المعاينة.')+'',''+tr('هذه المعاينة لا تقرأ بيانات حسابك.')+''][tab]+'</p><button onclick="go(0)">'+tr('تصفّح المتجر')+'</button></section></main>'+nav;return}
+ app.innerHTML+='<section id="filters"><input type="search" aria-label="'+tr('بحث')+'" placeholder="'+tr('ابحث عن خدمة…')+'" oninput="q=this.value;showProducts();$(\'main\').scrollTop=0"><div id="chips">'+[''+tr('الكل')+'',''+tr('ذكاء اصطناعي')+'',''+tr('تصميم')+'',''+tr('إنتاجية')+''].map((a,i)=>'<button class="'+(cat===i?'on':'')+'" onclick="cat='+i+';pos=0;render()">'+a+'</button>').join('')+'</div></section><main><aside><h2>'+tr('مختارات اليوم')+'</h2><div class="picks"></div></aside><div class="grid" id="cards"></div><div class="empty" id="empty">'+tr('لا توجد نتائج')+'<p><button onclick="cat=0;q=\'\';pos=0;render()">'+tr('عرض الكل')+'</button></p></div></main>'+nav
+ $('input').value=q;showProducts();$('main').scrollTop=pos
+}
+render()
+function connectTelegram(){
+ tg=window.Telegram?.WebApp
+ if(!tg)return
+ tg.ready()
+ tg.expand()
+ if(tg.isVersionAtLeast('6.1')){
+  tg.BackButton.onClick(()=>{if(item>=0)back()})
+  tg.setBackgroundColor('#0d0e11')
+ }
+ if(tg.isVersionAtLeast('6.9'))tg.setHeaderColor('#0d0e11')
+ if(tg.isVersionAtLeast('7.10'))tg.setBottomBarColor('#0d0e11')
+ function resize(){
+  if(tg.viewportStableHeight>0)app.style.setProperty('--stable',tg.viewportStableHeight+'px')
+ }
+ tg.onEvent('viewportChanged',resize)
+ resize()
+ render()
+}
+app.addEventListener('click',event=>{
+ if(haptic&&event.target.closest('button')&&tg?.isVersionAtLeast('6.1'))tg.HapticFeedback.selectionChanged()
+},true)
+if(location.protocol==='https:'&&new URLSearchParams(location.hash.slice(1)).has('tgWebAppVersion')){
+ const sdk=document.createElement('script')
+ sdk.src='https://telegram.org/js/telegram-web-app.js?65'
+ sdk.onload=connectTelegram
+ document.head.append(sdk)
+}
+</script></html>
+
