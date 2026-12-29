@@ -1,7 +1,7 @@
 import {createCheckoutApi} from './native-checkout-api.mjs';
-import {checkoutMethodName, createLiveCheckout} from './native-checkout-live.mjs';
+import {checkoutMethodName, createLiveCheckout} from './native-checkout-live.mjs?v=binance-order-id';
 import {createPreview, priceFor, createCatalogCurrency} from './catalog-preview.mjs';
-import {guide} from './checkout-payment-guide.mjs';
+import {guide} from './checkout-payment-guide.mjs?v=binance-order-id';
 
 export const methods = {DZD: ['BaridiMob'], USDT: ['Binance Pay', 'USDT']};
 const maxReceipt = 2 * 1024 * 1024;
