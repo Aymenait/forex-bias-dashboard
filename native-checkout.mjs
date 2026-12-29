@@ -42,9 +42,9 @@ export function createMockCheckout({quote, enabled = methods, makeKey = () => cr
 }
 
 const copy = {
-    fr: ['Paiement','Prototype · Aucun paiement réel. Les méthodes sont simulées.','Offre','Devise','Mode de paiement','Créer la référence','Référence de paiement','Justificatif (facultatif, 2 Mo max.)','Envoyer le justificatif','Actualiser','Clé de suivi','Retrouver ma commande','En attente','Vérifié','Livré','Prix modifié. Vérifiez le montant et confirmez de nouveau.','Offre ou mode de paiement indisponible.','Clé inconnue ou expirée.','Ajoutez une référence ou un justificatif valide.','Simulation : ne transférez aucun fonds. Conservez votre clé de suivi.','Justificatif reçu, en attente de vérification.'],
-    ar: ['الدفع','نموذج تجريبي · طرق الدفع محاكاة، ولا توجد معاملات حقيقية.','العرض','العملة','طريقة الدفع','إنشاء مرجع','مرجع الدفع','إيصال اختياري (حتى ٢ ميغابايت)','إرسال الإثبات','تحديث','مفتاح متابعة الطلب','استرجاع الطلب','قيد الانتظار','تم التحقق','تم التسليم','تغير السعر. راجع المبلغ وأكّد مرة أخرى.','العرض أو طريقة الدفع غير متاحين.','المفتاح غير معروف أو منتهي الصلاحية.','أضف مرجعًا أو إيصالًا صالحًا.','محاكاة: لا تحوّل أي أموال. احتفظ بمفتاح المتابعة.','تم استلام الإثبات وهو قيد المراجعة.'],
-    en: ['Checkout','Prototype · Payment methods are simulated. No real payments.','Offer','Currency','Payment method','Create reference','Payment reference','Receipt (optional, 2 MB max.)','Submit proof','Refresh status','Order access key','Recover order','Pending','Verified','Delivered','Price changed. Review the amount and confirm again.','Offer or payment method unavailable.','Access key unknown or expired.','Enter a reference or attach a valid receipt.','Simulation: do not transfer funds. Keep your order access key.','Proof received and awaiting verification.']
+    fr: ['Paiement','Prototype · Aucun paiement réel. Les méthodes sont simulées.','Offre','Devise','Mode de paiement','Créer la référence','Référence de paiement','Justificatif (2 Mo max.)','Envoyer le justificatif','Actualiser','Clé de suivi','Retrouver ma commande','En attente','Vérifié','Livré','Prix modifié. Vérifiez le montant et confirmez de nouveau.','Offre ou mode de paiement indisponible.','Clé inconnue ou expirée.','Ajoutez une référence ou un justificatif valide.','Simulation : ne transférez aucun fonds. Conservez votre clé de suivi.','Justificatif reçu, en attente de vérification.'],
+    ar: ['الدفع','نموذج تجريبي · طرق الدفع محاكاة، ولا توجد معاملات حقيقية.','العرض','العملة','طريقة الدفع','إنشاء مرجع','مرجع الدفع','إيصال (حتى ٢ ميغابايت)','إرسال الإثبات','تحديث','مفتاح متابعة الطلب','استرجاع الطلب','قيد الانتظار','تم التحقق','تم التسليم','تغير السعر. راجع المبلغ وأكّد مرة أخرى.','العرض أو طريقة الدفع غير متاحين.','المفتاح غير معروف أو منتهي الصلاحية.','أضف مرجعًا أو إيصالًا صالحًا.','محاكاة: لا تحوّل أي أموال. احتفظ بمفتاح المتابعة.','تم استلام الإثبات وهو قيد المراجعة.'],
+    en: ['Checkout','Prototype · Payment methods are simulated. No real payments.','Offer','Currency','Payment method','Create reference','Payment reference','Receipt (2 MB max.)','Submit proof','Refresh status','Order access key','Recover order','Pending','Verified','Delivered','Price changed. Review the amount and confirm again.','Offer or payment method unavailable.','Access key unknown or expired.','Enter a reference or attach a valid receipt.','Simulation: do not transfer funds. Keep your order access key.','Proof received and awaiting verification.']
 };
 const feedback = {
     fr: ['Chargement du catalogue…', 'Requête en cours…', 'Connexion interrompue. Réessayez.', 'Recharger le catalogue', 'Les clés de démonstration fonctionnent dans cet onglet jusqu’au rechargement.'],
@@ -54,11 +54,11 @@ const feedback = {
 const networkLabels = ['loading', 'busy', 'network', 'retry', 'demoRecovery'];
 const labels = 'title demo offer currency method create proof receipt send refresh key recover pending verified delivered changed unavailable missing invalid instructions submitted'.split(' ');
 
-const liveLabels = 'review rejected expired payer reference privateRecovery customerInput sendInput binance txid destination expiry proofError'.split(' ');
+const liveLabels = 'review rejected expired payer reference privateRecovery customerInput sendInput binance txid destination expiry proofError newOrder'.split(' ');
 const liveCopy = {
-    fr: ['En cours de vérification', 'Preuve refusée', 'Commande expirée', 'Identifiant du payeur Binance (facultatif)', 'Référence de commande', 'Conservez votre référence et votre clé en privé pour retrouver la commande.', 'Information requise pour la livraison', 'Envoyer', 'Order ID Binance Pay', 'Identifiant de transaction (TxID)', 'Destinataire', 'Expire le', 'Le serveur n’a pas accepté cette opération. Actualisez la commande avant de réessayer.'],
-    ar: ['قيد المراجعة', 'رُفض الإثبات', 'انتهت صلاحية الطلب', 'معرّف الدافع في Binance (اختياري)', 'مرجع الطلب', 'احتفظ بمرجع الطلب ومفتاحه بشكل خاص لاسترجاعه.', 'معلومات مطلوبة للتسليم', 'إرسال', 'رقم طلب Binance Pay', 'معرّف المعاملة (TxID)', 'المستفيد', 'ينتهي في', 'لم يقبل الخادم العملية. حدّث الطلب قبل المحاولة مرة أخرى.'],
-    en: ['Under review', 'Proof rejected', 'Order expired', 'Binance payer ID (optional)', 'Order reference', 'Keep the order reference and access key private so you can recover your order.', 'Information required for delivery', 'Send', 'Binance Pay Order ID', 'Transaction ID (TxID)', 'Recipient', 'Expires', 'The server rejected this operation. Refresh your order before retrying.']
+    fr: ['En cours de vérification', 'Preuve refusée', 'Commande expirée', 'Identifiant du payeur Binance (requis pour la vérification automatique)', 'Référence de commande', 'Conservez votre référence et votre clé en privé pour retrouver la commande.', 'Information requise pour la livraison', 'Envoyer', 'Order ID Binance Pay', 'Identifiant de transaction (TxID)', 'Destinataire', 'Expire le', 'Le serveur n’a pas accepté cette opération. Actualisez la commande avant de réessayer.', 'Nouvelle commande'],
+    ar: ['قيد المراجعة', 'رُفض الإثبات', 'انتهت صلاحية الطلب', 'معرّف الدافع في Binance (مطلوب للتحقق التلقائي)', 'مرجع الطلب', 'احتفظ بمرجع الطلب ومفتاحه بشكل خاص لاسترجاعه.', 'معلومات مطلوبة للتسليم', 'إرسال', 'رقم طلب Binance Pay', 'معرّف المعاملة (TxID)', 'المستفيد', 'ينتهي في', 'لم يقبل الخادم العملية. حدّث الطلب قبل المحاولة مرة أخرى.', 'طلب جديد'],
+    en: ['Under review', 'Proof rejected', 'Order expired', 'Binance payer ID (required for automatic verification)', 'Order reference', 'Keep the order reference and access key private so you can recover your order.', 'Information required for delivery', 'Send', 'Binance Pay Order ID', 'Transaction ID (TxID)', 'Recipient', 'Expires', 'The server rejected this operation. Refresh your order before retrying.', 'New order']
 };
 export async function mount(doc, catalog, service) {
     const get = id => doc.getElementById(id);
@@ -93,6 +93,13 @@ export async function mount(doc, catalog, service) {
         const {reference, price, currency, method, state, key, submitted, instructions,
             expiresAt, delivery, needsInput, inputLabel, inputInstructions} = currentOrder;
         get('order').hidden = false;
+        form.hidden = live;
+        get('new-order').hidden = !live || !['delivered', 'expired', 'rejected'].includes(state);
+        const receiptOnly = live && method === 'baridimob';
+        get('payment-ref-label').hidden = receiptOnly;
+        get('receipt-label').hidden = live && !receiptOnly;
+        get('proof').elements.proof.required = live && !receiptOnly;
+        get('proof').elements.receipt.required = receiptOnly;
         get('proof').hidden = state !== 'pending' || (!live && submitted);
         get('proof-label').textContent = t(method === 'binance_pay' ? 'binance' :
             method.startsWith('usdt_') ? 'txid' : 'proof');
@@ -205,11 +212,23 @@ export async function mount(doc, catalog, service) {
         event.preventDefault();
         run(proofForm.querySelector('button'), async () => {
             currentOrder = await service.submit(currentOrder.key, {
-                reference: currentOrder.reference, proof: proofForm.elements.proof.value.trim(),
+                reference: currentOrder.reference, method: currentOrder.method, proof: proofForm.elements.proof.value.trim(),
                 payerHint: proofForm.elements.payer.value.trim(), receipt: proofForm.elements.receipt.files[0]});
             proofForm.reset();
             renderOrder();
         });
+    };
+    get('new-order').onclick = () => {
+        if (busy) return;
+        service.reset();
+        currentOrder = undefined;
+        proofForm.reset();
+        get('customer-input').reset();
+        get('details').textContent = '';
+        get('order').hidden = true;
+        form.hidden = false;
+        offer.focus();
+        void updateSelection();
     };
     get('refresh').onclick = () => run(get('refresh'), async () => {
         currentOrder = await service.status(currentOrder.key, currentOrder.reference);

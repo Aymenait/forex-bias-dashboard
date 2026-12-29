@@ -20,9 +20,9 @@
 <section id="order" hidden>
 <output id="details" aria-live="polite"></output>
 <form id="proof">
-<label><span data-copy="proof" id="proof-label"></span><input name="proof" maxlength="128" autocomplete="off"></label>
+<label id="payment-ref-label"><span data-copy="proof" id="proof-label"></span><input name="proof" maxlength="128" autocomplete="off"></label>
 <label id="payer-label" hidden><span data-copy="payer"></span><input name="payer" maxlength="128" autocomplete="off"></label>
-<label><span data-copy="receipt"></span><input name="receipt" type="file" accept="image/png,image/jpeg,image/webp"></label>
+<label id="receipt-label"><span data-copy="receipt"></span><input name="receipt" type="file" accept="image/png,image/jpeg,image/webp"></label>
 <button data-copy="send"></button>
 </form>
 <form id="customer-input" hidden>
@@ -30,6 +30,7 @@
 <p id="input-instructions"></p><button data-copy="sendInput"></button>
 </form>
 <button id="refresh" data-copy="refresh"></button>
+<button id="new-order" data-copy="newOrder" hidden></button>
 </section>
 <form id="recover">
 <label id="reference-label"><span data-copy="reference"></span><input name="reference" maxlength="100" required autocomplete="off"></label>

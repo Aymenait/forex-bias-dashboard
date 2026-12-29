@@ -22,6 +22,7 @@ export function checkoutOrderView(order, authenticated = false) {
 export function createCheckoutSession(api, newCredentials = checkoutCredentials) {
     let attempt;
     return {
+        reset() { attempt = undefined; },
         async create({quote, method}) {
             if (!availableMethods(quote, quote.currency).some(candidate => candidate.id === method) ||
                 !(/^\d+(\.\d+)?$/.test(String(quote.amount)) &&

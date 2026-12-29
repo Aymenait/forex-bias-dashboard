@@ -19,21 +19,22 @@ export function createLiveCheckout(api) {
             return adapt(result.order, result.secret);
         },
         async status(key, reference) { return adapt(await session.recover(reference, key), key); },
-        async submit(key, {reference, proof, receipt, payerHint}) {
-            if (!proof) throw new Error('invalid');
-            if (receipt) {
+        reset() { session.reset(); },
+        async submit(key, {reference, method, proof, receipt, payerHint}) {
+            if (method === 'baridimob') {
                 const types = ['image/jpeg', 'image/png', 'image/webp'];
-                if (receipt.size > 2 * 1024 * 1024 || !types.includes(receipt.type)) throw new Error('invalid');
+                if (!receipt?.size || receipt.size > 2 * 1024 * 1024 || !types.includes(receipt.type)) throw new Error('invalid');
                 const bytes = new Uint8Array(await receipt.arrayBuffer());
                 let binary = '';
                 for (let offset = 0; offset < bytes.length; offset += 8192) {
                     binary += String.fromCharCode(...bytes.subarray(offset, offset + 8192));
                 }
-                await api.receipt(reference, key, {filename: receipt.name,
-                    content_type: receipt.type, data_base64: btoa(binary)});
+                return view(await api.receipt(reference, key, {filename: receipt.name,
+                    content_type: receipt.type, data_base64: btoa(binary)}), key);
             }
+            if (!proof || (method !== 'binance_pay' && !method?.startsWith('usdt_'))) throw new Error('invalid');
             return view(await api.proof(reference, key, {payment_ref: proof,
-                ...(payerHint ? {payer_hint: payerHint} : {})}), key);
+                ...(method === 'binance_pay' && payerHint ? {payer_hint: payerHint} : {})}), key);
         },
         async submitInput(key, reference, value) {
             return view(await api.customerInput(reference, key, value), key);

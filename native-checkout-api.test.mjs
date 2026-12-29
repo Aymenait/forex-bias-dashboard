@@ -1,4 +1,4 @@
-﻿import test from 'node:test';
+import test from 'node:test';
 import assert from 'node:assert/strict';
 import {checkoutCredentials, createCheckoutApi} from './native-checkout-api.mjs';
 
@@ -64,7 +64,8 @@ test('live adapter accepts integer DZD and sends image proof and delivery on aut
     const requests = [];
     const client = createLiveCheckout(createCheckoutApi('https://checkout.invalid', async (url, opts) => {
         requests.push({url, opts, body: opts.body && JSON.parse(opts.body)});
-        if (url.pathname.endsWith('/proof')) return Response.json({...order, status: 'awaiting_confirmation'});
+        assert.ok(!url.pathname.endsWith('/proof'), 'BaridiMob must never call /proof');
+        if (url.pathname.endsWith('/receipt')) return Response.json({...order, status: 'awaiting_confirmation'});
         if (opts.method === 'GET') return Response.json({...order, status: 'delivered', delivery: {content: 'demo'}});
         return Response.json(order);
     }));
@@ -72,16 +73,61 @@ test('live adapter accepts integer DZD and sends image proof and delivery on aut
         methods: [{id: 'baridimob', currency: 'DZD', available: true}]};
     const pending = await client.create({method: 'baridimob', quote});
     const receipt = new File([new Uint8Array([1, 2, 3])], 'test.png', {type: 'image/png'});
-    const review = await client.submit(pending.key, {reference: pending.reference, proof: 'demo-ref', receipt});
+    const review = await client.submit(pending.key, {reference: pending.reference, method: pending.method, receipt});
     assert.equal(review.state, 'review');
     assert.equal(review.delivery, undefined);
     const delivered = await client.status(pending.key, pending.reference);
     assert.equal(delivered.delivery, 'demo');
     assert.equal(requests[0].body.expected_amount, '1500');
     assert.deepEqual(requests[1].body, {filename: 'test.png', content_type: 'image/png', data_base64: 'AQID'});
-    assert.deepEqual(requests[2].body, {payment_ref: 'demo-ref'});
+    assert.equal(requests.length, 3);
     for (const {url, opts} of requests) {
         assert.equal(opts.headers.Authorization, 'Bearer ' + pending.key);
         assert.equal(url.search, '');
     }
+});
+
+test('USDT uses proof only, preserves retry credentials and resets after a completed cycle', async () => {
+    const {createLiveCheckout} = await import('./native-checkout-live.mjs');
+    const order = {order_ref: '3AW-0123456789AB', status: 'pending_payment', amount: '5.00',
+        currency: 'USDT', method: 'binance_pay'};
+    const creates = [];
+    let proofCalls = 0;
+    const client = createLiveCheckout({
+        async create(selection, credentials) {
+            creates.push(credentials);
+            if (creates.length === 1) throw Error('network');
+            return order;
+        },
+        async status(ref, secret) {
+            assert.equal(ref, order.order_ref);
+            assert.equal(secret, creates.at(-1).secret);
+            return {...order, status: 'delivered', delivery: {content: 'demo'}};
+        },
+        async proof(ref, secret, body) {
+            proofCalls++;
+            assert.equal(ref, order.order_ref);
+            assert.equal(secret, creates.at(-1).secret);
+            assert.deepEqual(body, {payment_ref: 'binance-order-id', payer_hint: 'payer-id'});
+            return {...order, status: 'awaiting_confirmation'};
+        },
+        async receipt() { assert.fail('USDT must never call /receipt'); }
+    });
+    const selection = {method: order.method, quote: {id: 'demo', amount: '5.00', currency: 'USDT',
+        in_stock: true, methods: [{id: order.method, currency: 'USDT', available: true}]}};
+    await assert.rejects(client.create(selection), /network/);
+    const pending = await client.create(selection);
+    assert.deepEqual(creates[0], creates[1]);
+    const submission = {reference: pending.reference, method: pending.method};
+    await assert.rejects(client.submit(pending.key, submission), /invalid/);
+    const review = await client.submit(pending.key, {...submission, proof: 'binance-order-id', payerHint: 'payer-id',
+        receipt: new File(['unused'], 'unused.png', {type: 'image/png'})});
+    assert.equal(proofCalls, 1);
+    assert.equal(review.state, 'review');
+    const recovered = await client.status(pending.key, pending.reference);
+    assert.equal(recovered.delivery, 'demo');
+    client.reset();
+    await client.create(selection);
+    assert.notEqual(creates[1].secret, creates[2].secret);
+    assert.notEqual(creates[1].idempotencyKey, creates[2].idempotencyKey);
 });
