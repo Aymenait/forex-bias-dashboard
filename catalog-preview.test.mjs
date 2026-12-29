@@ -1,4 +1,19 @@
 import test from 'node:test';
+
+test('public catalog links require structured labels and clean HTTPS URLs', async () => {
+    const {catalogLinks} = await import('./catalog-preview.mjs');
+    const url = 'https://service.example/activate';
+    const labels = {ar: 'التفعيل', fr: 'Activer', en: 'Activate'};
+    const website_links = [
+        {url, labels}, ...['?token=x', '#token', '/../other'].map(suffix => ({url: url + suffix, labels})),
+        {url: 'javascript:alert(1)', labels}, {url: 'https://service.example:443/activate', labels},
+        {url: 'https://user@service.example/activate', labels}
+    ];
+    for (const language of Object.keys(labels)) {
+        assert.deepEqual(catalogLinks({website_links}, language), [{url, label: labels[language]}]);
+    }
+    assert.deepEqual(catalogLinks({website_details: {en: url}}, 'en'), []);
+});
 import assert from 'node:assert/strict';
 import { createPreview, renderPreview } from './catalog-preview.mjs';
 

@@ -346,6 +346,21 @@ export function catalogDetails(offer, language = 'fr') {
     // Dedicated, safe public instructions only. Never show raw bot description.
     return [...clean].length <= 2000 && !/[<>*`]|https?:\/\/|www\./i.test(clean) ? clean : '';
 }
+export function catalogLinks(offer, language) {
+    if (!Array.isArray(offer.website_links)) return [];
+    return offer.website_links.flatMap(entry => {
+        const label = entry?.labels?.[language];
+        const url = entry?.url;
+        if (typeof label !== 'string' || !label.trim() || typeof url !== 'string' ||
+            !/^https:\/\/(?:[a-z0-9-]+\.)+[a-z0-9-]+\/[A-Za-z0-9._~/-]*$/.test(url)) return [];
+        try {
+            if (new URL(url).href !== url) return [];
+        } catch {
+            return [];
+        }
+        return [{url, label}];
+    });
+}
 export function catalogDelivery(offer, language) {
     const explicit = /^(?:(?:delivery(?:\s+(?:method|type))?|livraison|mode de livraison|(?:طريقة |نوع )?التسليم)\s*[:：]\s*\S|(?:instant|manual|automatic) delivery[.!]?$|livraison (?:instantanée|manuelle|automatique)[.!]?$|تسليم (?:فوري|يدوي|تلقائي)[.!]?$)/iu;
     for (const text of [catalogDetails(offer, language), offer.website_description?.[language]]) {
@@ -409,6 +424,22 @@ function openDetails(doc, offer, group, language, unit, source) {
     dialog.addEventListener('close', () => {dialog.remove(); if(source.isConnected) source.focus();});
     dialog.append(heading, variant, summary);
     if (details.textContent) dialog.append(details);
+    const links = catalogLinks(offer, language);
+    if (links.length) {
+        const list = doc.createElement('ul');
+        list.className = 'catalog-detail-copy';
+        for (const {url, label} of links) {
+            const item = doc.createElement('li');
+            const link = doc.createElement('a');
+            link.href = url;
+            link.textContent = label;
+            link.target = '_blank';
+            link.rel = 'noopener noreferrer';
+            item.append(link);
+            list.append(item);
+        }
+        dialog.append(list);
+    }
     dialog.append(close); doc.body.append(dialog); dialog.showModal(); close.focus();
 }
 
@@ -485,7 +516,8 @@ function renderedCard(doc, offer, image, fallbackImage, language, unit, onOrder,
     }
     const detail = doc.createElement('button'); detail.type = 'button'; detail.className = 'discover-btn catalog-details';
     detail.textContent = copy.details; detail.setAttribute('aria-haspopup','dialog');
-    detail.hidden = !catalogDescription(offer, language) && !catalogDetails(offer, language);
+    detail.hidden = !catalogDescription(offer, language) && !catalogDetails(offer, language)
+        && !catalogLinks(offer, language).length;
     detail.addEventListener('click', () => openDetails(doc,offer,group,language,unit,detail));
     const button = doc.createElement('button'); button.type = 'button'; button.className = 'order-btn';
     button.disabled = price === null; button.textContent = price === null ? copy.unavailable : copy.order;
