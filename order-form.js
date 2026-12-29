@@ -75,16 +75,18 @@
                 web.href = '/native-checkout.html?' + new URLSearchParams({
                     offer: selected.id, currency: selected.currency, lang
                 });
+                $('checkout-submit-label').textContent = pending ? t.loading : ({ar: 'الدفع الآلي عبر Telegram', fr: 'Paiement automatique via Telegram', en: 'Automatic payment via Telegram'}[lang] || 'Automatic payment via Telegram');
                 $('order-form-subtitle').textContent = {
                     ar: 'راجع العرض والسعر واختر طريقة المتابعة.',
                     fr: 'Vérifiez votre offre et son prix, puis choisissez comment continuer.',
                     en: 'Review the offer and price, then choose how to continue.'
                 }[lang] || 'Review the offer and price, then choose how to continue.';
             }
+            web.style.display = web.hidden ? 'none' : 'flex';
             $('checkout-note').hidden = !web.hidden;
         }
         $('checkout-note').textContent = t.note;
-        $('checkout-support').textContent = t.support;
+        $('checkout-support').textContent = web && !web.hidden ? ({ar:'تحتاج مساعدة؟ تواصل معنا على WhatsApp.',fr:'Besoin d’aide ? Contactez-nous sur WhatsApp.',en:'Need help? Contact us on WhatsApp.'}[document.documentElement.lang] || 'Need help? Contact us on WhatsApp.') : t.support;
         $('summary-product').textContent = selected ? '📦 ' + selected.name : '';
         $('summary-price').textContent = selected ? '💰 ' + selected.price + ' ' + selected.currency : '';
     }
@@ -216,6 +218,7 @@
                         <span id="summary-product"></span>
                         <span id="summary-price" class="summary-price"></span>
                     </div>
+                    <a id="checkout-web" class="submit-order-btn" hidden style="text-decoration:none;justify-content:center;margin-bottom:12px;" href=""></a>
                     <form id="order-info-form">
                         <p id="checkout-status" role="status" aria-live="polite" style="color:#ffd56f; margin:0 0 12px; line-height:1.5"></p>
                         <button type="submit" class="submit-order-btn" id="checkout-continue">
@@ -223,7 +226,6 @@
                             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
                         </button>
                     </form>
-                    <p style="text-align:center"><a id="checkout-web" hidden style="color:inherit;text-decoration:underline"></a></p>
                     <p class="modal-footer-text" id="checkout-note"></p>
                     <p style="text-align:center; margin:15px 0 3px; font-size:.85rem;">
                         <a id="checkout-support" href="https://wa.me/213782125821" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline"></a>
