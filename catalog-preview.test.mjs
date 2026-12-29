@@ -166,8 +166,26 @@ test('fixed duration is derived only from explicit current offer metadata/name',
   assert.equal(displayedDuration({name:'Amazon Prime 1M'},'fr'),'1 mois');
   assert.equal(displayedDuration({name:'Canva Pro 3 Years | 1 Year warranty'},'en'),'3 years');
   assert.equal(displayedDuration({name:'Canva Pro | 1 Year warranty'},'en'),'');
+  assert.equal(displayedDuration({name:'Studio 30 days warranty'},'en'),'');
+  assert.equal(displayedDuration({name:'Studio 1 month guarantee'},'en'),'');
+  assert.equal(displayedDuration({name:'Studio 1M warranty'},'en'),'');
+  assert.equal(displayedDuration({name:'Studio warranty: 30 days | 3 months'},'en'),'3 months');
   assert.equal(displayedDuration({name:'Muse AI 1 Billion Tokens'},'en'),'');
   assert.equal(displayedDuration({name:'Unspecified',duration_days:7},'fr'),'7 jours');
+});
+
+test('delivery is shown only from explicit public copy in the current locale', async () => {
+    const {catalogDelivery} = await import('./catalog-preview.mjs');
+    const offer = {
+        description: 'Delivery: hidden supplier instructions',
+        website_details: {fr: 'Compte personnel\nLivraison : activation manuelle'},
+        website_description: {en: 'Delivery: sent by email', ar: 'التسليم: عبر البريد'},
+    };
+    assert.equal(catalogDelivery(offer, 'fr'), 'Livraison : activation manuelle');
+    assert.equal(catalogDelivery(offer, 'en'), 'Delivery: sent by email');
+    assert.equal(catalogDelivery(offer, 'ar'), 'التسليم: عبر البريد');
+    assert.equal(catalogDelivery({description: offer.description}, 'en'), '');
+    assert.equal(catalogDelivery({website_description: {en: 'Delivery: https://example.com'}}, 'en'), '');
 });
 
 test('actual product families group selectable offers while unknown names stay distinct', async () => {

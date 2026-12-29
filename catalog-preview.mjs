@@ -221,8 +221,10 @@ const categoryFilters = new Map([
 export function displayedDuration(offer, language = 'fr') {
     const labels = descriptionLabels[language] || descriptionLabels.fr;
     if (Number.isSafeInteger(offer.duration_days) && offer.duration_days > 0) return labels.days(offer.duration_days);
-    const name = String(offer.name || '');
-    const year = name.match(/\b([1-9]\d?)\s*[- ]?\s*(?:years?|ans?)\b(?!\s+(?:warranty|garantie)\b)/i);
+    const name = String(offer.name || '')
+        .replace(/\b(?:warranty|guarantee|garantie)\s*[:=–-]?\s*\d{1,3}\s*[- ]?\s*(?:days?|jours?|months?|mois|years?|ans?|M)\b/gi, '')
+        .replace(/\b\d{1,3}\s*[- ]?\s*(?:days?|jours?|months?|mois|years?|ans?|M)\b\s*[-–]?\s*(?:(?:of|de)\s+)?(?:warranty|guarantee|garantie)\b/gi, '');
+    const year = name.match(/\b([1-9]\d?)\s*[- ]?\s*(?:years?|ans?)\b/i);
     if (year) {
         const n = Number(year[1]);
         if (language === 'ar') return n === 1 ? 'سنة واحدة' : n === 2 ? 'سنتان' : n + ' سنوات';
@@ -344,11 +346,21 @@ export function catalogDetails(offer, language = 'fr') {
     // Dedicated, safe public instructions only. Never show raw bot description.
     return [...clean].length <= 2000 && !/[<>*`]|https?:\/\/|www\./i.test(clean) ? clean : '';
 }
+export function catalogDelivery(offer, language) {
+    const explicit = /^(?:(?:delivery(?:\s+(?:method|type))?|livraison|mode de livraison|(?:طريقة |نوع )?التسليم)\s*[:：]\s*\S|(?:instant|manual|automatic) delivery[.!]?$|livraison (?:instantanée|manuelle|automatique)[.!]?$|تسليم (?:فوري|يدوي|تلقائي)[.!]?$)/iu;
+    for (const text of [catalogDetails(offer, language), offer.website_description?.[language]]) {
+        if (typeof text !== 'string') continue;
+        const line = text.split(/\r?\n/).map(part => part.trim()).find(part =>
+            part.length <= 120 && explicit.test(part) && !/[<>*`]|https?:\/\/|www\./i.test(part));
+        if (line) return line;
+    }
+    return '';
+}
 function variantLabel(offer, language, unit) {
     const label = descriptionLabels[language] || descriptionLabels.en;
     const warranty = Number.isSafeInteger(offer.warranty_days) && offer.warranty_days > 0
         ? label.warranty + ' ' + label.days(offer.warranty_days)
-        : offer.warranty_days === 0 ? (language === 'ar' ? 'شروط الضمان حسب الوصف' : language === 'fr' ? 'Garantie selon description' : 'Warranty per description') : '';
+        : offer.warranty_days === 0 ? label.none : '';
     const price = priceFor(offer, unit);
     return [offer.name, price === null ? '' : price + ' ' + unit, warranty].filter(Boolean).join(' · ');
 }
@@ -418,7 +430,8 @@ function renderedCard(doc, offer, image, fallbackImage, language, unit, onOrder,
     description.textContent = [
         duration,
         Number.isSafeInteger(offer.warranty_days) && offer.warranty_days > 0
-            ? facts.warranty + ' · ' + facts.days(offer.warranty_days) : '',
+            ? facts.warranty + ' · ' + facts.days(offer.warranty_days) :
+            offer.warranty_days === 0 ? facts.none : '',
         offer.in_stock === true ? (searchLabels[language] || searchLabels.en).stock :
             offer.in_stock === false ? copy.unavailable : ''
     ].filter(Boolean).join(' · ');
@@ -478,8 +491,15 @@ function renderedCard(doc, offer, image, fallbackImage, language, unit, onOrder,
     button.disabled = price === null; button.textContent = price === null ? copy.unavailable : copy.order;
     button.addEventListener('click', () => onOrder(offer, unit, price));
     card.append(title, description);
+    const delivery = catalogDelivery(offer, language);
+    if (delivery) {
+        const deliveryLine = doc.createElement('p');
+        deliveryLine.className = 'catalog-delivery';
+        deliveryLine.textContent = delivery;
+        card.append(deliveryLine);
+    }
     const summary = offer.website_description?.[language];
-    if (typeof summary === 'string' && summary.trim()) {
+    if (typeof summary === 'string' && summary.trim() && summary.trim() !== delivery) {
         const excerpt = doc.createElement('p');
         excerpt.className = 'catalog-excerpt';
         excerpt.textContent = summary;
