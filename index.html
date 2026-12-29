@@ -12,6 +12,7 @@
         window.MarketCatalogPreviewConfig = {
             mode: new URLSearchParams(location.search).get('catalog-preview') === '1'
                 ? 'preview' : 'production',
+            nativeCheckout: new URLSearchParams(location.search).get('catalog-preview') !== '1',
             base: 'https://threeadigi-bot.onrender.com',
             bindings: [],
             metadata: {
@@ -1800,7 +1801,7 @@
     <script src="international-expansion-init.js?v=5" defer></script>
     <script src="script.js?v=perf-20261228" defer></script>
     <script src="firebase-products-loader.js?v=11-live-catalog" defer></script>
-    <script src="order-form.js?v=checkout-handoff-v1" defer></script>
+    <script src="order-form.js?v=native-checkout-v1" defer></script>
 
     <!-- Top-bar dropdown chips (language / currency) -->
     <script>
