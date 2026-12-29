@@ -15,7 +15,9 @@
 <label><span data-copy="offer"></span><select name="offer" required></select></label>
 <label><span data-copy="currency"></span><select name="currency"><option>DZD</option><option>USDT</option></select></label>
 <label><span data-copy="method"></span><select name="method" required></select></label>
-<output id="price"></output><button data-copy="create"></button>
+<output id="price"></output><p id="method-review" hidden></p>
+<button data-copy="create"></button>
+<button type="button" id="telegram-option" data-copy="telegram" hidden></button>
 </form>
 <section id="order" hidden>
 <output id="details" aria-live="polite"></output>

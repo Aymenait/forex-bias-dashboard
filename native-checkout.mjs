@@ -54,11 +54,11 @@ const feedback = {
 const networkLabels = ['loading', 'busy', 'network', 'retry', 'demoRecovery'];
 const labels = 'title demo offer currency method create proof receipt send refresh key recover pending verified delivered changed unavailable missing invalid instructions submitted'.split(' ');
 
-const liveLabels = 'review rejected expired payer reference privateRecovery customerInput sendInput binance txid destination expiry proofError newOrder'.split(' ');
+const liveLabels = 'review rejected expired payer reference privateRecovery customerInput sendInput binance txid destination expiry proofError newOrder manualCheck chainCheck autoCheck telegram'.split(' ');
 const liveCopy = {
-    fr: ['En cours de vérification', 'Preuve refusée', 'Commande expirée', 'Identifiant du payeur Binance (requis pour la vérification automatique)', 'Référence de commande', 'Conservez votre référence et votre clé en privé pour retrouver la commande.', 'Information requise pour la livraison', 'Envoyer', 'Order ID Binance Pay', 'Identifiant de transaction (TxID)', 'Destinataire', 'Expire le', 'Le serveur n’a pas accepté cette opération. Actualisez la commande avant de réessayer.', 'Nouvelle commande'],
-    ar: ['قيد المراجعة', 'رُفض الإثبات', 'انتهت صلاحية الطلب', 'معرّف الدافع في Binance (مطلوب للتحقق التلقائي)', 'مرجع الطلب', 'احتفظ بمرجع الطلب ومفتاحه بشكل خاص لاسترجاعه.', 'معلومات مطلوبة للتسليم', 'إرسال', 'رقم طلب Binance Pay', 'معرّف المعاملة (TxID)', 'المستفيد', 'ينتهي في', 'لم يقبل الخادم العملية. حدّث الطلب قبل المحاولة مرة أخرى.', 'طلب جديد'],
-    en: ['Under review', 'Proof rejected', 'Order expired', 'Binance payer ID (required for automatic verification)', 'Order reference', 'Keep the order reference and access key private so you can recover your order.', 'Information required for delivery', 'Send', 'Binance Pay Order ID', 'Transaction ID (TxID)', 'Recipient', 'Expires', 'The server rejected this operation. Refresh your order before retrying.', 'New order']
+    fr: ['En cours de vérification', 'Preuve refusée', 'Commande expirée', 'Identifiant du payeur Binance (requis pour la vérification automatique)', 'Référence de commande', 'Conservez votre référence et votre clé en privé pour retrouver la commande.', 'Information requise pour la livraison', 'Envoyer', 'Order ID Binance Pay', 'Identifiant de transaction (TxID)', 'Destinataire', 'Expire le', 'Le serveur n’a pas accepté cette opération. Actualisez la commande avant de réessayer.', 'Nouvelle commande', 'Votre reçu sera vérifié manuellement sur le site.', 'Votre transaction sera vérifiée manuellement sur le site. Telegram propose aussi une vérification automatique pour cette offre.', 'Binance Pay est vérifié automatiquement si les données correspondent. Sinon, le paiement est examiné manuellement.', 'Continuer sur Telegram (facultatif)'],
+    ar: ['قيد المراجعة', 'رُفض الإثبات', 'انتهت صلاحية الطلب', 'معرّف الدافع في Binance (مطلوب للتحقق التلقائي)', 'مرجع الطلب', 'احتفظ بمرجع الطلب ومفتاحه بشكل خاص لاسترجاعه.', 'معلومات مطلوبة للتسليم', 'إرسال', 'رقم طلب Binance Pay', 'معرّف المعاملة (TxID)', 'المستفيد', 'ينتهي في', 'لم يقبل الخادم العملية. حدّث الطلب قبل المحاولة مرة أخرى.', 'طلب جديد', 'ستتم مراجعة إيصالك يدويًا على الموقع.', 'ستتم مراجعة معاملتك يدويًا على الموقع. يتوفر أيضًا التحقق التلقائي لهذا العرض عبر Telegram.', 'يتم التحقق من Binance Pay تلقائيًا عند تطابق البيانات. وفي الحالات الأخرى تتم المراجعة يدويًا.', 'المتابعة عبر Telegram (اختياري)'],
+    en: ['Under review', 'Proof rejected', 'Order expired', 'Binance payer ID (required for automatic verification)', 'Order reference', 'Keep the order reference and access key private so you can recover your order.', 'Information required for delivery', 'Send', 'Binance Pay Order ID', 'Transaction ID (TxID)', 'Recipient', 'Expires', 'The server rejected this operation. Refresh your order before retrying.', 'New order', 'Your receipt will be reviewed manually on this website.', 'Your transaction will be reviewed manually on this website. Telegram also offers automatic verification for this offer.', 'Binance Pay is verified automatically when the payment details match. Otherwise, it is reviewed manually.', 'Continue on Telegram (optional)']
 };
 export async function mount(doc, catalog, service) {
     const get = id => doc.getElementById(id);
@@ -73,6 +73,7 @@ export async function mount(doc, catalog, service) {
     let busy = false;
     const live = Boolean(service.quote);
     let serverQuote;
+    let revisedTelegramPrice;
     let quoteSequence = 0;
     get('demo').hidden = live;
     get('reference-label').hidden = !live;
@@ -84,9 +85,23 @@ export async function mount(doc, catalog, service) {
     const say = key => { status = key; message.textContent = key ? t(key) : ''; };
     const selected = () => offers.get(offer.value);
     const price = () => live ? serverQuote?.amount : revisedPrice === undefined ? priceFor(selected(), currency.value) : revisedPrice;
+    function methodReview(id) {
+        if (id === 'baridimob') return t('manualCheck');
+        if (id.startsWith('usdt_')) return t('chainCheck');
+        if (id === 'binance_pay') return t('autoCheck');
+        return '';
+    }
+    const telegramPrice = () => revisedTelegramPrice || price() || priceFor(selected(), currency.value);
+    const telegram = get('telegram-option');
     const updatePrice = () => {
-        get('price').textContent = price() ? price() + ' ' + currency.value : t('unavailable');
-        form.querySelector('button').disabled = busy || !price() || !method.value;
+        const review = live ? methodReview(method.value) : '';
+        get('method-review').textContent = review;
+        get('method-review').hidden = !review;
+        telegram.hidden = !live || !catalog.checkout || !telegramPrice();
+        telegram.disabled = busy || telegram.hidden;
+        const displayedPrice = live && catalog.checkout ? telegramPrice() : price();
+        get('price').textContent = displayedPrice ? displayedPrice + ' ' + currency.value : t('unavailable');
+        form.querySelector('button').disabled = busy || !price() || !method.value || Boolean(revisedTelegramPrice && String(price()) !== String(revisedTelegramPrice));
     };
     function renderOrder() {
         if (!currentOrder) return;
@@ -112,6 +127,7 @@ export async function mount(doc, catalog, service) {
             live ? '' : t('instructions'),
             instructions?.destination ? t('destination') + ' · ' + instructions.destination : '',
             instructions?.network, instructions?.beneficiary_name,
+            state === 'pending' && live ? methodReview(method) : '',
             state === 'pending' && expiresAt ? t('expiry') + ' · ' +
                 new Date(expiresAt * 1000).toLocaleString(get('lang').value) : '',
             t('key') + ' · ' + key, delivery].filter(Boolean).join('\n');
@@ -136,6 +152,7 @@ export async function mount(doc, catalog, service) {
     async function updateSelection() {
         const sequence = ++quoteSequence;
         serverQuote = undefined;
+        revisedTelegramPrice = undefined;
         renderMethods();
         if (!live || !offer.value) return;
         say('loading');
@@ -185,6 +202,21 @@ export async function mount(doc, catalog, service) {
     currency.onchange = () => { selection.select(currency.value); updateSelection(); };
     offer.onchange = updateSelection;
     method.onchange = () => { attempt = undefined; updatePrice(); };
+    telegram.onclick = () => run(telegram, async () => {
+        if (currentOrder || !selected()) return;
+        const result = await catalog.checkout({
+            offerId: selected().id, currency: currency.value, shownPrice: telegramPrice()
+        });
+        if (result.status === 'ok') {
+            location.assign(result.checkoutUrl);
+        } else if (result.status === 'changed') {
+            await updateSelection();
+            revisedTelegramPrice = result.price;
+            say('changed');
+        } else {
+            say('unavailable');
+        }
+    });
     form.onsubmit = event => {
         event.preventDefault();
         run(form.querySelector('button'), async () => {
