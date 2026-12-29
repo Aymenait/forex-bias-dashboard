@@ -87,7 +87,10 @@
             $('checkout-note').style.display = web.hidden ? '' : 'none';
         }
         $('checkout-note').textContent = t.note;
-        $('checkout-support').textContent = web && !web.hidden ? ({ar:'تحتاج مساعدة؟ تواصل معنا على WhatsApp.',fr:'Besoin d’aide ? Contactez-nous sur WhatsApp.',en:'Need help? Contact us on WhatsApp.'}[document.documentElement.lang] || 'Need help? Contact us on WhatsApp.') : t.support;
+        $('checkout-support').textContent = 'WhatsApp';
+        $('checkout-support-label').textContent = {
+            ar: 'تحتاج مساعدة؟', fr: 'Besoin d’aide ?', en: 'Need help?'
+        }[document.documentElement.lang] || 'Need help?';
         $('summary-product').textContent = selected ? '📦 ' + selected.name : '';
         $('summary-price').textContent = selected ? '💰 ' + selected.price + ' ' + selected.currency : '';
     }
