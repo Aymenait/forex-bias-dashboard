@@ -12,7 +12,6 @@
             title: 'متابعة الطلب',
             subtitle: 'راجع العرض والسعر. يتم اختيار طريقة الدفع وإتمام الطلب داخل بوت المتجر على Telegram.',
             submit: 'متابعة الدفع عبر Telegram',
-            support: 'ما عندكش Telegram؟ تواصل معنا على WhatsApp.',
             note: 'لن يتم خصم أي مبلغ أو تأكيد طلبك من هذا الموقع.',
             loading: 'جاري التحقق من العرض...',
             changed: 'تغيّر السعر. راجع السعر الجديد ثم أكّد مرة أخرى.',
@@ -25,7 +24,6 @@
             title: 'Finaliser la commande',
             subtitle: 'Vérifiez votre offre et son prix. Le choix du paiement et la commande se font dans le bot Telegram de la boutique.',
             submit: 'Continuer le paiement sur Telegram',
-            support: 'Pas de Telegram ? Contactez-nous sur WhatsApp.',
             note: 'Aucun paiement ni aucune confirmation de commande sur ce site.',
             loading: 'Vérification de l’offre...',
             changed: 'Le prix a changé. Vérifiez le nouveau prix, puis confirmez à nouveau.',
@@ -38,7 +36,6 @@
             title: 'Review your order',
             subtitle: 'Check your selected offer and price. Choose a payment method and complete your order inside the store’s Telegram bot.',
             submit: 'Continue payment on Telegram',
-            support: 'No Telegram? Contact us on WhatsApp.',
             note: 'No payment is taken and no order is confirmed on this website.',
             loading: 'Checking the offer...',
             changed: 'The price changed. Review the new price and confirm again.',
@@ -87,7 +84,6 @@
             $('checkout-note').style.display = web.hidden ? '' : 'none';
         }
         $('checkout-note').textContent = t.note;
-        $('checkout-support').textContent = 'WhatsApp';
         $('checkout-support-label').textContent = {
             ar: 'تحتاج مساعدة؟', fr: 'Besoin d’aide ?', en: 'Need help?'
         }[document.documentElement.lang] || 'Need help?';
@@ -114,7 +110,7 @@
     }
     function previousPaymentSupport() {
         const text = {ar:'مرحباً، أحتاج مساعدة في التحقق من دفعة سابقة.',fr:'Bonjour, j’ai besoin d’aide pour vérifier un ancien paiement.',en:'Hello, I need help verifying a previous payment.'};
-        navigateLegacy('https://wa.me/213782125821?text=' + encodeURIComponent(text[document.documentElement.lang] || text.en));
+        navigateLegacy('https://t.me/Redikma2?text=' + encodeURIComponent(text[document.documentElement.lang] || text.en));
     }
     function openLiveCatalog() {
         if (location.pathname !== '/' && location.pathname !== '/index.html') {
@@ -233,8 +229,6 @@
                     <p class="modal-footer-text" id="checkout-note"></p>
                     <p style="text-align:center; margin:15px 0 3px; font-size:.85rem;">
                         <span id="checkout-support-label"></span>
-                        <a id="checkout-support" href="https://wa.me/213782125821" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline"></a>
-                        <span aria-hidden="true"> · </span>
                         <a id="checkout-telegram-support" href="https://t.me/Redikma2" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline">Telegram</a>
                     </p>
                 </div>

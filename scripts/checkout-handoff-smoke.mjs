@@ -159,7 +159,7 @@ try {
     doc.getElementById('main-cta-btn').click();
     assert.deepEqual(events,['/index.html?legacy-unavailable=1#products','/index.html?legacy-unavailable=1#products']);
     doc.querySelector('button').click();
-    assert.match(events[2],/^https:\/\/wa\.me\/213782125821\?text=/);
+    assert.match(events[2],/^https:\/\/t\.me\/Redikma2\?text=/);
     assert.match(decodeURIComponent(events[2]),/verifying a previous payment/);
     let preventedAtTarget;
     doc.getElementById('support').addEventListener('click',e=>{preventedAtTarget=e.defaultPrevented;e.preventDefault()});

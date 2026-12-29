@@ -10,9 +10,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const animatedText = document.querySelector('.animated-text');
     if (animatedText) {
         const animatedTexts = {
-            ar: ['في دقائق', 'بتفعيل مضمون', 'بدعم واتساب', 'وبدفع محلي'],
-            en: ['in minutes', 'with guaranteed activation', 'with WhatsApp support', 'and local payment'],
-            fr: ['en quelques minutes', 'avec activation garantie', 'avec support WhatsApp', 'et paiement local']
+            ar: ['في دقائق', 'بتفعيل مضمون', 'بدعم تيليجرام', 'وبدفع محلي'],
+            en: ['in minutes', 'with guaranteed activation', 'with Telegram support', 'and local payment'],
+            fr: ['en quelques minutes', 'avec activation garantie', 'avec support Telegram', 'et paiement local']
         };
 
         let textIndex = 0;
@@ -1089,7 +1089,7 @@ document.addEventListener('DOMContentLoaded', () => {
         {
             key: 'chatgpt',
             title: 'ChatGPT Premium',
-            desc: 'تفعيل سريع ودعم واتساب بعد الطلب.',
+            desc: 'تفعيل سريع ودعم تيليجرام بعد الطلب.',
             price: '1000 دج'
         },
         {
@@ -1129,7 +1129,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const localizedPopularCopy = {
             chatgpt: {
                 ar: '\u062a\u0641\u0639\u064a\u0644 \u0633\u0631\u064a\u0639 \u0648\u062f\u0639\u0645 \u0648\u0627\u062a\u0633\u0627\u0628 \u0628\u0639\u062f \u0627\u0644\u0637\u0644\u0628.',
-                en: 'Fast activation with WhatsApp support after ordering.',
+                en: 'Fast activation with Telegram support after ordering.',
                 fr: 'Activation rapide avec assistance WhatsApp apres la commande.'
             },
             adobe: {
@@ -2099,7 +2099,7 @@ const translations = {
         'product.grok.feature2': 'أحدث نماذج Grok',
         'product.grok.feature3': 'إجابات حية من منصة X',
         'duration.9days': '9 أيام',
-        'nav.contact': 'واتساب',
+        'nav.contact': 'Telegram',
         'nav.telegram': 'تيليجرام',
         'hero.title': 'منصتك المتكاملة لكل ما تحتاجه من',
         'hero.description': 'حسابات تعليمية، أدوات إبداعية، وحلول ذكاء اصطناعي مصممة لدعم أعمالك ومشاريعك بأفضل الأسعار وخدمة عملاء احترافية.',
@@ -2114,8 +2114,8 @@ const translations = {
         'hero.eyebrow': 'تسليم سريع داخل الجزائر',
         'hero.title': 'اشتراكات رقمية أصلية',
         'hero.highlight': 'في دقائق',
-        'hero.description': 'ChatGPT، Canva، Netflix، Adobe والمزيد بأسعار مناسبة، دعم واتساب، وطرق دفع محلية.',
-        'hero.trustLine': 'دفع محلي • دعم واتساب • ضمان التفعيل',
+        'hero.description': 'ChatGPT، Canva، Netflix، Adobe والمزيد بأسعار مناسبة، دعم تيليجرام، وطرق دفع محلية.',
+        'hero.trustLine': 'دفع محلي • دعم تيليجرام • ضمان التفعيل',
         'hero.explore': 'شاهد العروض الآن',
         'hero.learn': 'تواصل عبر واتساب',
         // Premium Sales hero overrides end
@@ -2869,7 +2869,7 @@ const translations = {
         'product.grok.feature2': 'Latest Grok Models',
         'product.grok.feature3': 'Real-time answers from X platform',
         'duration.9days': '9 Days',
-        'nav.contact': 'WhatsApp',
+        'nav.contact': 'Telegram',
         'nav.telegram': 'Telegram',
         'hero.title': 'Your Platform for Everything You Need',
         'hero.description': 'Educational accounts, creative tools, and AI solutions designed to support your business and projects at the best prices with professional customer service.',
@@ -2884,8 +2884,8 @@ const translations = {
         'hero.eyebrow': 'Fast delivery in Algeria',
         'hero.title': 'Original digital subscriptions',
         'hero.highlight': 'in minutes',
-        'hero.description': 'ChatGPT, Canva, Netflix, Adobe and more at fair prices, with WhatsApp support and local payment methods.',
-        'hero.trustLine': 'Local payment • WhatsApp support • Activation guarantee',
+        'hero.description': 'ChatGPT, Canva, Netflix, Adobe and more at fair prices, with Telegram support and local payment methods.',
+        'hero.trustLine': 'Local payment • Telegram support • Activation guarantee',
         'hero.explore': 'View Offers Now',
         'hero.learn': 'Contact on WhatsApp',
         // Premium Sales hero overrides end
@@ -3625,7 +3625,7 @@ const translations = {
         'product.grok.feature2': 'Derniers modèles Grok',
         'product.grok.feature3': 'Réponses en direct de la plateforme X',
         'duration.9days': '9 Jours',
-        'nav.contact': 'WhatsApp',
+        'nav.contact': 'Telegram',
         'nav.telegram': 'Telegram',
         'hero.title': 'Votre Plateforme pour Tout ce Dont Vous Avez Besoin',
         'hero.description': 'Comptes éducatifs, outils créatifs et solutions IA conçus pour soutenir votre entreprise et vos projets aux meilleurs prix avec un service client professionnel.',
@@ -3640,8 +3640,8 @@ const translations = {
         'hero.eyebrow': 'Livraison rapide en Algérie',
         'hero.title': 'Abonnements numériques originaux',
         'hero.highlight': 'en quelques minutes',
-        'hero.description': 'ChatGPT, Canva, Netflix, Adobe et plus encore à des prix adaptés, avec support WhatsApp et moyens de paiement locaux.',
-        'hero.trustLine': 'Paiement local • Support WhatsApp • Garantie d\'activation',
+        'hero.description': 'ChatGPT, Canva, Netflix, Adobe et plus encore à des prix adaptés, avec support Telegram et moyens de paiement locaux.',
+        'hero.trustLine': 'Paiement local • Support Telegram • Garantie d\'activation',
         'hero.explore': 'Voir les offres',
         'hero.learn': 'Contacter sur WhatsApp',
         // Premium Sales hero overrides end
@@ -4171,13 +4171,13 @@ Object.assign(translations.en, {
     'aria.whatsappContact': 'Contact via WhatsApp',
     'mobile.featuredOffers': 'Most Popular Offers',
     'mobile.mostPopular': 'Most Popular',
-    'mobile.fastActivation': 'Fast activation and WhatsApp support after order.',
+    'mobile.fastActivation': 'Fast activation and Telegram support after order.',
     'mobile.chatgpt.desc': 'Suitable subscription for students, content creators and business owners, with support after activation.',
     'mobile.chatgpt.feature1': 'Fast delivery via WhatsApp',
     'mobile.chatgpt.feature2': 'Local payment or USDT',
     'mobile.adobe.desc': 'Suitable package for design and video editing, with clear activation and order tracking.',
     'mobile.adobe.feature1': 'Professional Adobe applications',
-    'mobile.adobe.feature2': 'WhatsApp support after order',
+    'mobile.adobe.feature2': 'Telegram support after order',
     'mobile.trw.desc': 'Courses account and educational platform with order tracking and after-sales service.',
     'mobile.trw.feature1': 'Access to courses and platform',
     'mobile.trw.feature2': 'Usage instructions included',
@@ -4215,13 +4215,13 @@ Object.assign(translations.fr, {
     'aria.whatsappContact': 'Contacter via WhatsApp',
     'mobile.featuredOffers': 'Offres les plus populaires',
     'mobile.mostPopular': 'Le plus populaire',
-    'mobile.fastActivation': 'Activation rapide et support WhatsApp apr\u00e8s la commande.',
+    'mobile.fastActivation': 'Activation rapide et support Telegram apr\u00e8s la commande.',
     'mobile.chatgpt.desc': 'Abonnement adapt\u00e9 aux \u00e9tudiants, cr\u00e9ateurs de contenu et entrepreneurs, avec support apr\u00e8s activation.',
     'mobile.chatgpt.feature1': 'Livraison rapide via WhatsApp',
     'mobile.chatgpt.feature2': 'Paiement local ou USDT',
     'mobile.adobe.desc': 'Pack adapt\u00e9 au design et au montage vid\u00e9o, avec activation claire et suivi de commande.',
     'mobile.adobe.feature1': 'Applications Adobe professionnelles',
-    'mobile.adobe.feature2': 'Support WhatsApp apr\u00e8s la commande',
+    'mobile.adobe.feature2': 'Support Telegram apr\u00e8s la commande',
     'mobile.trw.desc': 'Compte de cours et plateforme \u00e9ducative avec suivi de commande et service apr\u00e8s-vente.',
     'mobile.trw.feature1': 'Acc\u00e8s aux cours et \u00e0 la plateforme',
     'mobile.trw.feature2': 'Instructions d\'utilisation incluses',
