@@ -14,7 +14,7 @@ function normalizeDecimal(value) {
     return String(value).replace(/^(0+)(?=\d)/, '').replace(/(\.\d*?)0+$/, '$1').replace(/\.$/, '');
 }
 
-export function createPreview({ base, bindings, fetcher = fetch }) {
+export function createPreview({ base, bindings, fetcher = fetch, reportNetworkErrors = false }) {
     const catalog = new URL('/api/catalog/v1', base);
     async function read(url, cache) {
         const controller = new AbortController();
@@ -23,7 +23,11 @@ export function createPreview({ base, bindings, fetcher = fetch }) {
             const response = await fetcher(url, {
                 cache, credentials: 'omit', signal: controller.signal
             });
-            if (!response.ok) throw new Error('Catalog request failed');
+            if (!response.ok) {
+            const error = new Error('Catalog request failed');
+            error.status = response.status;
+            throw error;
+        }
             return await response.json();
         } finally { clearTimeout(timeout); }
     }

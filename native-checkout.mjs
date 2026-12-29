@@ -17,6 +17,7 @@ export function createMockCheckout({quote, enabled = methods, makeKey = () => cr
             if (!this.methodsFor(currency).includes(method)) throw new Error('unavailable');
             if (attempts.has(attempt)) return {...attempts.get(attempt)};
             const result = await quote({offerId: offer.id, currency, shownPrice: price, name: offer.name, path: '/'});
+            if (result.status === 'network') throw new Error('network');
             if (result.status !== 'ok') return result;
             if (attempts.has(attempt)) return {...attempts.get(attempt)};
             const key = makeKey();
@@ -43,6 +44,12 @@ const copy = {
     ar: ['الدفع','نموذج تجريبي · طرق الدفع محاكاة، ولا توجد معاملات حقيقية.','العرض','العملة','طريقة الدفع','إنشاء مرجع','مرجع الدفع','إيصال اختياري (حتى ٢ ميغابايت)','إرسال الإثبات','تحديث','مفتاح متابعة الطلب','استرجاع الطلب','قيد الانتظار','تم التحقق','تم التسليم','تغير السعر. راجع المبلغ وأكّد مرة أخرى.','العرض أو طريقة الدفع غير متاحين.','المفتاح غير معروف أو منتهي الصلاحية.','أضف مرجعًا أو إيصالًا صالحًا.','محاكاة: لا تحوّل أي أموال. احتفظ بمفتاح المتابعة.','تم استلام الإثبات وهو قيد المراجعة.'],
     en: ['Checkout','Prototype · Payment methods are simulated. No real payments.','Offer','Currency','Payment method','Create reference','Payment reference','Receipt (optional, 2 MB max.)','Submit proof','Refresh status','Order access key','Recover order','Pending','Verified','Delivered','Price changed. Review the amount and confirm again.','Offer or payment method unavailable.','Access key unknown or expired.','Enter a reference or attach a valid receipt.','Simulation: do not transfer funds. Keep your order access key.','Proof received and awaiting verification.']
 };
+const feedback = {
+    fr: ['Chargement du catalogue…', 'Requête en cours…', 'Connexion interrompue. Réessayez.', 'Recharger le catalogue', 'Les clés de démonstration fonctionnent dans cet onglet jusqu’au rechargement.'],
+    ar: ['جارٍ تحميل الكتالوج…', 'الطلب قيد التنفيذ…', 'تعذّر الاتصال. حاول مرة أخرى.', 'إعادة تحميل الكتالوج', 'تعمل مفاتيح المحاكاة في هذه الصفحة حتى إعادة تحميلها.'],
+    en: ['Loading offers…', 'Request in progress…', 'Connection interrupted. Try again.', 'Reload offers', 'Demo keys work in this tab until you reload.']
+};
+const networkLabels = ['loading', 'busy', 'network', 'retry', 'demoRecovery'];
 const labels = 'title demo offer currency method create proof receipt send refresh key recover pending verified delivered changed unavailable missing invalid instructions submitted'.split(' ');
 
 export async function mount(doc, catalog, service) {
@@ -55,14 +62,15 @@ export async function mount(doc, catalog, service) {
     let revisedPrice;
     let attempt;
     let status;
-    let creating = false;
-    const t = key => copy[get('lang').value][labels.indexOf(key)];
+    let busy = false;
+    const t = key => copy[get('lang').value][labels.indexOf(key)] ??
+        feedback[get('lang').value][networkLabels.indexOf(key)];
     const say = key => { status = key; message.textContent = key ? t(key) : ''; };
     const selected = () => offers.get(offer.value);
     const price = () => revisedPrice === undefined ? priceFor(selected(), currency.value) : revisedPrice;
     const updatePrice = () => {
         get('price').textContent = price() ? price() + ' ' + currency.value : t('unavailable');
-        form.querySelector('button').disabled = creating || !price() || !method.value;
+        form.querySelector('button').disabled = busy || !price() || !method.value;
     };
     function renderOrder() {
         if (!currentOrder) return;
@@ -90,18 +98,21 @@ export async function mount(doc, catalog, service) {
         updatePrice();
     }
     async function run(button, action) {
-        if (button.disabled) return;
-        button.disabled = true;
-        say();
-        const controls = button.form === form ? [offer, currency, method] : [];
-        creating = controls.length > 0;
+        if (busy || button.disabled) return;
+        busy = true;
+        const controls = [...doc.querySelectorAll('main button, main input, #checkout select')];
         controls.forEach(control => { control.disabled = true; });
-        try { await action(); }
-        catch (error) { say(['missing','invalid'].includes(error.message) ? error.message : 'unavailable'); }
+        button.setAttribute('aria-busy', 'true');
+        say('busy');
+        try {
+            await action();
+            if (status === 'busy') say();
+        }
+        catch (error) { say(['missing', 'invalid', 'unavailable'].includes(error.message) ? error.message : 'network'); }
         finally {
             controls.forEach(control => { control.disabled = false; });
-            if (controls.length) creating = false;
-            button.disabled = false;
+            busy = false;
+            button.removeAttribute('aria-busy');
             updatePrice();
         }
     }
@@ -156,18 +167,28 @@ export async function mount(doc, catalog, service) {
             renderOrder();
         });
     };
+    async function loadOffers() {
+        say('loading');
+        get('retry').hidden = true;
+        try {
+            offers = await catalog.list();
+            offer.replaceChildren(...Array.from(offers.values()).filter(item => item.in_stock)
+                .map(item => new Option(item.name, item.id)));
+            updateSelection();
+            say(offers.size ? undefined : 'unavailable');
+        } catch {
+            get('retry').hidden = false;
+            say('network');
+        }
+    }
+    get('retry').onclick = () => run(get('retry'), loadOffers);
     updateSelection();
     translate();
-    try {
-        offers = await catalog.list();
-        offer.replaceChildren(...Array.from(offers.values()).filter(item => item.in_stock)
-            .map(item => new Option(item.name, item.id)));
-        updateSelection();
-    } catch { say('unavailable'); }
+    await loadOffers();
     await selection.detect();
 }
 
 if (typeof document !== 'undefined') {
-    const catalog = createPreview({base: 'https://threeadigi-bot.onrender.com', bindings: []});
+    const catalog = createPreview({base: 'https://threeadigi-bot.onrender.com', bindings: [], reportNetworkErrors: true});
     mount(document, catalog, createMockCheckout({quote: catalog.check}));
 }
