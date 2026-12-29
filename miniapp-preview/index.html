@@ -1,0 +1,32 @@
+﻿<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://telegram.org/js/telegram-web-app.js; connect-src 'self'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>3Ahub · Telegram</title>
+<body style="background:#0d0e11;color:#ffcf70;text-align:center;padding-top:20vh;font:16px system-ui">
+<p id="status">Telegram · …</p>
+<script>
+(async()=>{
+ const deny=()=>document.getElementById('status').textContent='Accès refusé · Access denied · الدخول مرفوض'
+ try{
+  const args=new URLSearchParams(location.hash.slice(1))
+  const raw=args.get('tgWebAppData')
+  args.delete('tgWebAppData')
+  history.replaceState(null,'',location.pathname+location.search+'#'+args)
+  if(location.protocol!=='https:'||!raw||!args.get('tgWebAppVersion'))return deny()
+  const response=await fetch('/api/miniapp-preview/session',{
+   headers:{'X-Telegram-Init-Data':raw},credentials:'omit',cache:'no-store',
+   redirect:'error',signal:AbortSignal.timeout(16000)
+  })
+  if(response.status!==200||!response.headers.get('content-type')?.startsWith('text/plain'))return deny()
+  const page=await response.text()
+  if(!page.startsWith('<!doctype html>'))return deny()
+  // Only the fixed, first-party HTML returned by the authenticated Pages Function.
+  document.open()
+  document.write(page)
+  document.close()
+ }catch{deny()}
+})()
+</script></body></html>
