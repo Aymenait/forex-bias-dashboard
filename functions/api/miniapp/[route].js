@@ -49,17 +49,26 @@ export async function onRequest({request,env}){
   upstreamHeaders['Content-Type']='application/json'
   payload=JSON.stringify(body)
  }
+ const controller=new AbortController()
+ const timer=setTimeout(()=>controller.abort(),18000)
  try{
   const path=route==='products'?'/api/catalog/v1':url.pathname
-  const res=await fetch('https://threeadigi-bot.onrender.com'+path,{method:request.method,
-    headers:upstreamHeaders,body:payload,redirect:'error',cache:'no-store',signal:AbortSignal.timeout(18000)})
+  upstreamHeaders['Cache-Control']='no-cache'
+  const options={method:request.method,headers:upstreamHeaders,redirect:'manual',signal:controller.signal}
+  if(post)options.body=payload
+  const res=await fetch('https://threeadigi-bot.onrender.com'+path,options)
+  if(res.status>=300&&res.status<400)return fail(502,'unavailable')
   if(!res.headers.get('content-type')?.includes('application/json'))return fail(502,'unavailable')
   const data=await res.json()
   if(!res.ok)return fail([400,401,402,403,404,409,429].includes(res.status)?res.status:502,
-    ['out_of_stock','invalid_quantity','idempotency_conflict','price_unavailable','product_not_found'].includes(data?.error)?data.error:'unavailable')
+    ['forbidden','out_of_stock','invalid_quantity','idempotency_conflict','price_unavailable','product_not_found'].includes(data?.error)?data.error:'unavailable')
   if(route!=='products'&&data.ok!==true)return fail(502)
   if(post&&(data.payments_enabled!==false||data.dry_run!==true))return fail(502)
   if(route==='session'&&data.payments_enabled!==false)return fail()
   return send(data,200)
- }catch{return fail(502,'unavailable')}
+ }catch(error){
+  const kind=['TimeoutError','AbortError','TypeError','SyntaxError'].includes(error?.name)?error.name:'Other'
+  console.error('Miniapp upstream failure',route,kind)
+  return fail(502,'unavailable')
+ }finally{clearTimeout(timer)}
 }
