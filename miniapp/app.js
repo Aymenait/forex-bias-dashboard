@@ -205,6 +205,34 @@ async function testCheckout(){
   quote=messages[e.message]||t('تعذر تأكيد السعر. لم يتم الدفع.','Prix non confirmé. Aucun débit.','Price unavailable. No charge.')
  }finally{if(id===revision){busy=false;render()}}
 }
+function profile(user){
+ const clean=value=>typeof value==='string'?value.trim():''
+ const names=[clean(user.first_name),clean(user.last_name)].filter(Boolean)
+ const handle=clean(user.username).replace(/^@+/,'')
+ const title=names.join(' ')||handle||String(user.id)
+ const initials=(names.length?names:[title]).map(part=>Array.from(part)[0]).join('').toUpperCase()
+ const avatar=node('div',initials,'avatar')
+ avatar.setAttribute('aria-hidden','true')
+ const src=catalogImageUrl(user.photo_url)
+ if(src){
+  const image=node('img')
+  image.alt=''
+  image.referrerPolicy='no-referrer'
+  image.onerror=()=>image.remove()
+  image.src=src
+  avatar.append(image)
+ }
+ const section=node('section',null,'identity')
+ const full=node('h2',title)
+ full.dir='auto'
+ section.append(avatar,full)
+ if(handle){
+  const tag=node('bdi','@'+handle)
+  tag.dir='ltr'
+  section.append(tag)
+ }
+ return section
+}
 function render(){
  document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr'
  const header=node('header'),logo=node('strong');logo.dir='ltr';logo.append(node('em','3A'),'hub')
@@ -262,7 +290,13 @@ function render(){
   const amount=node('h1',wallet.balance_usdt);amount.append(node('em',' '+wallet.currency))
   main.append(box(nav.children[2].firstChild.cloneNode(true),amount,node('small',t('للقراءة فقط','Consultation uniquement','Read only'))))
  }
- if(tab===3)main.append(box(node('b',account.first_name||account.username||account.id)))
+ if(tab===3){
+  main.append(profile(account))
+  const settings=box(node('small',t('اللغة','Langue','Language')),languages())
+  settings.classList.add('row')
+  header.replaceChildren(logo)
+  main.append(settings)
+ }
  main.append(button(t('تحديث','Actualiser','Refresh'),load))
 }
 render()
