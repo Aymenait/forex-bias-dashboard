@@ -1,0 +1,85 @@
+
+*{box-sizing:border-box}body{margin:auto;max-width:540px;background:#0d0e11;color:#faf8f3;font:16px/1.5 "Segoe UI",sans-serif;--gold:#ffcf70;--tone:#553b17;color-scheme:dark}
+#app{height:100vh;height:100dvh;display:flex;flex-direction:column;background:#111215;padding-top:env(safe-area-inset-top)}
+header,footer,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:8px}header{padding:16px}strong{font:bold 25px Arial;letter-spacing:-1px}em{color:var(--gold);font-style:normal}small{font-size:13px;color:#c5c6cf}header small{color:var(--gold);background:#ffcf7012;padding:4px 10px;border-radius:20px}
+button,input{font:inherit;color:inherit;background:#202127;border:1px solid #ffffff15;border-radius:14px;min-height:44px;padding:8px 12px;cursor:pointer}button:active{transform:scale(.97)}button:disabled{opacity:.45;cursor:default}button.on{border-color:var(--gold);color:var(--gold);background:#ffcd6614}
+main{overflow:auto;flex:1;padding:0 16px 18px;overscroll-behavior:contain;animation:enter .22s ease-out}
+@keyframes enter{from{opacity:.3;transform:translateY(6px)}}@media(prefers-reduced-motion:reduce){main{animation:none}}
+#filters{padding:0 16px 12px}input{width:100%;cursor:text;background:#131419df}#chips{display:flex;gap:5px;margin-top:10px}#chips button{font-size:14px;flex:auto;padding:5px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.card,.panel{padding:10px;text-align:start;border-radius:19px;background:#191a20;min-width:0}.panel{padding:18px;margin:12px 0}
+.art{display:grid;place-items:center;overflow:hidden;border-radius:13px;background:#111215;height:105px;color:var(--gold)}
+svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}.art svg{width:92px;height:92px;filter:drop-shadow(0 5px 12px #0008)}
+.card b{display:block;margin:10px 0 3px;text-align:match-parent;font:600 16px Arial}.card small{display:block;margin-bottom:6px}.card em{font-weight:bold}
+nav,footer{margin:8px 12px calc(10px + env(safe-area-inset-bottom));border:1px solid #ffffff1f;border-radius:24px;background:#27282ae8;backdrop-filter:blur(18px);padding:6px;box-shadow:0 0 25px #0005}nav button{flex:1;background:none;border:none;padding:6px 0;font-size:13px;color:#c4c5cb}nav svg{display:block;margin:auto auto 3px}
+.cta{background:var(--gold);color:#171410;font-weight:bold;width:100%;min-height:50px;border-radius:18px}
+h1{font-size:24px;margin:12px 0}h2{font-size:18px;margin:10px 0}p{color:#cccdd4}.choice{flex:1}.choice small{display:block}.count button{width:44px}.count{margin:20px 0}.empty{text-align:center;padding:35px 12px}
+select{font:bold 14px Arial;background:#232329;border:1px solid #ffffff24;border-radius:12px;padding:0 6px;height:44px}
+header small{font-size:12px;text-align:center;padding:4px 6px}
+.picks{display:flex;gap:8px;overflow:auto;scroll-snap-type:x mandatory;padding-bottom:14px}
+.picks button{display:grid;grid-template-columns:52px auto;text-align:start;gap:1px 10px;min-width:72%;scroll-snap-align:start}
+.picks .art{grid-row:span 2;height:52px}.picks svg{width:48px;height:48px}
+.picks span{text-align:match-parent;font-weight:600}.picks em{font-size:14px}
+nav button{font-size:12px}nav{background:#202125ed}
+#chips button{font-size:13px}
+@media(max-width:350px){header{padding:10px}header small{font-size:10px}nav button{font-size:11px}}
+
+[dir=rtl] .card b{text-align:right}
+#app{height:var(--stable,100dvh)}
+.languages{display:flex;gap:3px;direction:ltr}
+.languages button{font-size:12px;padding:4px 6px;min-width:44px}
+header{flex-wrap:wrap;gap:4px;padding:8px 16px}
+header small{order:3;flex-basis:100%}
+.wallet{padding:0 16px 8px}.wallet button{border-radius:24px;padding:4px 12px;font-size:13px}
+.wallet button:disabled{opacity:1;color:#ffcf70;background:#322916}
+.panel .languages{margin:8px 0}.panel .languages button{flex:1}
+details summary{cursor:pointer;min-height:44px;padding:10px 0}
+@media(max-height:550px){.wallet{display:none}header small{padding:0}}
+
+#chips{overflow:auto;scrollbar-width:none}#chips button{white-space:nowrap;padding-inline:12px}
+.card{display:flex;flex-direction:column;gap:5px;overflow-wrap:anywhere}
+.card .art{width:100%}.card em{margin-top:auto}.card b{line-height:1.3}
+.panel,.choice{overflow-wrap:anywhere}.choice{width:100%;text-align:start;margin:4px 0}
+.art{background:#111215}
+.art span{font:800 42px Arial;color:white;letter-spacing:-2px;text-shadow:0 5px 18px #0008}
+main{min-height:0}header{flex-wrap:nowrap}.row{flex-wrap:wrap}
+p{white-space:pre-line}small{display:block}
+@media(max-height:480px){#app:focus-within nav{display:none}}
+.art{position:relative;width:100%;flex:none}.art img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#121317}
+button.wallet{margin:0 16px 10px;color:var(--gold);border-radius:30px}
+
+.grid{display:flex;flex-direction:column;gap:0;border-radius:18px;overflow:hidden;background:#191a1e}
+.card{display:grid;grid-template-columns:52px minmax(0,1fr) auto;grid-template-rows:auto auto;align-items:center;gap:2px 12px;border:0;border-radius:0;background:transparent;padding:13px 12px}
+.card+.card{border-top:1px solid #ffffff10}
+.card .art{grid-row:1/3;height:52px;border-radius:12px}
+.card .art span{font-size:18px;letter-spacing:0}
+.card b,.card small,.card em{margin:0}
+.card b{font:600 15px/1.3 "Segoe UI",sans-serif}
+.card em{grid-row:1/3;grid-column:3;font-size:14px;direction:ltr}
+.card small{font-size:12px;color:#c0c3ca}
+.card:active{background:#ffffff09}
+#chips button{border-radius:22px;padding-inline:14px}
+button.wallet{align-self:flex-start;padding-inline:14px;margin-bottom:12px}
+
+header .balance,header .top{display:flex;align-items:center;gap:8px;border-radius:30px;font-weight:600;font-size:14px;padding:8px 15px}
+.balance svg{width:19px;height:19px}
+header .top{opacity:1;color:#c0c3ca;background:transparent;border-color:#ffffff24;font-size:13px;padding-inline:10px;cursor:default}
+header .top:disabled:active{transform:none}
+.brand{width:134px;height:76px;object-fit:cover;object-position:center 39%;display:block;margin:auto}
+.welcome{text-align:center;padding:4px 0 12px}
+.welcome h1{margin:4px 0;font-size:25px;overflow-wrap:anywhere}
+#filters{position:sticky;top:0;z-index:2;background:#111215;padding:6px 0 12px}
+.card{grid-template-columns:55px minmax(0,1fr) 16px;gap:1px 12px;padding:11px 13px}
+.card .art{height:44px;border-radius:9px}
+.card .art img{object-fit:contain;background:black}
+.chevron{grid-column:3;grid-row:1/3;color:#a3a4ab;font:25px Arial}
+.card .available{color:#65dbac;font-weight:500;font-size:13px;white-space:pre}
+nav{margin:6px 16px calc(12px + env(safe-area-inset-bottom));border-radius:34px;background:#242528ed;box-shadow:0 4px 18px #0007}
+nav button.on{border-radius:28px;color:#ffd275;background:#403624}
+.choice small:first-child{color:var(--gold)}
+.section1 h1,.section2>h1{font-size:29px;margin-block:25px}
+.section2{text-align:center}.section2 .panel{padding:40px 12px}.section2 svg{color:var(--gold);width:36px;height:36px}
+.section2 .panel h1{font-size:36px;direction:ltr}.section2 em{font-size:18px}
+.badge{background:#ffffff0c;border-radius:20px;width:fit-content;padding:4px 12px;font-size:13px}
+.section1 .panel{border:1px solid #ffffff0e}.section1 em{font-weight:600}
+.section2 .panel{text-align:center}
