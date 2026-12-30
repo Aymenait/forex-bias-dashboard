@@ -446,16 +446,54 @@ function openDetails(doc, offer, group, language, unit, source) {
     dialog.append(close); doc.body.append(dialog); dialog.showModal(); close.focus();
 }
 
+// Presentation only. Unknown/future products retain the existing validated image and
+// inherit a neutral/category theme. No offer grouping, pricing or fulfilment depends on this.
+export function catalogVisualBrand(title, category = '') {
+    const name = String(title || '').toLowerCase();
+    const brands = [
+        ['netflix', /\bnetflix\b/],
+        ['chatgpt', /\b(chatgpt|openai|codex)\b/],
+        ['claude', /\b(claude|anthropic)\b/],
+        ['canva', /\bcanva\b/],
+        ['spotify', /\bspotify\b/],
+        ['gemini', /\b(gemini|google ai)\b/],
+        ['adobe', /\badobe\b/],
+        ['capcut', /\bcapcut\b/],
+        ['prime', /\b(prime video|amazon prime)\b/],
+        ['youtube', /\byoutube\b/],
+        ['muse', /\bmuse\b/],
+        ['vpn', /\b(vpn|hma|proton|surfshark|nord)\b/],
+        ['duolingo', /\bduolingo\b/]
+    ];
+    for (const [theme, pattern] of brands) if (pattern.test(name)) return theme;
+    return ['ai','design','courses','entertainment'].includes(category) ? category : 'default';
+}
+
 function renderedCard(doc, offer, image, fallbackImage, language, unit, onOrder, group, onVariant) {
     const copy = cardLabels[language] || cardLabels.en;
     const card = doc.createElement('article');
-    card.className = 'product-card catalog-live-card';
+    card.className = 'product-card catalog-live-card catalog-wide-card';
     card.dataset.category = offerCategory(offer);
     card.dataset.catalogLiveOffer = offer.id;
     card.lang = language; card.dir = language === 'ar' ? 'rtl' : 'ltr';
-    appendCatalogImage(doc, card, offer, image, fallbackImage, group.title);
+    const displayTitle = group.services.length || group.entries.length > 1 ? group.title : offer.name;
+    const theme = catalogVisualBrand(displayTitle, card.dataset.category);
+    card.dataset.visualBrand = theme;
+    const art = doc.createElement('div');
+    art.className = 'catalog-artwork';
+    const icons = {
+        netflix: '/approved-assets/netflix-mobile.webp',
+        chatgpt: '/approved-assets/chatgpt-mobile-480.webp',
+        claude: '/approved-assets/claude-mobile-480.webp'
+    };
+    appendCatalogImage(doc, art, offer, icons[theme] || image, icons[theme] ? (image || fallbackImage) : fallbackImage, group.title);
+    const illustration = doc.createElement('span');
+    illustration.className = 'catalog-illustration';
+    illustration.setAttribute('aria-hidden', 'true');
+    art.append(illustration);
+    card.append(art);
     const title = doc.createElement('h3');
-    title.textContent = group.services.length || group.entries.length > 1 ? group.title : offer.name;
+    title.textContent = displayTitle;
     const description = doc.createElement('p');
     description.className = 'description';
     description.lang = language; description.dir = language === 'ar' ? 'rtl' : 'ltr';
@@ -541,7 +579,10 @@ function renderedCard(doc, offer, image, fallbackImage, language, unit, onOrder,
         card.append(excerpt);
     }
     if (durationBox.childElementCount) card.append(durationBox);
-    card.append(priceLabel, button, detail);
+    const actions = doc.createElement('div');
+    actions.className = 'catalog-card-actions';
+    actions.append(priceLabel, button);
+    card.append(actions, detail);
     return card;
 }
 

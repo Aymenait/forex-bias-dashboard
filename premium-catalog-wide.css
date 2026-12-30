@@ -1,0 +1,77 @@
+/* Wide brand-themed catalogue cards. All text, prices, stock and choices are existing live data. */
+body.homepage-redesign #products .catalog-preview-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:1.1rem!important}
+body.homepage-redesign #products .catalog-preview-grid .catalog-wide-card{
+ --brand:#e9bd72;--brand-lite:#ffdea3;--brand-dark:#342410;--brand-glow:#ba844433;
+ display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:none!important;grid-auto-rows:auto!important;
+ align-content:start;align-items:start;gap:.6rem!important;min-width:0;min-height:0!important;padding:0 1rem 1rem!important;
+ overflow:hidden!important;position:relative;isolation:isolate;
+ border:1px solid color-mix(in srgb,var(--brand) 55%,#211a14)!important;border-radius:18px!important;
+ background:radial-gradient(ellipse at 78% 4%,var(--brand-glow),transparent 62%),linear-gradient(160deg,var(--brand-dark),#100b0a 47%,#090706 83%)!important;
+ box-shadow:inset 0 0 24px var(--brand-glow),0 5px 20px #0009!important
+}
+body.homepage-redesign #products .catalog-wide-card[data-visual-brand=netflix]{--brand:#e52c43;--brand-lite:#ffa39c;--brand-dark:#4d1018;--brand-glow:#df254a58}
+body.homepage-redesign #products .catalog-wide-card[data-visual-brand=chatgpt]{--brand:#17b592;--brand-lite:#b4ffdf;--brand-dark:#103c33;--brand-glow:#10b38c55}
+body.homepage-redesign #products .catalog-wide-card[data-visual-brand=claude]{--brand:#dc753e;--brand-lite:#ffce9f;--brand-dark:#462316;--brand-glow:#e77e3d58}
+body.homepage-redesign #products .catalog-wide-card[data-visual-brand=canva]{--brand:#7e63ec;--brand-lite:#d0c0ff;--brand-dark:#24154a;--brand-glow:#7557e84d}
+body.homepage-redesign #products .catalog-wide-card[data-visual-brand=spotify],body.homepage-redesign #products .catalog-wide-card[data-visual-brand=duolingo]{--brand:#2bba65;--brand-lite:#c4ffcd;--brand-dark:#143c23;--brand-glow:#2fb85b48}
+body.homepage-redesign #products .catalog-wide-card[data-visual-brand=gemini],body.homepage-redesign #products .catalog-wide-card[data-visual-brand=prime]{--brand:#3d85f3;--brand-lite:#b5d6ff;--brand-dark:#142b50;--brand-glow:#4683ff4c}
+body.homepage-redesign #products .catalog-wide-card[data-visual-brand=adobe],body.homepage-redesign #products .catalog-wide-card[data-visual-brand=youtube]{--brand:#eb4a48;--brand-lite:#ffc0b5;--brand-dark:#401414;--brand-glow:#e43a494d}
+body.homepage-redesign #products .catalog-wide-card[data-visual-brand=capcut]{--brand:#aeb7c6;--brand-lite:#f0f5ff;--brand-dark:#262a34;--brand-glow:#abb6cc33}
+body.homepage-redesign #products .catalog-wide-card[data-visual-brand=muse],body.homepage-redesign #products .catalog-wide-card[data-visual-brand=vpn],body.homepage-redesign #products .catalog-wide-card[data-visual-brand=ai]{--brand:#7797eb;--brand-lite:#d5e5ff;--brand-dark:#182b43;--brand-glow:#7797eb42}
+body.homepage-redesign #products .catalog-wide-card[data-visual-brand=design]{--brand:#a172d3;--brand-lite:#ead2ff;--brand-dark:#2e1a40;--brand-glow:#9b64cd45}
+body.homepage-redesign #products .catalog-wide-card[data-visual-brand=entertainment]{--brand:#d26579;--brand-lite:#ffc9d2;--brand-dark:#401a2a;--brand-glow:#d25a7645}
+body.homepage-redesign #products .catalog-preview-grid .catalog-wide-card::before{width:64%;height:1px;inset:0 18% auto!important;background:linear-gradient(90deg,transparent,var(--brand-lite),transparent);box-shadow:0 0 14px var(--brand);z-index:2}
+body.homepage-redesign #products .catalog-wide-card>*{grid-column:1/-1!important;grid-row:auto!important;min-width:0}
+body.homepage-redesign #products .catalog-wide-card .catalog-artwork{position:relative;width:calc(100% + 2rem);margin-inline:-1rem;padding:0;aspect-ratio:3.15;min-height:118px;max-height:200px;overflow:hidden;isolation:isolate}
+body.homepage-redesign #products .catalog-wide-card .catalog-artwork::before{
+ content:"";position:absolute;inset:0;z-index:-2;background:radial-gradient(ellipse at 18% 65%,var(--brand-glow),transparent 58%),radial-gradient(ellipse at 78% 50%,var(--brand-dark),transparent 72%);pointer-events:none
+}
+body.homepage-redesign #products .catalog-wide-card .catalog-artwork::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(0deg,#100b09b0,transparent 22%)}
+body.homepage-redesign #products .catalog-preview-grid .catalog-wide-card .catalog-artwork .catalog-card-media{
+ position:absolute!important;inset-inline-start:1.12rem;top:9%;width:clamp(96px,31%,178px)!important;height:82%!important;min-height:0!important;max-height:none!important;grid-column:auto!important;grid-row:auto!important;
+ border-radius:17px!important;border:1px solid color-mix(in srgb,var(--brand) 55%,transparent)!important;background:linear-gradient(145deg,#ffffff13,var(--brand-dark))!important;box-shadow:0 8px 24px var(--brand-glow)!important;z-index:3;overflow:hidden
+}
+body.homepage-redesign #products .catalog-preview-grid .catalog-wide-card .catalog-artwork .catalog-card-media img{object-fit:contain!important;max-width:100%;width:100%;height:100%;padding:.45rem}
+body.homepage-redesign #products .catalog-wide-card:is([data-visual-brand=netflix],[data-visual-brand=chatgpt],[data-visual-brand=claude]) .catalog-artwork .catalog-card-media{background:none!important;border:0!important;box-shadow:none!important;overflow:visible!important;filter:drop-shadow(0 0 12px var(--brand-glow))}
+body.homepage-redesign #products .catalog-wide-card:is([data-visual-brand=netflix],[data-visual-brand=chatgpt],[data-visual-brand=claude]) .catalog-artwork .catalog-card-media img{padding:0;transform:scale(1.18);filter:drop-shadow(0 0 9px var(--brand-glow))}
+body.homepage-redesign #products .catalog-wide-card .catalog-illustration{position:absolute;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse at 79% 64%,var(--brand-glow),transparent 55%);opacity:1}
+body.homepage-redesign #products .catalog-wide-card .catalog-illustration::before,body.homepage-redesign #products .catalog-wide-card .catalog-illustration::after{content:"";position:absolute;border:1px solid var(--brand);box-shadow:0 0 14px var(--brand-glow),inset 0 0 14px var(--brand-glow);transform:rotate(-12deg);border-radius:50%;width:48%;height:51%;inset:5% 0 auto auto;opacity:.38}
+body.homepage-redesign #products .catalog-wide-card .catalog-illustration::after{inset:31% 7% auto auto;transform:rotate(12deg);opacity:.19}
+body.homepage-redesign #products .catalog-wide-card[data-visual-brand=netflix] .catalog-illustration{background:url('/approved-assets/catalog/netflix.svg') center right/contain no-repeat}
+body.homepage-redesign #products .catalog-wide-card[data-visual-brand=chatgpt] .catalog-illustration{background:url('/approved-assets/catalog/chatgpt.svg') center right/contain no-repeat}
+body.homepage-redesign #products .catalog-wide-card[data-visual-brand=claude] .catalog-illustration{background:url('/approved-assets/catalog/claude.svg') center right/contain no-repeat}
+body.homepage-redesign #products .catalog-wide-card:is([data-visual-brand=netflix],[data-visual-brand=chatgpt],[data-visual-brand=claude]) .catalog-illustration::before,body.homepage-redesign #products .catalog-wide-card:is([data-visual-brand=netflix],[data-visual-brand=chatgpt],[data-visual-brand=claude]) .catalog-illustration::after{display:none}
+[dir=rtl] body.homepage-redesign #products .catalog-wide-card .catalog-illustration{transform:scaleX(-1)}
+body.homepage-redesign #products .catalog-preview-grid .catalog-wide-card h3{font-size:clamp(1.2rem,2.15vw,1.8rem)!important;line-height:1.15!important;text-align:start!important;color:#fff5e7!important;letter-spacing:-.035em;margin:0!important;min-height:0!important}
+body.homepage-redesign #products .catalog-preview-grid .catalog-wide-card .description:not([hidden]){display:block!important;color:#e6d9d1!important;font-size:.86rem!important;margin:0!important;line-height:1.4!important}
+body.homepage-redesign #products .catalog-wide-card .catalog-delivery{border-color:color-mix(in srgb,var(--brand) 45%,transparent)!important;color:var(--brand-lite)!important;background:color-mix(in srgb,var(--brand-dark) 45%,transparent)!important;width:fit-content;max-width:100%;font-size:.79rem!important;padding:.32rem .55rem}
+body.homepage-redesign #products .catalog-wide-card .catalog-excerpt{font-size:.82rem!important;line-height:1.38;color:#d6cac0!important;-webkit-line-clamp:2}
+body.homepage-redesign #products .catalog-wide-card .product-duration-selector{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));gap:.55rem!important}
+body.homepage-redesign #products .catalog-wide-card .catalog-select select{width:100%;max-width:100%;background:#110e0ce8!important;border-color:color-mix(in srgb,var(--brand) 50%,#1c1510)!important;font-size:.82rem!important}
+body.homepage-redesign #products .catalog-wide-card .catalog-card-actions{display:flex;align-items:center;justify-content:space-between;gap:.7rem;border-top:1px solid color-mix(in srgb,var(--brand) 28%,transparent);padding-top:.8rem;margin-top:.15rem}
+body.homepage-redesign #products .catalog-preview-grid .catalog-wide-card .catalog-card-actions .price-tag{font-size:clamp(1.15rem,2.2vw,1.65rem)!important;line-height:1.15;min-width:0;color:#fff5e7!important;overflow-wrap:anywhere}
+body.homepage-redesign #products .catalog-preview-grid .catalog-wide-card .catalog-card-actions .order-btn{width:auto!important;min-width:min(46%,150px)!important;flex:0 0 auto;font-weight:800!important;padding-inline:.9rem!important}
+body.homepage-redesign #products .catalog-preview-grid .catalog-wide-card .catalog-card-actions .order-btn:not(:disabled){background:linear-gradient(135deg,var(--brand-lite),var(--brand) 56%,var(--brand-dark))!important;color:#080605!important;border:1px solid var(--brand-lite)!important;box-shadow:0 0 16px var(--brand-glow),inset 0 1px 1px #fff6!important}
+body.homepage-redesign #products .catalog-preview-grid .catalog-wide-card .catalog-details{min-height:40px;background:transparent!important;border:1px solid color-mix(in srgb,var(--brand) 38%,transparent)!important;color:var(--brand-lite)!important;border-radius:10px!important}
+body.homepage-redesign #products .catalog-preview-grid .catalog-wide-card .catalog-details[hidden]{display:none!important}
+@media(max-width:767px){
+ body.homepage-redesign #products .catalog-preview-grid{grid-template-columns:minmax(0,1fr)!important}
+ body.homepage-redesign #products .catalog-preview-grid .catalog-wide-card{padding:0 .85rem .85rem!important;gap:.55rem!important}
+ body.homepage-redesign #products .catalog-wide-card .catalog-artwork{width:calc(100% + 1.7rem);margin-inline:-.85rem;aspect-ratio:2.55;min-height:128px}
+ body.homepage-redesign #products .catalog-preview-grid .catalog-wide-card .catalog-artwork .catalog-card-media{inset-inline-start:.85rem;top:6%;width:36%!important;height:88%!important}
+ body.homepage-redesign #products .catalog-wide-card .catalog-card-actions{gap:.45rem}
+ body.homepage-redesign #products .catalog-preview-grid .catalog-wide-card .catalog-card-actions .order-btn{font-size:.82rem!important;min-width:42%!important;max-width:62%!important}
+ body.homepage-redesign #products .catalog-wide-card .catalog-artwork .catalog-illustration{background-size:auto 100%}
+}
+/* Remove legacy image overlays (the Blender tile PNG/WebP already has a transparent composite). */
+body.homepage-redesign #products .catalog-preview-grid .catalog-wide-card .catalog-artwork .catalog-card-media::before,
+body.homepage-redesign #products .catalog-preview-grid .catalog-wide-card .catalog-artwork .catalog-card-media::after{display:none!important;content:none!important}
+@media(min-width:768px){
+ body.homepage-redesign #products .catalog-preview-grid{align-items:stretch!important}
+ body.homepage-redesign #products .catalog-preview-grid .catalog-wide-card{display:flex!important;flex-direction:column;align-items:stretch!important}
+ body.homepage-redesign #products .catalog-wide-card .catalog-card-actions{margin-top:auto!important}
+}
+@media(max-width:767px){
+ /* Telegram remains directly accessible in the existing bottom navigation. */
+ body.homepage-redesign .floating-social{display:none!important}
+}

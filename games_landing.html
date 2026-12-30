@@ -29,7 +29,6 @@
     <noscript><img height="1" width="1" style="display:none"
             src="https://www.facebook.com/tr?id=2046893892791206&ev=PageView&noscript=1" /></noscript>
 
-    <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
     <script src="steam-games-data.js?v=4"></script>
 
@@ -282,9 +281,11 @@
             }
         }
     </style>
+<link rel="stylesheet" href="/premium-storefront.css?v=premium1">
+<link rel="stylesheet" href="/premium-games.css?v=1">
 </head>
 
-<body>
+<body class="premium-secondary premium-games">
     <div class="cinematic-scene" aria-hidden="true">
         <div class="cinematic-wall-track" id="cinematic-wall-track"></div>
         <div class="cinematic-hero-posters"></div>
@@ -346,6 +347,7 @@
         </section>
 
         <section>
+            <p id="games-source-status" role="status" class="games-source-status" hidden></p>
             <div class="flex items-center justify-between gap-4 mb-4">
                 <h2 class="text-xl font-bold" data-i18n="list.title">القائمة المتوفرة</h2>
                 <div class="text-sm text-slate-400"><span id="games-count">0</span> <span data-i18n="list.countLabel">لعبة</span></div>
@@ -360,14 +362,6 @@
     </main>
 
     <script type="module">
-        import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
-        import {
-            getFirestore,
-            collection,
-            onSnapshot,
-            getDocs
-        } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
-
         const firebaseConfig = {
             apiKey: "AIzaSyCqOSFzxOVrVraBv4QtZMnVMCh1xVqZ8fw",
             authDomain: "the-real-world-review.firebaseapp.com",
@@ -397,6 +391,8 @@
                 'list.title': 'القائمة المتوفرة',
                 'list.countLabel': 'لعبة',
                 'search.placeholder': 'ابحث باسم اللعبة...',
+                'source.checking': 'جارٍ التحقق من الأسعار والتوفر… القائمة المعروضة مؤقتة.',
+                'source.fallback': 'تعذّر الاتصال بالمخزون المباشر؛ الأسعار والتوفر المعروضان استرشاديان. يرجى التأكد قبل الطلب.',
                 'price.label': 'السعر',
                 'steam.link': 'Steam',
                 'order.available': 'اطلب عبر واتساب',
@@ -417,6 +413,8 @@
                 'list.title': 'Available catalog',
                 'list.countLabel': 'games',
                 'search.placeholder': 'Search by game name...',
+                'source.checking': 'Checking live prices and availability… showing the saved catalogue for now.',
+                'source.fallback': 'Live catalogue unavailable. Listed prices and availability are indicative; please confirm before ordering.',
                 'price.label': 'Price',
                 'steam.link': 'Steam',
                 'order.available': 'Order on WhatsApp',
@@ -437,6 +435,8 @@
                 'list.title': 'Catalogue disponible',
                 'list.countLabel': 'jeux',
                 'search.placeholder': 'Rechercher un jeu...',
+                'source.checking': 'Vérification des prix et du stock… affichage temporaire du catalogue enregistré.',
+                'source.fallback': 'Catalogue en direct indisponible. Prix et disponibilité indicatifs : veuillez confirmer avant toute commande.',
                 'price.label': 'Prix',
                 'steam.link': 'Steam',
                 'order.available': 'Commander sur WhatsApp',
@@ -474,6 +474,7 @@
 
         const state = {
             games: defaults,
+            source: 'checking',
             search: '',
             tag: 'all',
             sort: 'order',
@@ -482,6 +483,7 @@
         };
 
         const grid = document.getElementById('games-grid');
+        const sourceStatus = document.getElementById('games-source-status');
         const count = document.getElementById('games-count');
         const searchInput = document.getElementById('games-search');
         const tagFilter = document.getElementById('games-tag-filter');
@@ -507,9 +509,9 @@
                 <svg xmlns="http://www.w3.org/2000/svg" width="460" height="215" viewBox="0 0 460 215">
                     <defs>
                         <linearGradient id="bg" x1="0" x2="1" y1="0" y2="1">
-                            <stop offset="0" stop-color="#1b2838"/>
-                            <stop offset="0.55" stop-color="#102033"/>
-                            <stop offset="1" stop-color="#66c0f4"/>
+                            <stop offset="0" stop-color="#2b1c10"/>
+                            <stop offset="0.55" stop-color="#100d0a"/>
+                            <stop offset="1" stop-color="#86602e"/>
                         </linearGradient>
                     </defs>
                     <rect width="460" height="215" fill="url(#bg)"/>
@@ -629,6 +631,8 @@
         }
 
         function renderGames() {
+            sourceStatus.hidden = state.source === 'live';
+            sourceStatus.textContent = sourceStatus.hidden ? '' : t('source.' + state.source);
             const games = getVisibleGames();
             count.textContent = String(games.length);
             renderCinematicBackground();
@@ -702,12 +706,18 @@
             });
         }
 
-        function startFirebaseSync() {
+        async function startFirebaseSync() {
             try {
+                // Load optional network dependencies after the local catalogue and controls render.
+                const [{ initializeApp }, { getFirestore, collection, onSnapshot, getDocs }] = await Promise.all([
+                    import('https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js'),
+                    import('https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js')
+                ]);
                 const app = initializeApp(firebaseConfig);
                 const db = getFirestore(app);
 
-                onSnapshot(collection(db, COLLECTION), snapshot => {
+                onSnapshot(collection(db, COLLECTION), { includeMetadataChanges: true }, snapshot => {
+                    state.source = snapshot.metadata?.fromCache || snapshot.empty ? 'fallback' : 'live';
                     if (snapshot.empty) {
                         state.games = defaults;
                         renderGames();
@@ -722,16 +732,25 @@
                     renderGames();
                 }, async error => {
                     console.warn('Realtime Steam games sync failed:', error);
-                    const snapshot = await getDocs(collection(db, COLLECTION));
-                    if (!snapshot.empty) {
-                        state.games = [];
-                        snapshot.forEach(doc => state.games.push(normalizeGame(doc.id, doc.data())));
+                    try {
+                        const snapshot = await getDocs(collection(db, COLLECTION));
+                        if (!snapshot.empty) {
+                            state.games = [];
+                            snapshot.forEach(doc => state.games.push(normalizeGame(doc.id, doc.data())));
+                            state.source = snapshot.metadata?.fromCache ? 'fallback' : 'live';
+                        } else {
+                            state.source = 'fallback';
+                        }
+                    } catch (fallbackError) {
+                        console.warn('Steam games live data unavailable:', fallbackError);
+                        state.source = 'fallback';
                     }
                     renderGames();
                 });
             } catch (error) {
                 console.warn('Firebase unavailable for Steam games:', error);
                 state.games = defaults;
+                state.source = 'fallback';
                 renderGames();
             }
         }
