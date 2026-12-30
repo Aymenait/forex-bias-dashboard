@@ -137,14 +137,28 @@ export function catalogImageUrl(value) {
     }
 }
 
-function appendCatalogImage(doc, card, offer, image, fallbackImage, familyTitle = offer.name) {
+// Only server-issued, re-encoded, content-addressed owner artwork; never load arbitrary remote URLs.
+export function catalogSiteAssets(offer, expectedKey) {
+    const assets = offer?.site_assets;
+    const url = value => typeof value === 'string' &&
+        /^https:\/\/threeadigi-bot\.onrender\.com\/api\/catalog\/v1\/assets\/[a-f0-9]{64}$/.test(value)
+            ? value : null;
+    if (!assets || typeof assets !== 'object' || Array.isArray(assets) ||
+        typeof expectedKey !== 'string' || !expectedKey || assets.key !== expectedKey) {
+        return { icon: null, background: null };
+    }
+    return { icon: url(assets.icon_url), background: url(assets.background_url) };
+}
+
+function appendCatalogImage(doc, card, offer, image, fallbackImage, familyTitle = offer.name, customIcon = null, originalImage = null) {
     const media = doc.createElement('div');
     media.className = 'product-image catalog-card-media'; media.setAttribute('aria-label', offer.name);
-    const candidates = [...new Set([image, fallbackImage].filter(Boolean))];
+    const candidates = [...new Set([customIcon, image, originalImage, fallbackImage].filter(Boolean))];
     let index = 0;
 
     function showNext() {
         const source = candidates[index++];
+        media.classList.remove('catalog-custom-icon');
         if (!source) {
             media.classList.add('catalog-media-placeholder');
             const label = doc.createElement('span'); label.className = 'catalog-media-title'; label.textContent = familyTitle; media.replaceChildren(label);
@@ -155,7 +169,10 @@ function appendCatalogImage(doc, card, offer, image, fallbackImage, familyTitle 
         img.loading = 'lazy';
         img.referrerPolicy = 'no-referrer';
         img.addEventListener('error', showNext, { once: true });
-        img.addEventListener('load', () => { if (img.naturalWidth / img.naturalHeight >= 1.45) img.classList.add('catalog-banner-image'); }, { once: true });
+        img.addEventListener('load', () => {
+            if (img.naturalWidth / img.naturalHeight >= 1.45) img.classList.add('catalog-banner-image');
+            if (source === customIcon) media.classList.add('catalog-custom-icon');
+        }, { once: true });
         media.classList.remove('catalog-media-placeholder');
         img.src = source;
         media.replaceChildren(img);
@@ -486,11 +503,39 @@ function renderedCard(doc, offer, image, fallbackImage, language, unit, onOrder,
         chatgpt: '/approved-assets/chatgpt-mobile-480.webp',
         claude: '/approved-assets/claude-mobile-480.webp'
     };
-    appendCatalogImage(doc, art, offer, icons[theme] || image, icons[theme] ? (image || fallbackImage) : fallbackImage, group.title);
+    const siteAssets = catalogSiteAssets(offer, group.key);
+    appendCatalogImage(doc, art, offer, icons[theme] || image, fallbackImage, group.title, siteAssets.icon, icons[theme] ? image : null);
     const illustration = doc.createElement('span');
     illustration.className = 'catalog-illustration';
     illustration.setAttribute('aria-hidden', 'true');
     art.append(illustration);
+    if (siteAssets.background) {
+        const bg = doc.createElement('img');
+        bg.className = 'catalog-custom-background';
+        bg.alt = '';
+        bg.setAttribute('aria-hidden', 'true');
+        bg.loading = 'lazy';
+        bg.decoding = 'async';
+        bg.referrerPolicy = 'no-referrer';
+        // These constant bounds also prevent layout breakage if a cached CSS sheet is still active.
+        Object.assign(bg.style, {
+            position: 'absolute', inset: '0', width: '100%', height: '100%',
+            objectFit: 'cover', objectPosition: 'center', zIndex: '0',
+            pointerEvents: 'none', opacity: '0'
+        });
+        bg.addEventListener('load', () => {
+            art.classList.add('has-custom-background');
+            illustration.style.display = 'none';
+            bg.style.opacity = '1';
+        }, {once: true});
+        bg.addEventListener('error', () => {
+            art.classList.remove('has-custom-background');
+            illustration.style.display = '';
+            bg.remove();
+        }, {once: true});
+        art.append(bg);
+        bg.src = siteAssets.background;
+    }
     card.append(art);
     const title = doc.createElement('h3');
     title.textContent = displayTitle;

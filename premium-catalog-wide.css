@@ -75,3 +75,18 @@ body.homepage-redesign #products .catalog-preview-grid .catalog-wide-card .catal
  /* Telegram remains directly accessible in the existing bottom navigation. */
  body.homepage-redesign .floating-social{display:none!important}
 }
+/* Independent owner artwork overrides. Keep the real product facts and checkout unmodified. */
+body.homepage-redesign #products .catalog-preview-grid .catalog-wide-card .catalog-artwork .catalog-card-media.catalog-custom-icon{
+ background:none!important;border:0!important;box-shadow:none!important;overflow:visible!important;
+ filter:drop-shadow(0 0 12px var(--brand-glow));
+}
+body.homepage-redesign #products .catalog-preview-grid .catalog-wide-card .catalog-artwork .catalog-card-media.catalog-custom-icon img{
+ padding:0!important;object-fit:contain!important;transform:scale(1.08)!important;
+}
+body.homepage-redesign #products .catalog-wide-card .catalog-artwork.has-custom-background{
+ /* Artwork composition is intentionally not mirrored, so embedded visual motifs stay readable. */
+ direction:ltr!important;
+}
+body.homepage-redesign #products .catalog-wide-card .catalog-artwork.has-custom-background::after{
+ background:linear-gradient(0deg,#100b09bd,transparent 26%);
+}
