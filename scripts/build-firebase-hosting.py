@@ -23,6 +23,12 @@ s=p.read_text().replace("const url='/api/miniapp/'+route","const primary=['marke
 s=s.replace("const data=await response.json()","const data=await response.json()\n if(route==='session'&&(data.payments_enabled!==false||data.checkout_dry_run!==true))throw Error('offline')\n if(route==='checkout'&&(data.payments_enabled!==false||data.dry_run!==true))throw Error('offline')")
 assert '/api/catalog/v1' in s and 'checkout_dry_run' in s
 p.write_text(s)
+# Mini App previously used only same-origin Cloudflare relay. On Firebase,
+# allow only the exact existing Render API hostname in CSP for direct calls.
+p=pub/'miniapp/index.html'; s=p.read_text()
+assert "connect-src 'self';" in s
+s=s.replace("connect-src 'self';","connect-src 'self' https://threeadigi-bot.onrender.com;")
+p.write_text(s)
 # Optional analytics stays at the existing owner's CAPI service; no token is copied.
 p=pub/'meta-pixel.js'; s=p.read_text(); assert "var CAPI_ENDPOINT = '/capi';" in s
 s=s.replace("var CAPI_ENDPOINT = '/capi';","var CAPI_ENDPOINT = 'https://forex-bias-dashboard.pages.dev/capi';")
