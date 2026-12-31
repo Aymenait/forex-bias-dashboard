@@ -19,7 +19,11 @@ export function onRequest({ request }) {
     const known = /^[A-Z]{2}$/.test(country)
         && country !== 'XX' && country !== 'T1';
     const currency = known && country !== 'DZ' ? 'USDT' : 'DZD';
-    return json({ currency }, 200);
+    const origin = request.headers?.get('Origin');
+    const cors = ['https://marketalgeria.store', 'https://www.marketalgeria.store'].includes(origin)
+        ? {'Access-Control-Allow-Origin': origin, 'Vary': 'Origin'}
+        : {'Vary': 'Origin'};
+    return json({ currency }, 200, cors);
 }
 
 function json(body, status, extraHeaders = {}) {
